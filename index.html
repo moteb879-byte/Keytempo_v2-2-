@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1e1e2e">
+  <meta name="description" content="Measure your typing speed and accuracy in English or Arabic with a timed typing test.">
+  <title>Keytempo · Typing test</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231e1e2e'/%3E%3Cpath d='M7 12q0-3 3-3h20q3 0 3 3l3 15q.5 4-4 4H8q-4 0-3-4z' fill='%23f59e0b'/%3E%3Cpath d='M12 15v5h16v-5' fill='none' stroke='%231e1e2e' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Shared line icons stay crisp at keyboard-label sizes in either direction. -->
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4.7 4.5 4.7 13.5 0 18-4.7-4.5-4.7-13.5 0-18Z"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.4 2"/></symbol>
+      <symbol id="i-stopwatch" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7.5"/><path d="M12 10v4l2.4 1.2M9.5 2.5h5M12 2.5v4M18.6 6.8l1.5-1.5"/></symbol>
+      <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4.5 10a7.7 7.7 0 1 1 .8 6.5M4.5 4.7v5.5H10"/></symbol>
+      <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4.2 18a9 9 0 1 1 15.6 0ZM12 14l4-5"/><circle cx="12" cy="14" r="1"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".75"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M5.5 9h.5m3 0h.5m3 0h.5m3 0h.5m-11 3h.5m3 0h.5m3 0h.5m3 0h.5M8 15h8"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9a2.5 2.5 0 0 1 4.9.5c0 1.9-2.5 2-2.5 4M12 16.5h.01"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></symbol>
+      <symbol id="i-zen" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3m0 8v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="2.4"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15.5 8.5a5 5 0 0 1 0 7m2.7-9.7a9 9 0 0 1 0 12.4"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6a8.4 8.4 0 1 1 0 16.8z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C9.4 4.8 6.2 4.5 3 5.4v13c3.2-.9 6.4-.6 9 1.1 2.6-1.7 5.8-2 9-1.1v-13c-3.2-.9-6.4-.6-9 1.1Zm0 0v13"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" dir="ltr" lang="en" aria-label="Keytempo">
+        <svg class="brand-key" viewBox="0 0 42 38" aria-hidden="true">
+          <path fill="#c78015" d="M7.5 8.2c.5-2.2 2-3.3 4.3-3.3h18.5c2.1 0 3.7 1.1 4.2 3.3l4.1 18.9c.7 3.4-1.1 5.7-4.4 5.7H7.8c-3.3 0-5.1-2.3-4.4-5.7z"/>
+          <path fill="#f59e0b" d="M7.9 7.5c.5-2.2 1.9-3.4 4.1-3.4h18c2.2 0 3.7 1.2 4.2 3.4L37.5 24c.4 2.4-1 4-3.2 4H7.8c-2.2 0-3.6-1.6-3.1-4z"/>
+          <path d="m12.1 11.8-.9 5.6q-.2 1.5 1.3 1.5h17q1.4 0 1.2-1.5l-1-5.6" fill="none" stroke="#302438" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>keytempo</span>
+      </div>
+      <div class="controls" role="toolbar" aria-label="Test settings" data-aria="settings">
+        <div class="control-set" role="group" aria-label="Language" data-aria="language">
+          <svg class="icon control-icon" aria-hidden="true"><use href="#i-globe"/></svg>
+          <div class="segments" id="languages">
+            <button type="button" data-lang="en" lang="en" dir="ltr" aria-pressed="true">English</button>
+            <button type="button" data-lang="ar" lang="ar" dir="rtl" aria-pressed="false">العربية</button>
+          </div>
+        </div>
+        <span class="divider" aria-hidden="true"></span>
+        <div class="control-set" role="group" aria-label="Duration" data-aria="duration">
+          <svg class="icon control-icon" aria-hidden="true"><use href="#i-clock"/></svg>
+          <div class="segments durations" id="durations">
+            <button type="button" data-seconds="15" aria-pressed="false">15s</button>
+            <button type="button" data-seconds="30" aria-pressed="true">30s</button>
+            <button type="button" data-seconds="60" aria-pressed="false">01:00</button>
+            <button type="button" data-seconds="180" aria-pressed="false">03:00</button>
+            <button type="button" data-seconds="300" aria-pressed="false">05:00</button>
+            <button type="button" data-seconds="600" aria-pressed="false">10:00</button>
+          </div>
+        </div>
+        <span class="divider restart-divider" aria-hidden="true"></span>
+        <div class="appearance-tools">
+          <button type="button" id="zen-control" class="icon-button" aria-label="Zen mode" data-aria="zenMode" data-title="zenMode" aria-pressed="true">
+            <svg class="icon" aria-hidden="true"><use href="#i-zen"/></svg>
+          </button>
+          <button type="button" id="sound-control" class="icon-button" aria-label="Keyboard sound" data-aria="keySound" data-title="keySound" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use id="sound-symbol" href="#i-mute"/></svg>
+          </button>
+          <label class="theme-picker" data-title="colorTheme">
+            <svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg>
+            <select id="theme-select" aria-label="Color theme" data-aria="colorTheme">
+              <option value="slate" data-i18n="darkSlate">Dark Slate</option>
+              <option value="terminal" data-i18n="retroTerminal">Retro Terminal</option>
+              <option value="paper" data-i18n="lightPaper">Light Paper</option>
+            </select>
+            <svg class="icon select-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </label>
+          <span class="divider" aria-hidden="true"></span>
+          <button type="button" id="restart" class="restart" data-aria="restart" data-title="restart" aria-label="Restart" aria-keyshortcuts="Tab Enter">
+            <svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg><span data-i18n="restart">Restart</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="intro">
+      <div>
+        <h1 id="page-heading">Typing test</h1>
+        <p id="description">The timer starts with your first keystroke.</p>
+      </div>
+      <div class="round-tools">
+        <label class="arabic-source-control" id="arabic-source-control" lang="ar" dir="rtl" hidden title="يبدأ تغيير النص جولة جديدة">
+          <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+          <select id="arabic-source" aria-label="نص الاختبار بالعربية" aria-describedby="source-mode-hint">
+            <option value="mixed" selected>مقاطع متنوعة</option>
+            <optgroup label="مقاطع حسب الموضوع">
+              <option value="daily">الحياة اليومية</option>
+              <option value="science">العلوم والتقنية</option>
+              <option value="nature">الطبيعة</option>
+              <option value="reading">القراءة والكتابة</option>
+            </optgroup>
+            <option value="words">كلمات عشوائية</option>
+          </select>
+          <svg class="icon source-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+          <span id="source-mode-hint" class="sr-only">يبدأ تغيير النص جولة جديدة.</span>
+        </label>
+        <div class="status" id="status"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Ready</span></div>
+      </div>
+    </div>
+
+    <div id="practice">
+      <section class="test-card" aria-labelledby="page-heading">
+        <div class="instrument-bar">
+          <div class="timer" role="timer" aria-live="off" data-aria="timeLeft" aria-label="Time remaining">
+            <svg class="icon" aria-hidden="true"><use href="#i-stopwatch"/></svg>
+            <span class="time-value" id="clock">30s</span>
+            <span class="time-meter" id="meter" aria-hidden="true"></span>
+          </div>
+          <div class="live-stats" aria-live="off">
+            <div class="live-stat" data-title="speedName" title="Words per minute">
+              <svg class="icon" aria-hidden="true"><use href="#i-speed"/></svg>
+              <strong id="live-wpm">0</strong><span data-i18n="wpm">WPM</span>
+            </div>
+            <span class="stat-divider" aria-hidden="true"></span>
+            <div class="live-stat" data-title="accuracy" title="Accuracy">
+              <svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>
+              <strong id="live-accuracy">—</strong><span data-i18n="accuracy">Accuracy</span>
+            </div>
+          </div>
+        </div>
+        <div class="writing-surface" id="surface">
+          <div class="word-viewport" id="viewport" aria-hidden="true">
+            <div id="word-track" class="word-track"></div>
+            <span id="caret" class="caret"></span>
+          </div>
+          <!-- A real input preserves native mobile keyboards, deletion, and IME composition. -->
+          <textarea id="capture" rows="1" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Type the displayed words" aria-describedby="description spoken-prompt" data-aria="inputLabel"></textarea>
+          <p id="spoken-prompt" class="sr-only"></p>
+        </div>
+      </section>
+
+      <section class="guide-panel" aria-labelledby="key-guide-title">
+        <div class="guide-meta">
+          <div class="guide-title">
+            <svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg>
+            <h2 id="key-guide-title" data-i18n="keyGuide">Key guide</h2>
+          </div>
+          <div class="next-readout">
+            <span class="legend-dot" aria-hidden="true"></span>
+            <span data-i18n="nextKey">Next key</span>
+            <kbd id="next-key">—</kbd>
+          </div>
+        </div>
+        <div class="keyboard-wrap"><div class="keyboard" id="keyboard" dir="ltr" aria-hidden="true"></div></div>
+      </section>
+    </div>
+
+    <section id="results" class="results-card" hidden aria-labelledby="page-heading">
+      <div class="score-grid">
+        <div class="score">
+          <div class="score-label"><svg class="icon" aria-hidden="true"><use href="#i-speed"/></svg><span data-i18n="speedName">Words per minute</span></div>
+          <strong id="result-wpm" class="score-value amber">0</strong>
+          <span class="comparison" id="result-comparison" hidden></span>
+        </div>
+        <div class="score">
+          <div class="score-label"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg><span data-i18n="accuracy">Accuracy</span></div>
+          <strong id="result-accuracy" class="score-value">0%</strong>
+        </div>
+      </div>
+      <div class="result-counts">
+        <div><span class="count-dot correct"></span><span data-i18n="correct">Correct characters</span><strong id="result-correct">0</strong></div>
+        <div><span class="count-dot incorrect"></span><span data-i18n="incorrect">Incorrect characters</span><strong id="result-incorrect">0</strong></div>
+      </div>
+      <section class="weak-keys" aria-labelledby="weak-title">
+        <div class="weak-header">
+          <h2 id="weak-title"><svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg><span data-i18n="weakKeys">Weakest Keys</span></h2>
+          <div id="heat-scale" class="heat-scale" hidden aria-hidden="true"><span data-i18n="few">Fewer</span><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span data-i18n="many">More misses</span></div>
+        </div>
+        <p id="no-misses" class="no-misses"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="cleanRun">No missed keys this round.</span></p>
+        <div class="weak-details" id="weak-details" hidden>
+          <ol id="miss-ranking" aria-labelledby="weak-title"></ol>
+          <div class="keyboard-wrap"><div id="result-keyboard" class="keyboard heatmap" dir="ltr" aria-hidden="true"></div></div>
+        </div>
+      </section>
+      <button class="primary" id="try-again" type="button"><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg><span data-i18n="tryAgain">Try again</span></button>
+    </section>
+
+    <footer class="workspace-footer">
+      <button type="button" class="shortcut" id="shortcut" data-aria="restart" aria-label="Restart"><span class="key-combo" dir="ltr"><kbd>Tab</kbd><span>+</span><kbd>Enter</kbd></span><span data-i18n="toRestart">to restart</span></button>
+      <div class="footer-actions">
+        <button type="button" class="help-button" id="open-history" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span data-i18n="history">History</span></button>
+      <button type="button" class="help-button" id="help"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><span data-i18n="guide">Test guide</span></button>
+      </div>
+    </footer>
+  </main>
+  <dialog id="guide-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-header"><h2 id="dialog-title" data-i18n="guide">Test guide</h2><button type="button" class="close" id="close-help" aria-label="Close" data-aria="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <p data-i18n="guideTyping">Type each word and press Space to move on. Use Backspace to fix a mistake, even in the previous word.</p>
+    <p class="arabic-passage-help" lang="ar" dir="rtl">في وضع المقاطع، اكتب علامات الترقيم كما تظهر. اضغط مفتاح المسافة مرة واحدة بعد الكلمة، حتى عند الانتقال إلى فقرة جديدة.</p>
+    <h3 data-i18n="speedName">Words per minute</h3>
+    <p data-i18n="guideSpeed">Every five correct characters left in your text count as one word. Spaces count too.</p>
+    <h3 data-i18n="accuracy">Accuracy</h3>
+    <p data-i18n="guideAccuracy">Accuracy is the percentage of typed characters that were correct. The counts include attempts you later erased.</p>
+    <h3 data-i18n="weakKeys">Weakest Keys</h3>
+    <p data-i18n="missGuide">Each mistype counts against the character the prompt expected, including Space. Correcting it keeps the miss in your heatmap.</p>
+    <h3 data-i18n="zenMode">Zen mode</h3>
+    <p data-i18n="zenGuide">Use the focus icon to turn Zen mode on or off. Move the pointer, tap the screen, or press Escape to reveal the controls while typing.</p>
+    <label class="clock-choice"><input type="checkbox" id="keep-clock"><span data-i18n="keepClock">Keep the timer visible in Zen mode</span></label>
+  </dialog>
+  <p class="sr-only" role="status" id="announcement"></p>
+  <dialog id="history-dialog" aria-labelledby="history-title">
+    <div class="dialog-header"><h2 id="history-title" data-i18n="attemptHistory">Attempts history</h2>
+      <button class="close" id="close-history" type="button" data-aria="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <p id="history-empty" data-i18n="historyEmpty"></p>
+    <div id="history-content" hidden>
+      <p data-i18n="historyGuide"></p>
+      <div class="history-scroll" tabindex="0" role="region" data-aria="attemptHistory">
+        <table><thead><tr>
+          <th scope="col" data-i18n="when"></th>
+          <th scope="col" data-i18n="language"></th>
+          <th scope="col" data-i18n="duration"></th>
+          <th scope="col" data-i18n="wpm"></th>
+          <th scope="col" data-i18n="accuracy"></th>
+          <th scope="col" data-i18n="weakKey"></th>
+          <th scope="col" data-i18n="change"></th>
+        </tr></thead><tbody id="history-rows"></tbody></table>
+      </div>
+      <button type="button" class="clear-history" id="clear-history" data-i18n="clearHistory">Clear history</button>
+    </div>
+  </dialog>
+  <noscript>Please enable JavaScript to take the typing test.</noscript>
+</body>
+</html>
