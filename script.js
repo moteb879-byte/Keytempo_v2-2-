@@ -102,10 +102,6 @@
 
   const copy = {
     en: {
-      history: "History", attemptHistory: "Attempts history", when: "Date and time", change: "Change",
-      historyEmpty: "Your attempts will appear here after you type and finish or restart a test.",
-      historyGuide: "Latest 25 attempts. Each badge compares WPM with the previous attempt of the same language, duration and finish status.",
-      weakKey: "Weakest key", clearHistory: "Clear history", restarted: "Restarted at", firstRun: "First run",
       title: "Typing test", resultTitle: "Test results", ready: "Ready", running: "Typing", done: "Complete",
       readyHint: "The timer starts with your first keystroke.", runningHint: "Press Space for the next word. Backspace to correct.",
       settings: "Test settings", language: "Language", duration: "Duration", restart: "Restart",
@@ -123,10 +119,6 @@
       guideAccuracy: "Accuracy is the percentage of typed characters that were correct. The counts include attempts you later erased."
     },
     ar: {
-      history: "السجل", attemptHistory: "سجل المحاولات", when: "التاريخ والوقت", change: "الفرق",
-      historyEmpty: "تظهر محاولاتك هنا بعد أن تبدأ الكتابة وتنهي الاختبار أو تعيد تشغيله.",
-      historyGuide: "يعرض السجل آخر ٢٥ محاولة. تقارن كل شارة سرعة الكتابة بالمحاولة السابقة التي تطابقها في اللغة والمدة وحالة الإكمال.",
-      weakKey: "أضعف مفتاح", clearHistory: "مسح السجل", restarted: "أعيد الاختبار عند", firstRun: "أول محاولة",
       title: "اختبار سرعة الكتابة", resultTitle: "نتائج الاختبار", ready: "جاهز", running: "جارٍ الاختبار", done: "اكتمل الاختبار",
       readyHint: "يبدأ المؤقت عند كتابة أول حرف.", runningHint: "اضغط المسافة للكلمة التالية، واستخدم الحذف للتصحيح.",
       settings: "إعدادات الاختبار", language: "اللغة", duration: "المدة", restart: "إعادة البدء",
@@ -197,6 +189,7 @@
   let passageStream = null;
   let paintedRecords = 0;
   let activeWord = null;
+  let nextWordHighlight = null;
   let composing = false;
   let tabHeld = false;
   let timerId = 0;
@@ -210,16 +203,13 @@
   const flashTimers = new Map();
   const digits = (n) => formatters[language].format(n);
   const percent = (n) => digits(n) + (language === "ar" ? "٪" : "%");
-  function durationText(n, clockFormat = n >= 60) {
-    if (!clockFormat) return digits(n) + (language === "ar" ? " " : "") + copy[language].shortSec;
-    const pair = value => digits(value).padStart(2, digits(0));
-    return pair(Math.floor(n / 60)) + ":" + pair(n % 60);
-  }
+  const durationText = (n) => n>=60 ? digits(Math.floor(n/60))+":"+digits(n%60).padStart(2,digits(0)) : digits(n) + (language === "ar" ? " " : "") + copy[language].shortSec;
 
-  // Preferences and attempt summaries use separate storage keys.
+  // Appearance preferences retain their original storage key.
   const settings = { theme: "slate", zen: true, clock: false, sound: false };
   const storageKey = "keytempo.settings.v2";
-  const WebAudio = window.AudioContext || window.webkitAudioContext;
+  let WebAudio;
+  try { WebAudio = window.AudioContext || window.webkitAudioContext; } catch {}
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey)) || {};
     if (["slate", "terminal", "paper"].includes(saved.theme)) settings.theme = saved.theme;
@@ -284,7 +274,7 @@
     return buffer;
   }
   function wakeSound() {
-    if (!settings.sound || !WebAudio) return;
+    if ((!settings.sound && !prefs.metro) || !WebAudio) return;
     try {
       if (!soundBank) {
         const context = new WebAudio();
@@ -332,34 +322,6 @@
     return lastDrawnWord;
   }
 
-  function shuffledCycle(items) {
-    let remaining = [];
-    let previous;
-    return () => {
-      if (!remaining.length) remaining = shuffledDeck(items, previous);
-      previous = remaining.pop();
-      return previous;
-    };
-  }
-  const nextTopic = shuffledCycle(Object.keys(arabicPassages));
-  const openingPassage = Object.fromEntries(
-    Object.entries(arabicPassages).map(([topic, entries]) => [topic, shuffledCycle(entries)])
-  );
-
-  // Only choosing a new round advances its opening deck. Prefetching later words
-  // cannot consume the opening passages reserved for subsequent rounds.
-  function* passageWords(topic) {
-    const bank = arabicPassages[topic];
-    let passage = openingPassage[topic]();
-    let rest = shuffledDeck(bank.filter((entry) => entry !== passage));
-    while (true) {
-      const tokens = passage.split(" ");
-      for (let i = 0; i < tokens.length; i++) yield { text: tokens[i], startsParagraph: i === 0 };
-      if (!rest.length) rest = shuffledDeck(bank, passage);
-      passage = rest.pop();
-    }
-  }
-
   function buildKeyboard() {
     keyEls.clear();
     keyForCharacter.clear();
@@ -386,13 +348,7 @@
       fragment.append(rowEl);
     }
     keyForCharacter.set(" ", ["Space"]);
-    if (language === "ar") {
-      // Arabic 101 shares these physical keys between letters and shifted punctuation.
-      for (const [glyph, code] of [["أ","KeyH"], ["إ","KeyY"], ["آ","KeyN"], ["،","KeyK"], ["؟","Slash"], [".","Period"]]) {
-        keyForCharacter.set(glyph, ["ShiftLeft", code]);
-        keyEls.get(code).dataset.shiftGlyph = glyph;
-      }
-    }
+    keyboardMap();
     $("keyboard").replaceChildren(fragment);
   }
 
@@ -430,12 +386,6 @@
     document.querySelectorAll("[data-lang]").forEach((el) => {
       el.setAttribute("aria-pressed", String(el.dataset.lang === language));
     });
-    document.querySelectorAll("[data-seconds]").forEach((el) => {
-      const value = Number(el.dataset.seconds);
-      el.textContent = durationText(value);
-      el.setAttribute("aria-pressed", String(value === seconds));
-      el.setAttribute("aria-label", digits(value) + " " + strings.seconds);
-    });
     displaySettings();
   }
 
@@ -447,9 +397,9 @@
     if (phase === "running") focusOnText();
     else revealControls();
     $("page-heading").textContent = phase === "done" ? strings.resultTitle : strings.title;
-    const resultLanguage = language === "ar" ? ["العربية", state.topicLabel].filter(Boolean).join(" · ") : "English";
+
     $("description").textContent = phase === "done"
-      ? resultLanguage + " · " + (seconds >= 60 ? durationText(seconds) : digits(seconds) + " " + strings.seconds)
+      ? tr(prefs.format)
       : strings[phase === "ready" ? "readyHint" : "runningHint"];
   }
 
@@ -465,14 +415,14 @@
   function ensureWords(count) {
     if (words.length >= count) return;
     const fragment = document.createDocumentFragment();
-    const wanted = Math.max(count, words.length + 48);
+    const wanted = Math.min(state.limit, Math.max(count, words.length + 48));
     while (words.length < wanted) {
       const { text, startsParagraph } = passageStream ? passageStream.next().value : { text: drawWord() };
       const glyphs = graphemes(text);
       const stops = [0];
       for (const ch of glyphs) stops.push(stops[stops.length - 1] + ch.length);
       const element = document.createElement("span");
-      element.className = "word";
+      element.className = "word"; element.dir="auto";
       const base = document.createElement("span");
       const node = document.createTextNode(text);
       base.append(node);
@@ -511,14 +461,25 @@
     const records = [emptyRecord()];
     let retained = 0;
     let lastHit = null;
-    let editHadError = false;
+    let editHadError = false; state.batch++; let accepted=[];
     for (let i = 0; i < glyphs.length; i++) {
       const glyph = glyphs[i];
       const index = records.length - 1;
       ensureWords(index + 1);
+      if(index>=state.limit)break;
       const entry = records[index];
       const target = words[index].glyphs;
       const offset = entry.letters.length;
+      if(index===state.limit-1 && offset>=target.length)break;
+      const expected=target[offset]||" ";
+      const fresh=i>=inserted.start&&i<inserted.end;
+      const partial=partialGlyph(glyph,expected)&&i===glyphs.length-1;
+      if(prefs.stop&&!equivalent(glyph,expected)&&!partial){
+        if(fresh){state.incorrect++;state.misses.set(expected,(state.misses.get(expected)||0)+1);telemetry(glyph,expected,false,index,offset,performance.now());editHadError=true;}
+        break;
+      }
+      if(glyph===" "&&index===state.limit-1&&offset>0)break;
+      accepted.push(glyph);
       let hit;
       if (glyph === " ") {
         hit = offset === target.length;
@@ -529,11 +490,12 @@
           entry.straySpaces++;
         }
       } else {
-        hit = target[offset] === glyph;
+        hit = equivalent(glyph,target[offset]);
         entry.letters.push(glyph);
       }
-      if (hit) retained++;
-      if (i >= inserted.start && i < inserted.end) {
+      if (hit && !state.autoSpaces.has(i)) retained++;
+      if (fresh && !partial) {
+        telemetry(glyph,expected,hit,index,offset,performance.now());
         if (hit) state.correct++;
         else {
           state.incorrect++;
@@ -545,10 +507,11 @@
         lastHit = { glyph, hit };
       }
     }
+    if(accepted.length!==glyphs.length){capture.value=accepted.join("");glyphs.length=accepted.length;}
     state.records = records;
     state.retained = retained;
     ensureWords(records.length + 32);
-    if (lastHit) soundStroke(editHadError);
+    if (lastHit || editHadError) soundStroke(editHadError);
     return lastHit;
   }
 
@@ -571,7 +534,7 @@
     const spans = [];
     for (let i = 0; i < word.glyphs.length; i++) {
       let kind = null;
-      if (i < letters.length) kind = letters[i] === word.glyphs[i] ? "correct" : "error";
+      if (i < letters.length) kind = equivalent(letters[i],word.glyphs[i]) ? "correct" : "error";
       else if (submitted) kind = "error";
       const last = spans[spans.length - 1];
       if (last && last.kind === kind) last.end = word.stops[i + 1];
@@ -623,22 +586,11 @@
   }
 
   function caretBoundary(word, index, offset) {
-    const length = word.glyphs.length;
-    let node;
-    let position;
-    if (offset <= length || !word.suffix.firstChild) {
-      const stop = word.stops[Math.min(offset, length)];
-      const run = word.runs.find((item) => stop <= item.end) || word.runs[word.runs.length - 1];
-      node = run.node;
-      position = stop - run.start;
-    } else {
-      const extraCount = state.records[index].letters.length - length;
-      const visibleOffset = extraCount > 5
-        ? Math.max(1, offset - length - (extraCount - 5))
-        : offset - length;
-      node = word.suffix.firstChild;
-      position = word.extraStops[Math.min(visibleOffset, word.extraStops.length - 1)];
-    }
+    // Overruns are annotations. The next expected key and caret both stay at Space.
+    const stop = word.stops[Math.min(offset, word.glyphs.length)];
+    const run = word.runs.find(item => stop <= item.end) || word.runs.at(-1);
+    const node = run.node;
+    const position = stop - run.start;
     const range = document.createRange();
     range.setStart(node, position);
     range.collapse(true);
@@ -646,7 +598,7 @@
     if (rect) return rect.left;
     const bounds = word.base.getBoundingClientRect();
     const leadingEdge = offset === 0;
-    return leadingEdge === (language === "ar") ? bounds.right : bounds.left;
+    return leadingEdge === (getComputedStyle(word.element).direction === "rtl") ? bounds.right : bounds.left;
   }
 
   function paint() {
@@ -658,23 +610,29 @@
     paintedRecords = records.length;
     const { index, offset } = cursorLocation();
     const word = words[index];
+    if(!word)return;
     if (activeWord !== word) {
       activeWord?.element.classList.remove("current");
       word.element.classList.add("current");
-      activeWord = word;
-      $("spoken-prompt").textContent = words.slice(index, index + 8).map((item) => item.text).join(" ");
+      activeWord = word; if(state.phase==="running"&&prefs.dict)sayWord();
+      $("spoken-prompt").textContent = prefs.dict ? tr("speak") : words.slice(index, index + 8).map((item) => item.text).join(" ");
     }
-    showNextKey(word.glyphs[offset] || " ");
+    const pending=offset>0 && partialGlyph(records[index]?.letters[offset-1]||" ",word.glyphs[offset-1]);
+    const nextGlyph=pending?word.glyphs[offset-1].normalize("NFD").slice(records[index].letters[offset-1].normalize("NFD").length)[0]:word.glyphs[offset]?.[0];
+    const combo=pending?"":word.glyphs.slice(offset,offset+2).join("");
+    showNextKey(keyForCharacter.has(combo)?combo:nextGlyph||" ");
 
     const line = word.element.getBoundingClientRect();
     const rowTop = line.top - track.getBoundingClientRect().top;
     const scroll = Math.max(0, rowTop - line.height);
     const x = caretBoundary(word, index, offset) - viewport.getBoundingClientRect().left - caret.offsetWidth / 2;
     const y = rowTop - scroll + (line.height - caret.offsetHeight) / 2;
+    track.classList.toggle("show-lookahead", prefs.ahead && !prefs.dict);
     track.classList.toggle("instant", jumpCaret);
     caret.classList.toggle("instant", jumpCaret);
     track.style.transform = "translateY(" + -scroll + "px)";
     caret.style.transform = "translate(" + x + "px," + y + "px)";
+    paintAids(index,offset,scroll);
     jumpCaret = false;
   }
 
@@ -689,107 +647,6 @@
   }
   function wpm(elapsedSeconds) {
     return elapsedSeconds > 0 ? Math.round(state.retained * 12 / elapsedSeconds) : 0;
-  }
-
-  const historyKey = "keytempo.history.v1";
-  const historyDialog = $("history-dialog");
-  const durations = [...document.querySelectorAll("[data-seconds]")].map(button => Number(button.dataset.seconds));
-  const dates = Object.fromEntries(["en", "ar"].map(lang => [lang, new Intl.DateTimeFormat(
-    lang === "ar" ? "ar-SA-u-ca-gregory" : "en", { dateStyle: "medium", timeStyle: "short" }
-  )]));
-  let memoryHistory = [];
-  let memoryOnly = false;
-
-  function readHistory() {
-    if (memoryOnly) return memoryHistory;
-    try {
-      const rows = JSON.parse(localStorage.getItem(historyKey) || "[]");
-      return Array.isArray(rows) ? rows.filter(row => row && typeof row.id === "string"
-        && ["en", "ar"].includes(row.lang) && durations.includes(row.duration)
-        && typeof row.completed === "boolean" && Number.isFinite(row.elapsed)
-        && row.elapsed >= 0 && row.elapsed <= row.duration
-        && Number.isFinite(row.date) && Number.isFinite(new Date(row.date).getTime())
-        && Number.isSafeInteger(row.wpm) && row.wpm >= 0
-        && Number.isInteger(row.accuracy) && row.accuracy >= 0 && row.accuracy <= 100
-        && (row.weak === null || typeof row.weak === "string")
-        && (row.delta === null || Number.isSafeInteger(row.delta))).slice(0, 25) : [];
-    } catch { return memoryHistory; }
-  }
-
-  function comparison(badge, delta) {
-    badge.dataset.trend = delta > 0 ? "up" : delta < 0 ? "down" : "neutral";
-    if (delta === null) { badge.textContent = copy[language].firstRun; return; }
-    const number = document.createElement("bdi");
-    number.dir = "ltr";
-    number.textContent = (delta > 0 ? "+" : delta < 0 ? "−" : "") + digits(Math.abs(delta));
-    badge.replaceChildren(number, " " + copy[language].wpm);
-  }
-
-  function renderHistory() {
-    const rows = readHistory();
-    const strings = copy[language];
-    const body = $("history-rows");
-    body.replaceChildren();
-    $("history-content").hidden = rows.length === 0;
-    $("history-empty").hidden = rows.length !== 0;
-    for (const run of rows) {
-      const tr = body.insertRow();
-      tr.insertCell().textContent = dates[language].format(run.date);
-      tr.insertCell().textContent = run.lang === "ar" ? "العربية" : "English";
-      const duration = tr.insertCell();
-      duration.textContent = durationText(run.duration);
-      if (!run.completed) {
-        const note = document.createElement("small");
-        note.className = "history-note";
-        note.textContent = strings.restarted + " " + durationText(Math.floor(run.elapsed), true);
-        duration.append(note);
-      }
-      tr.insertCell().textContent = digits(run.wpm);
-      tr.insertCell().textContent = percent(run.accuracy);
-      tr.insertCell().textContent = run.weak === " " ? strings.spaceKey : run.weak?.toLocaleUpperCase(run.lang) || "—";
-      const badge = document.createElement("span");
-      badge.className = "comparison";
-      comparison(badge, run.delta);
-      tr.insertCell().append(badge);
-    }
-    const result = rows.find(row => row.id === state?.attemptId);
-    $("result-comparison").hidden = !result;
-    if (result) comparison($("result-comparison"), result.delta);
-  }
-
-  function changeHistory(run) {
-    const write = () => {
-      const rows = readHistory();
-      if (run) {
-        const previous = rows.find(row => row.lang === run.lang && row.duration === run.duration && row.completed === run.completed);
-        run.delta = previous ? run.wpm - previous.wpm : null;
-      }
-      memoryHistory = run ? [run, ...rows].slice(0, 25) : [];
-      try {
-        if (run) localStorage.setItem(historyKey, JSON.stringify(memoryHistory));
-        else localStorage.removeItem(historyKey);
-      } catch { memoryOnly = true; }
-      renderHistory();
-    };
-    // Serialize read-modify-write operations when multiple tabs share this browser's history.
-    if (navigator.locks) navigator.locks.request(historyKey, write).catch(write);
-    else write();
-  }
-
-  function elapsedSeconds(now) {
-    if (state.phase === "ready") return 0;
-    return Math.max(0, Math.min(state.deadline, now) - state.startedAt) / 1000;
-  }
-
-  function recordAttempt(now) {
-    if (state?.phase !== "running" || state.attemptId) return;
-    const elapsed = elapsedSeconds(now);
-    state.attemptId = globalThis.crypto?.randomUUID?.() || Date.now() + "-" + Math.random();
-    changeHistory({
-      id: state.attemptId, lang: state.lang, duration: state.duration, completed: now >= state.deadline, elapsed,
-      date: Date.now() - Math.max(0, now - state.deadline), wpm: wpm(elapsed), accuracy: accuracy(),
-      weak: [...state.misses].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
-    });
   }
 
   function missCountText(count) {
@@ -848,9 +705,12 @@
   });
 
   function updateReadouts(now = performance.now()) {
-    const elapsed = elapsedSeconds(now);
-    const remaining = Math.max(0, seconds - elapsed);
-    const stamp = durationText(Math.ceil(remaining), seconds >= 60);
+    const elapsed=elapsedAt(now),remaining=state.timed?Math.max(0,seconds-elapsed):elapsed;
+    const stamp=state.restStart!==null?tr("rest")+" "+digits(Math.max(0,Math.ceil((2000-now+state.restStart)/1000))):durationText(state.timed?Math.ceil(remaining):Math.floor(elapsed));
+    $("meter").hidden=!state.timed; $("clock").parentElement.setAttribute("aria-label",tr(state.timed?"timeLeft":"elapsed"));
+    $("keyboard").closest("section").hidden=prefs.hideAt>0 && elapsed>=1 && wpm(elapsed)>prefs.hideAt;
+    if(state.phase==="running"&&state.restStart===null)pace(now,elapsed);
+    if(prefs.format==="burst"&&state.phase!=="done")$("description").textContent=tr("round")+" "+digits(state.round)+" / "+digits(5);
     if ($("clock").textContent !== stamp) $("clock").textContent = stamp;
     const lit = Math.ceil(ticks.length * remaining / seconds);
     if (state.lit !== lit) {
@@ -864,20 +724,17 @@
   function finish() {
     if (state.phase !== "running") return;
     clearInterval(timerId);
-    const now = performance.now();
-    const score = wpm(elapsedSeconds(now));
-    recordAttempt(now);
-    if (historyDialog.open) historyDialog.close();
     if (dialog.open) dialog.close();
     setPhase("done");
-    updateReadouts(state.deadline);
+    const ended=state.timed?state.deadline:performance.now(), duration=Math.max(.001,elapsedAt(ended));
+    updateReadouts(ended); stopDictation();
     capture.disabled = true;
-    $("result-wpm").textContent = digits(score);
+    $("result-wpm").textContent = digits(wpm(duration));
     $("result-accuracy").textContent = percent(accuracy());
     $("result-correct").textContent = digits(state.correct);
     $("result-incorrect").textContent = digits(state.incorrect);
-    showWeakKeys();
-    $("announcement").textContent = copy[language].resultTitle + " · " + digits(score) + " " + copy[language].speedName + " · " + percent(accuracy()) + " " + copy[language].accuracy;
+    showWeakKeys(); showDiagnostics(duration); $("description").textContent=tr(prefs.format)+" · "+durationText(Math.round(duration));
+    $("announcement").textContent = copy[language].resultTitle + " · " + digits(wpm(duration)) + " " + copy[language].speedName + " · " + percent(accuracy()) + " " + copy[language].accuracy;
     $("practice").classList.add("exit-stage");
     transitionId = setTimeout(() => {
       $("practice").hidden = true;
@@ -896,7 +753,7 @@
   function startClock() {
     if (state.phase !== "ready") return;
     state.startedAt = performance.now();
-    state.deadline = state.startedAt + seconds * 1000;
+    state.deadline = state.timed ? state.startedAt + seconds * 1000 : Infinity;wakeSound();
     setPhase("running");
     // Recompute from a monotonic deadline, including after throttling in a background tab.
     timerId = setInterval(() => { if (!timeIsUp()) updateReadouts(); }, 100);
@@ -905,10 +762,12 @@
   let editHint = null;
   function consumeInput() {
     if (composing || timeIsUp()) return;
+    if(state.restStart!==null || (state.burstBoundary && !capture.value.startsWith(state.raw.slice(0,state.burstBoundary)))){capture.value=state.raw;return;}
+    if(prefs.lockDelete && !editHint && state.raw.startsWith(capture.value) && capture.value.length<state.raw.length){capture.value=state.raw;return;}
     const value = capture.value.replace(/[\r\n\t]/gu, " ");
     if (value !== capture.value) capture.value = value;
     if (value === state.raw && !editHint) return;
-    if (/\S/u.test(value)) startClock();
+    if (value.length || state.raw.length) startClock();
     focusOnText();
     const glyphs = graphemes(value);
     let insertion = insertedSlice(state.glyphs, glyphs);
@@ -918,7 +777,7 @@
     }
     editHint = null;
     const last = scoreInput(glyphs, insertion);
-    state.raw = value;
+    state.raw = capture.value; state.samples.push({t:elapsedAt(performance.now()),retained:state.retained});
     state.glyphs = glyphs;
     if (last) {
       const codes = keyForCharacter.get(last.glyph.toLowerCase());
@@ -927,13 +786,12 @@
     clearTimeout(blinkId);
     caret.classList.add("moving");
     blinkId = setTimeout(() => caret.classList.remove("moving"), 280);
-    queuePaint();
-    updateReadouts();
+    endSegment();queuePaint();
+    if(state.phase!=="done")updateReadouts();
   }
 
   function reset(focus = true) {
-    recordAttempt(performance.now());
-    clearInterval(timerId);
+    clearInterval(timerId); clearTimeout(burstTimer);capture.readOnly=false;stopDictation();
     clearTimeout(transitionId);
     clearTimeout(blinkId);
     cancelAnimationFrame(paintId);
@@ -944,12 +802,12 @@
     composing = false;
     editHint = null;
     state = { phase: "ready", raw: "", glyphs: [], records: [emptyRecord()], correct: 0, incorrect: 0, misses: new Map(),
-      retained: 0, startedAt: 0, deadline: 0, lit: -1, lang: language, duration: seconds, attemptId: null };
-    $("result-comparison").hidden = true;
+      retained:0, startedAt:null, deadline:Infinity,lit:-1, batch:0,events:[],samples:[],pairs:new Map(),restMs:0,restStart:null,round:1,peak:0,burstStart:0,burstRetained:0,nextTick:0,autoSpaces:new Set() };
     deck = [];
     words = [];
     paintedRecords = 0;
     activeWord = null;
+    nextWordHighlight = null;
     highlights?.correct.clear();
     highlights?.error.clear();
     track.replaceChildren();
@@ -958,13 +816,14 @@
     capture.disabled = false;
     capture.value = "";
     track.lang = language;
-    const sourceSelect = $("arabic-source");
-    $("arabic-source-control").hidden = language !== "ar";
-    const wantsPassage = language === "ar" && sourceSelect.value !== "words";
-    const topic = wantsPassage ? (sourceSelect.value === "mixed" ? nextTopic() : sourceSelect.value) : null;
-    passageStream = topic ? passageWords(topic) : null;
-    state.topicLabel = topic ? [...sourceSelect.options].find((option) => option.value === topic).label : "";
-    track.classList.toggle("passage", wantsPassage);
+    seconds=prefs.format==="dailyWarm"?60:Number(prefs.durationChoice);
+    state.timed=["timed","dailyWarm"].includes(prefs.format);
+    state.passageWords=prefs.format==="readyTexts"?selectedPassage(prefs)[2].split(" "):null;
+    state.limit=state.passageWords?.length ?? (prefs.format==="count"?Number(prefs.countChoice):prefs.format==="custom"?customText.split(/\s+/u).length:prefs.format==="burst"?5:state.timed?Infinity:25);
+    state.pacer=prefs.ghost==="best"?(bestOf(readHistory())||prefs.target):prefs.target;
+    buildKeyboard(); passageStream=trainingWords();track.classList.add("passage");
+    document.body.dataset.font=prefs.size;document.body.classList.toggle("zones",prefs.zones);document.body.classList.toggle("hide-stats",prefs.hideStats);document.body.classList.toggle("dictating",prefs.dict);
+    $("listen").hidden=!prefs.dict; $("mode-name").textContent=tr(prefs.format);
     $("practice").classList.remove("exit-stage");
     $("practice").hidden = false;
     $("results").hidden = true;
@@ -973,8 +832,10 @@
     caret.classList.remove("moving");
     setPhase("ready");
     localize();
-    ensureWords(64);
-    buildKeyboard();
+    $("next-text").hidden = !["readyTexts","dailyWarm"].includes(prefs.format);
+    if (state.passageWords) $("mode-name").textContent = selectedPassage(prefs)[1];
+    $("try-again").querySelector("span").textContent = tr(state.passageWords ? "nextText" : "tryAgain");
+    ensureWords(state.passageWords?.length ?? 64);
     updateReadouts();
     jumpCaret = true;
     if (focus) capture.focus({ preventScroll: true });
@@ -982,7 +843,7 @@
   }
 
   const finePointer = () => matchMedia("(pointer: fine)").matches;
-  $("arabic-source").addEventListener("change", () => reset(finePointer()));
+
   // A pointer change to display settings can be followed immediately by more typing.
   // Keyboard users keep their focus on the settings control they selected.
   function refocusAfterClick(event) {
@@ -1033,23 +894,12 @@
       reset(finePointer());
     } else if (finePointer() && state.phase !== "done") capture.focus({ preventScroll: true });
   });
-  $("durations").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-seconds]");
-    if (!button) return;
-    if (Number(button.dataset.seconds) !== seconds) {
-      seconds = Number(button.dataset.seconds);
-      reset(finePointer());
-    } else if (finePointer() && state.phase !== "done") capture.focus({ preventScroll: true });
-  });
   for (const id of ["restart", "try-again", "shortcut"]) {
-    $(id).addEventListener("click", () => reset(true));
+    $(id).addEventListener("click", () => {
+      if (id === "try-again" && prefs.format === "readyTexts") nextText();
+      else reset(true);
+    });
   }
-  $("open-history").addEventListener("click", () => { renderHistory(); historyDialog.showModal(); });
-  $("close-history").addEventListener("click", () => historyDialog.close());
-  $("clear-history").addEventListener("click", () => { changeHistory(null); $("close-history").focus(); });
-  window.addEventListener("storage", event => {
-    if (event.key === historyKey || event.key === null) renderHistory();
-  });
   $("help").addEventListener("click", () => dialog.showModal());
   $("close-help").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => {
@@ -1066,13 +916,14 @@
     if (timeIsUp() || composing || event.isComposing) return;
     wakeSound();
     physicalDelete = event.key === "Backspace" || event.key === "Delete";
+    if (physicalDelete && prefs.lockDelete){event.preventDefault();return;}
     if (physicalDelete || ["Shift", "CapsLock", "Tab", "Enter", "ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) soundStroke();
     if (physicalDelete) focusOnText();
   });
   capture.addEventListener("keyup", () => { physicalDelete = false; });
   capture.addEventListener("blur", () => { physicalDelete = false; });
   capture.addEventListener("beforeinput", (event) => {
-    if (timeIsUp() || /^(insertFromPaste|insertFromDrop|insertFromYank|insertLineBreak|insertParagraph)/.test(event.inputType)) {
+    if (state.restStart!==null || (prefs.lockDelete&&event.inputType.startsWith("delete")) || (state.burstBoundary && (capture.selectionStart<state.burstBoundary || (capture.selectionStart===state.burstBoundary && capture.selectionEnd===capture.selectionStart && event.inputType.endsWith("Backward")))) || timeIsUp() || /^(insertFromPaste|insertFromDrop|insertFromYank|insertLineBreak|insertParagraph)/.test(event.inputType)) {
       event.preventDefault();
       return;
     }
@@ -1116,7 +967,7 @@
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Tab" || event.key === "Escape") revealControls();
-    if (dialog.open || historyDialog.open || event.isComposing || composing) return;
+    if (drawer.open || historyDialog.open || dialog.open || event.isComposing || composing) return;
     if (event.key === "Tab") {
       tabHeld = !event.shiftKey && !event.ctrlKey && !event.metaKey;
       return;
@@ -1131,6 +982,7 @@
     if (event.target === document.body && (event.key.length === 1 || event.key === "Dead")) capture.focus();
     if (document.activeElement !== capture) return;
     if (event.key === "Enter") { event.preventDefault(); return; }
+
     if (event.code === "Backspace" || event.key === "Shift") flashKey(event.code);
   });
   document.addEventListener("keyup", (event) => { if (event.key === "Tab") tabHeld = false; });
@@ -1142,11 +994,524 @@
   window.addEventListener("resize", () => queuePaint(true));
   document.fonts?.addEventListener("loadingdone", () => queuePaint(true));
 
-  reset(finePointer());
+  // Training controls share the same dictionaries as the typing surface.
+  const labels = {
+    nextText:["Next text","النص التالي"],
+    readyTexts:["Ready-made texts","نصوص جاهزة"], passageTitle:["Choose a passage","اختر نص التدريب"],
+    sessionHelp:["The chart shows speed in five-character words per minute. Consistency falls as your speed varies between seconds. Error patterns are estimates.", "يعرض المخطط السرعة بكلمات معيارية من خمسة أحرف. يقل الانتظام كلما تغيّرت سرعتك بين الثواني. أنماط الأخطاء تقديرية."],study:["Research on typing rhythm and letter pairs", "دراسة عن إيقاع الكتابة وأزواج الحروف"],studio:["Typing studio","استوديو الكتابة"], setup:["Training settings","إعدادات التدريب"], history:["History","السجل"], format:["Training mode","نمط التدريب"],
+    timed:["Timed test","اختبار زمني"], count:["Word count","عدد الكلمات"], custom:["Custom text","نص خاص"], dailyWarm:["Daily warm-up · 60s","إحماء اليوم · ٦٠ ثانية"], burst:["Burst · 5 rounds","سرعة قصوى · ٥ جولات"], hand:["Hand & finger drills","تمارين اليد والأصابع"], row:["Keyboard rows","صفوف لوحة المفاتيح"], targeted:["Targeted practice","تدريب موجّه"],
+    home:["Home row","صف الارتكاز"], top:["Top row","الصف العلوي"], bottom:["Bottom row","الصف السفلي"], symbols:["Numbers & symbols","الأرقام والرموز"], left:["Left hand","اليد اليسرى"], right:["Right hand","اليد اليمنى"], outer:["Ring & little fingers","البنصر والخنصر"],
+    source:["Practice material","مادة التدريب"], mixed:["Mixed passages","مقاطع متنوعة"], words:["Random words","كلمات عشوائية"], daily:["Everyday life","الحياة اليومية"], nature:["Nature","الطبيعة"], science:["Science & technology","العلوم والتقنية"], reading:["Reading & writing","القراءة والكتابة"], bilingual:["Arabic + English","العربية والإنجليزية"], shift:["Shift combinations","تركيبات مفتاح التبديل"], similar:["Confusable letters","الحروف المتشابهة"],
+    caps:["Capital letters","الأحرف الكبيرة"], punct:["Punctuation","علامات الترقيم"], nums:["Numbers","الأرقام"], code:["Code snippets","مقاطع برمجية"], marks:["Arabic vowel marks","التشكيل"], none:["None","دون تشكيل"], partial:["Partial","جزئي"], full:["Full","كامل"], strict:["Require exact hamza","مطابقة الهمزة بدقة"],
+    discipline:["Typing discipline","ضوابط التدريب"], stop:["Stop on error","التوقف عند الخطأ"], lockDelete:["Disable deletion","تعطيل الحذف"], vanish:["Hide the current word after starting it","إخفاء الكلمة بعد بدء كتابتها"], ahead:["Highlight the next word","تمييز الكلمة التالية"], dict:["Audio dictation","إملاء صوتي"], speak:["Hear current word","استمع للكلمة الحالية"],
+    aids:["Pacing & display","الإيقاع والعرض"], metro:["Metronome","بندول الإيقاع"], bpm:["Beats per minute","نبضة في الدقيقة"], ramp:["Add 5 BPM every 20 seconds","زيادة ٥ نبضات كل ٢٠ ثانية"], ghost:["Pacer","مؤشر الإيقاع"], off:["Off","متوقف"], goal:["Target speed","السرعة المستهدفة"], best:["Clean personal best","أفضل سرعة دقيقة"], target:["Target WPM","السرعة المستهدفة (كلمة/دقيقة)"], zones:["Show finger zones","إظهار مناطق الأصابع"], hideAt:["Hide keyboard above WPM (0 = always show)","إخفاء اللوحة فوق هذه السرعة (٠ = عرض دائم)"], hideStats:["Hide live scores","إخفاء النتائج المباشرة"], size:["Prompt size","حجم نص التدريب"], small:["Small","صغير"], medium:["Medium","متوسط"], large:["Large","كبير"], apply:["Start Training","ابدأ التدريب"], paste:["Paste your practice text","الصق نص التدريب"], rest:["Rest","استراحة"], round:["Round","الجولة"], peak:["Peak burst WPM","أعلى سرعة جولة"], raw:["Raw WPM","السرعة الخام"], net:["Net WPM","السرعة الصافية"], consistency:["Consistency","انتظام الإيقاع"], slow:["Slowest letter pairs","أبطأ أزواج الحروف"], weakDrill:["Practice weakest keys","تدرّب على أضعف المفاتيح"], pairDrill:["Practice slow pairs","تدرّب على الأزواج البطيئة"], errors:["Error patterns","أنماط الأخطاء"], swap:["Transposition","تبديل الترتيب"], neighbor:["Adjacent key","مفتاح مجاور"], omit:["Omission","حرف متروك"], other:["Other","أخرى"], pb:["New clean personal best","رقم شخصي جديد بدقة عالية"], trend:["Session trend · WPM and accuracy (%)","تطور الجلسات · السرعة والدقة (٪)"], heat:["Cumulative missed keys","المفاتيح الأضعف عبر الجلسات"], clear:["Clear history","مسح السجل"],clearQuestion:["Clear all saved attempts?","هل تريد مسح جميع المحاولات المحفوظة؟"], empty:["No attempts yet","لا توجد محاولات بعد"], noPairs:["No measured transitions","لا توجد انتقالات مقاسة"], ms:["ms","مللي ثانية"], elapsed:["Elapsed time","الوقت المنقضي"], chart:["Speed by second","السرعة لكل ثانية"], misses:["Errors","أخطاء"], durationChoice:["Time limit","مدة الاختبار"], countChoice:["Target words","عدد الكلمات المطلوب"], rangeChoice:["Keys to practise","المفاتيح المستهدفة"], pattern:["Practice","تدريب"], delta:["Change from previous attempt","التغير عن المحاولة السابقة"]
+  };
+  for (const [key,[en,ar]] of Object.entries(labels)) {copy.en[key]=en; copy.ar[key]=ar;}
+  copy.en.title=labels.studio[0]; copy.ar.title=labels.studio[1];
+  copy.en.runningHint="Press Space between words."; copy.ar.runningHint="اضغط المسافة بين الكلمات.";
+  const tr=k=>copy[language][k];
+  const passageLibrary = {
+  "en": [
+    [
+      "market",
+      "The last loaf",
+      "The baker had one loaf left when I reached the counter. She wrapped it in brown paper and slipped a small roll into the bag. Outside, the street still smelled of rain."
+    ],
+    [
+      "bus",
+      "A different stop",
+      "On Thursday, Lina missed her usual bus. She walked to the next stop and found a tiny bookshop tucked between a tailor and a café. The next morning, she took the same walk on purpose."
+    ],
+    [
+      "water",
+      "Where did the water go?",
+      "After the storm, two puddles formed beside the school gate. By lunchtime the one in the sun had vanished, while the one under the tree still reflected the branches. We marked their edges with chalk and wrote down the time. The following week we repeated the experiment with two identical trays. This time we could compare the water levels without wondering whether one puddle had simply been deeper."
+    ],
+    [
+      "letter",
+      "A map in the margin",
+      "While sorting through a drawer, Adam found a letter with a map sketched in the margin. His grandmother had drawn the route from the old station to her first apartment. He followed it on a quiet Friday. The station was now a library, and the little grocery shop sold bicycles. Yet the stone steps at the end of the street were exactly where she had marked them. Sitting there, he wrote her a letter of his own."
+    ]
+  ],
+  "ar": [
+    [
+      "market",
+      "خبز الصباح",
+      "وصلت إلى المخبز قبل أن يفتح البائع النافذة. كان في الشارع عامل يسقي شجرة صغيرة، وطفل يعد القطط على الرصيف. حين عدت وفي يدي كيس الخبز، وجدت الطفل قد ترك للقطط صحن ماء."
+    ],
+    [
+      "bus",
+      "في الطريق إلى المكتبة",
+      "نزلت نورة من الحافلة قبل محطتها المعتادة. سارت في زقاق ضيق حتى رأت مكتبة صغيرة، وفي واجهتها كتاب عن الطيور. دخلت لتسأل عن ثمنه، وخرجت ببطاقة استعارة."
+    ],
+    [
+      "water",
+      "أين ذهب الماء؟",
+      "بعد المطر، لاحظت مريم أن الأرض عند باب المدرسة جفت قبل الأرض تحت الشجرة. هل كان الظل هو السبب، أم أن الماء تجمع هناك بكمية أكبر؟ في اليوم التالي وضعت صحنين متشابهين في الفناء، وصبت في كل منهما المقدار نفسه من الماء. تركت أحدهما في الشمس والآخر في الظل، ثم عادت كل ساعة لتسجل ما تغير. هذه المرة استطاعت أن تفسر الفرق مستعينة بما قاست بيديها."
+    ],
+    [
+      "letter",
+      "خريطة على طرف الرسالة",
+      "بين صفحات دفتر قديم، عثر سامي على رسالة رسمت جدته في طرفها طريقا يبدأ من محطة الحافلات وينتهي عند بيت طفولتها. أخذ الرسالة وخرج يتتبع الطريق. كان متجر الأقمشة قد صار مقهى، واختفت اللافتة التي حملت اسم الحي، لكنه تعرف على الدرج الحجري من عدد درجاته. جلس هناك واتصل بجدته. وحين سألته عما يرى، وصف لها شجرة ليمون تطل من خلف السور. ضحكت وقالت إنها زرعتها يوم انتقلت الأسرة إلى البيت."
+    ]
+  ]
+};
+  function selectedPassage(settings) {
+    const entries = passageLibrary[language];
+    return entries.find(([id]) => id === settings[language + "Passage"]) || entries[0];
+  }
+  function showPassagePicker(group, draft) {
+    const label = element("label", "field", tr("passageTitle"));
+    const select = element("select");
+    const preview = element("p", "passage-preview");
+    preview.lang = language;
+    preview.dir = language === "ar" ? "rtl" : "ltr";
+    preview.id = "passage-preview";
+    preview.setAttribute("aria-live", "polite");
+    select.setAttribute("aria-describedby", preview.id);
+    for (const [id, title] of passageLibrary[language]) select.add(new Option(title, id));
+    const [id, , text] = selectedPassage(draft);
+    select.value = id;
+    preview.textContent = text;
+    select.onchange = () => {
+      draft[language + "Passage"] = select.value;
+      preview.textContent = selectedPassage(draft)[2];
+    };
+    label.append(select);
+    group.append(label, preview);
+  }
+  const defaults={enPassage:"market",arPassage:"market",format:"readyTexts",countChoice:"25",durationChoice:"30",row:"home",hand:"outer",enSource:"mixed",arSource:"mixed",caps:true,punct:true,nums:false,code:false,marks:"none",strict:true,stop:false,lockDelete:false,vanish:false,ahead:false,dict:false,metro:false,bpm:60,ramp:false,ghost:"off",target:45,zones:false,hideAt:0,hideStats:false,size:"medium"};
+  const prefs={...defaults};
+  try {const saved=JSON.parse(localStorage.getItem("keytempo.training.v3")); for(const k of Object.keys(defaults)) if(typeof saved?.[k]===typeof defaults[k]) prefs[k]=saved[k];} catch {}
+  let allowedSpeech=false;
+  try{allowedSpeech=!!(window.speechSynthesis && window.SpeechSynthesisUtterance);}catch{}
+  function stopDictation(){if(allowedSpeech)try{window.speechSynthesis.cancel();}catch{}}
+  for (const key of ["arSource", "enSource"]) if (prefs[key] === "words") prefs[key] = "mixed";
+  if(!allowedSpeech) prefs.dict=false;
+  if(!WebAudio) prefs.metro=false;
+  let customText="", targets=[], burstTimer, historyCache=[], writeQueue=Promise.resolve();
+  const historyKey="keytempo.history.v3";
+  function element(tag,cls,value){const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;}
+  function action(key,fn){const b=element("button","studio-button",tr(key)); b.type="button";b.dataset.i18n=key;b.onclick=fn;return b;}
+  const drawer=$("training-dialog"), historyDialog=$("history-dialog");
+  function showSettings(){
+    const form=$("training-form");form.replaceChildren();
+    const draft={...prefs}; let draftText=customText;
+    function render(){
+      form.replaceChildren();let group;
+      function section(k){group=element("fieldset");group.append(element("legend","",tr(k)));form.append(group);}
+      function field(k,options,label=k,limits){
+        const wrap=element("label","field"), caption=element("span","",tr(label));let input;
+        if(options){input=element("select");for(const v of options)input.add(new Option(tr(v)??digits(Number(v)),v));input.value=draft[k];}
+        else {input=element("input");input.type=limits?"number":"checkbox";if(limits){[input.min,input.max]=limits;input.value=draft[k];}else input.checked=draft[k];}
+        input.id="opt-"+k;wrap.append(caption,input);group.append(wrap);
+        if((k==="dict"&&!allowedSpeech)||(k==="metro"&&!WebAudio))input.disabled=true;
+        input.onchange=()=>{draft[k]=options?input.value:limits?Math.min(+input.max,Math.max(+input.min,Number(input.value)||+input.min)):input.checked;if(["format","metro","ghost","code"].includes(k)) {render();$("opt-"+k)?.focus();}};
+      }
+      section("format");field("format",["readyTexts","timed","count","custom","dailyWarm","burst","row","hand",...(targets.length?["targeted"]:[])]);
+      if(draft.format==="readyTexts") showPassagePicker(group, draft);
+      if(draft.format==="timed")field("durationChoice",["15","30","60","180","300","600"]);
+      if(draft.format==="count")field("countChoice",["25","50","100"]);
+      if(draft.format==="row")field("row",["home","top","bottom","symbols"],"rangeChoice");
+      if(draft.format==="hand")field("hand",["left","right","outer"],"rangeChoice");
+      if(draft.format==="custom"){const label=element("label","field stacked",tr("paste"));const box=element("textarea");box.value=draftText;box.required=true;box.dir="auto";box.oninput=()=>{draftText=box.value;box.setCustomValidity("")};label.append(box);group.append(label);}
+      if(["timed","burst","count"].includes(draft.format)){
+        section("source");const topics=["mixed","daily","science","nature","reading"];
+        if(language==="en"){field("code");if(!draft.code){field("enSource",topics,"source");for(const k of ["caps","punct","nums"])field(k);}}
+        else {field("arSource",[...topics,"bilingual","shift","similar"],"source");field("marks",["none","partial","full"]);}
+      }
+      section("discipline");if(language==="ar")field("strict");for(const k of ["stop","lockDelete","vanish","ahead","dict"])field(k);
+      section("aids");field("metro");if(draft.metro){field("bpm",null,"bpm",[20,240]);field("ramp");}field("ghost",["off","goal","best"]);if(draft.ghost!=="off")field("target",null,"target",[1,250]);field("zones");field("hideAt",null,"hideAt",[0,300]);field("hideStats");field("size",["small","medium","large"]);
+      
+    }
+    render();form.onsubmit=e=>{e.preventDefault();if(draft.format==="custom"&&!draftText.trim()){const box=form.querySelector("textarea");box.setCustomValidity(tr("paste"));box.reportValidity();return;}Object.assign(prefs,draft);customText=draftText.trim();persistTraining();drawer.close();reset(true);if(prefs.dict)sayWord();};drawer.showModal();
+  }
+  function persistTraining(){try{localStorage.setItem("keytempo.training.v3",JSON.stringify({...prefs,format:["custom","targeted"].includes(prefs.format)?"timed":prefs.format}));}catch{}}
+  const englishPassages={
+    daily:["Before the market opened, Nora set a crate of oranges beside the door. The first customer chose a single orange and carried it home in his coat.","The bus came early. We crossed the square with warm bread tucked into a paper bag."],
+    science:["A sensor measured the temperature of the soil. After rain, the readings changed slowly through the afternoon.","The team wrote a small program to compare samples. Each result led to a new question."],
+    nature:["Along the shore, small birds followed the retreating tide. Each wave left a silver line on the sand.","A sudden breeze lifted the leaves. Under the tree, a patch of sunlight moved across the grass."],
+    reading:["Maya read the final page twice. A detail in the opening chapter suddenly made sense.","On the train, Sam filled a notebook with sketches. Later he turned the smallest drawing into a story."]};
+  const vocalized={
+    daily:"فَتَحَ سَامِي بَابَ الْبَيْتِ وَخَرَجَ إِلَى السُّوقِ. حَمَلَ سَلَّةً صَغِيرَةً وَاشْتَرَى خُبْزًا طَازَجًا.",
+    science:"وَضَعَ الْبَاحِثُ عَيِّنَةً صَغِيرَةً فِي الْمَاءِ. سَجَّلَ دَرَجَةَ الْحَرَارَةِ ثُمَّ قَارَنَ النَّتَائِجَ.",
+    nature:"طَارَ عُصْفُورٌ فَوْقَ الشَّجَرَةِ. هَبَّ نَسِيمٌ خَفِيفٌ فَتَحَرَّكَتِ الْأَوْرَاقُ.",
+    reading:"قَرَأَتْ لَيْلَى قِصَّةً قَصِيرَةً ثُمَّ كَتَبَتْ فِكْرَةً فِي دَفْتَرِهَا."};
+  const arabicSpecial={bilingual:"راجع الفريق ملف JSON قبل إطلاق API الإصدار 2 ثم قارن زمن الاستجابة في Python مع 15 نتيجة سابقة.",shift:"أَكَّدَ إِنَّ آثَارًا لِأَنَّ لَأَقْرَأَ لِإِتْمَامِ أَمْرًا إِذًا آلَاءُ",similar:"ذيل دليل بذرة بدر ضوء صوت ضيف صيف طين ظن طاهر ظاهر هدية وجه فتى فتي هدى يدي"};
+  const codeSamples=["const total = prices.reduce((a, b) => a + b, 0);","for item in items: print(item.name)","<button type=\"button\">Run</button>","if (ready) { start(); }","def square(x): return x ** 2"];
+  const pick=(items,r=Math.random)=>items[Math.floor(r()*items.length)];
+  function dailyRandom(){const d=new Date();let seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};}
+  const physical=new Map();
+  function keyboardMap(){
+    
+    const rows=keyboardRows.slice(0,4).map(row=>row.filter(([code])=>!["Tab","CapsLock","Backspace","Enter","ShiftLeft","ShiftRight"].includes(code)));
+    const shiftedEN=["~!@#$%^&*()_+","QWERTYUIOP{}|",'ASDFGHJKL:"',"ZXCVBNM<>?"];
+    const shiftedAR=[["ّ",..."!@#$%^&*)(_+"],["َ","ً","ُ","ٌ","لإ","إ","‘","÷","×","؛","<",">","|"],["ِ","ٍ","]","[","لأ","أ","ـ","،","/","‌:","\""],["~","ْ","}","{","لآ","آ","’",",",".","؟"]];
+    const zones=[[0,0,1,2,3,3,4,4,5,6,7,7,7],[0,1,2,3,3,4,4,5,6,7,7,7,7],[0,1,2,3,3,4,4,5,6,7,7],[0,1,2,3,3,4,4,5,6,7]];
+    physical.clear(); rows.forEach((row,y)=>row.forEach(([code,en,ar],x)=>{const zone=zones[y][x],base=language==="ar"&&ar?ar:en.toLowerCase(),shift=language==="ar"?shiftedAR[y][x]?.replace(/\u200c/g,""):shiftedEN[y][x];
+      const key={code,base,zone,x:x+[0,.5,.75,1.25][y],y};physical.set(base,key);keyForCharacter.set(base,[code]);keyEls.get(code).style.setProperty("--zone",String(zone*38+8));
+      if(shift){physical.set(shift,key);keyForCharacter.set(shift,[zone<4?"ShiftRight":"ShiftLeft",code]);}
+    }));
+  }
+  function isolatedWord(){
+    let pool=[...new Set(physical.values())].filter(k=>prefs.format==="hand"?(prefs.hand==="outer"?[0,1,6,7].includes(k.zone):prefs.hand==="left"?k.zone<4:k.zone>=4):k.y===({symbols:0,top:1,home:2,bottom:3})[prefs.row]);
+    if(prefs.row==="symbols"&&prefs.format==="row")pool=pool.filter(k=>k.code!=="Backquote"||language==="en");
+    const choices=pool.map(k=>k.base);if(prefs.row==="symbols"&&prefs.format==="row")for(const [glyph,k] of physical)if(pool.includes(k)&&/[^\p{L}\p{M}]/u.test(glyph))choices.push(glyph);
+    const allowed=new Set(choices.filter(g=>g.length===1));const real=wordBanks[language].filter(w=>graphemes(w).every(g=>allowed.has(g)));
+    return real.length&&Math.random()<.65?pick(real):Array.from({length:3+Math.floor(Math.random()*3)},()=>pick(choices)).join("");
+  }
+  const dailyStories = {
+  "ar": [
+    "فتح سامي باب البيت. كان المطر قد توقف، وعلى الدرج جلس عصفور صغير. وضع سامي وعاء ماء قرب الشجرة وابتعد عن النافذة. بعد قليل نزل العصفور وشرب، ثم طار إلى السور حيث كانت تنتظره ثلاثة عصافير.",
+    "خرجت هند مع أبيها إلى السوق. اشترى الأب خبزا، واختارت هند حبات رمان ناضجة. في طريق العودة سألت كيف يعرف البائع أن الثمرة حلوة قبل أن يفتحها. حين وصلا إلى البيت، شقا رمانتين وقارنا لون الحبوب وطعمها.",
+    "رسم عمر خريطة لحيه. بدأ ببيته والمدرسة، ثم أضاف الدكان والشجرة التي يستريح تحتها كل مساء. عندما عرض الخريطة على أخته لاحظت أن الطريق إلى المكتبة ينقطع عند الجسر. عادا إلى المكان معا، وقاسا المسافة بخطواتهما حتى اكتمل الرسم.",
+    "وضعت سلمى بذرة في أصيص صغير. كل صباح كانت تلمس التراب وتسقيه إذا جف. بعد أسبوع ظهر طرف أخضر بجانب الحافة. أدارت سلمى الأصيص قليلا كل يوم، ثم صورت النبتة لتعرف كيف تميل أوراقها نحو الضوء."
+  ],
+  "en": [
+    "A bird sat on the gate. Sam put a bowl of water under the tree and stepped back. For a moment the bird stayed still. Then it flew down, drank, and shook the drops from its feathers. By noon two more birds had found the bowl.",
+    "Maya took the bus to the market. She bought bread and a bag of ripe plums. On her way home, one plum rolled under a seat. A girl caught it with her shoe, and the two laughed as the bus turned the corner.",
+    "Omar drew a map of his street. He marked his house, the school, and the shop beside the bridge. When his sister tried to follow the map, she found a missing turn. They walked the route together and added the narrow lane that led to the library.",
+    "Lina planted a seed in a small pot. Each morning she touched the soil and added water if it felt dry. A week later, a green shoot appeared near the rim. She took a picture every day to see how the leaves slowly turned toward the window."
+  ]
+};
 
-  // Import webfonts without delaying play on a slow connection or when opened offline.
-  const fonts = document.createElement("link");
-  fonts.rel = "stylesheet";
-  fonts.href = "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap";
-  document.head.append(fonts);
+  // Titles are paired with the existing themed paragraphs so every passage is selectable.
+  const themeTitles = {
+    ar: {
+      daily: ["زيارة على العشاء","الطريق إلى الحديقة","رائحة البصل","طاولة الجيران","زر القميص","بيت في آخر الزقاق"],
+      science: ["قطرات على الكوب","مروحة عند النافذة","جسر من الورق","تسجيل المطر","مصباح الممر","متى نسقي النبتة؟"],
+      nature: ["بركة بين الصخور","ظل السدرة","أوراق بعد المطر","آثار على الرمل","تموجات الكثيب","عش بين ورقتين"],
+      reading: ["القارب الصغير","أصوات السوق","اسم في الهامش","قطة في القطار","يوم واحد وحكايتان","رسالة الصباح"]
+    },
+    en: {
+      daily:["The orange crate","Bread for the journey"], science:["Soil after rain","Comparing samples"],
+      nature:["Birds at low tide","A patch of sunlight"], reading:["The final page","A sketch on the train"]
+    }
+  };
+  const storyTitles = {ar:["العصفور والوعاء","حبات الرمان","طريق على الخريطة","أصيص سلمى"],en:["Water for the birds","A rolling plum","The missing turn","A seed by the window"]};
+  passageLibrary.ar.push(...[
+  [
+    "sound",
+    "صوت الباب",
+    "توقف تسجيل الحوار في منتصف الجملة حين صر باب الغرفة. هم راشد أن يحذف المقطع، لكن أخته طلبت أن تسمعه مرة أخرى. في النسخة الأخيرة من القصة الإذاعية، صار ذلك الصرير صوت باب السفينة وهي تستعد للإبحار."
+  ],
+  [
+    "stars",
+    "ليلة فوق السطح",
+    "أطفأنا مصباح السطح وفرشنا الحصير. لم أر في البداية إلا نجمة واحدة فوق خزان الماء. وبينما كان أخي يوزع أكواب الشاي، أخذت نقاط أخرى تظهر في العتمة. تركنا خريطة السماء مطوية قليلا واستمتعنا بالمنظر."
+  ],
+  [
+    "race",
+    "اللفة الأخيرة",
+    "في اللفة الأخيرة سمع زياد تصفيقا خلفه. ظن أن أحدا سبقه، فالتفت فرأى زملاءه يشجعون آخر متسابق عند المنعطف. بعد أن عبر خط النهاية، عاد ووقف معهم حتى وصل زميلهم."
+  ],
+  [
+    "ink",
+    "حبر أزرق",
+    "وضعت حصة نقطة من الحبر في أسفل شريط ورقي وغمست طرفه في الماء. صعد الماء ببطء وترك فوق النقطة خطين مختلفين في اللون. ألصقت الشريط في دفترها وكتبت تحته اسم القلم لتقارنه بغيره في التجربة القادمة."
+  ],
+  [
+    "pottery",
+    "أثر الإصبع",
+    "مال طرف الوعاء الطيني حين رفعته ريم عن الطاولة. حاولت تسويته، ثم لاحظت أن الانحناء يصلح مكانا تستقر فيه الملعقة. في صباح اليوم التالي رسمت الوعاء في دفترها، ووضعت سهما عند الانحناء حتى تتذكر كيف صنعته."
+  ],
+  [
+    "train",
+    "من نافذة القطار",
+    "اخترنا مقعدين قرب النافذة لنرى البحر. طوال الطريق كانت البيوت تحجبه، حتى انفتح بين مبنيين فراغ أزرق. رفعت أمي الكاميرا، لكن القطار كان قد تجاوز المكان. في رحلة العودة أغلقنا الكاميرا وانتظرنا الفراغ نفسه."
+  ],
+  [
+    "stage",
+    "خلف الستار",
+    "من خلف الستار كان عادل يسمع وقع الأحذية على الخشب. مهمته أن يدق الجرس عندما يصل ساعي البريد إلى الباب. في ليلة العرض نسي الممثل أن يطرق، فانتظر عادل حتى رفع يده أخيرا. جاءت الرنة في موعدها وضحك الجمهور."
+  ],
+  [
+    "camera",
+    "صورة البركة",
+    "حاول منصور تصوير المئذنة لكن حافلة توقفت أمامه. وبينما يخفض هاتفه لمح صورتها في بركة عند الرصيف. انحنى قليلا حتى خرج طرف حذائه من الصورة، والتقط المشهد قبل أن تحرك الريح سطح الماء."
+  ],
+  [
+    "date",
+    "موعد القهوة",
+    "وضعت الجدة ثلاث تمرات في كل صحن. بقيت تمرة واحدة، ففتحتها وقسمتها بين حفيديها. بعد القهوة أخذا النواة إلى الفناء ودفناها قرب الحائط. وضع كل منهما حصاة فوق المكان حتى يعرفاه حين يعودان."
+  ],
+  [
+    "paint",
+    "ظل الليمونة",
+    "رسمت مها ليمونة على ورق أبيض. بدا اللون صحيحا، لكن الثمرة ظهرت كأنها معلقة في الهواء. حركت المصباح إلى الجانب فرأت ظلا رفيعا أسفلها. أضافت إلى الرسم خطا رماديا خفيفا، ثم أبعدت الورقة لتتأمل الفرق."
+  ],
+  [
+    "code",
+    "الدقيقة العاشرة",
+    "كتب فارس برنامجا صغيرا يحسب مدة القراءة. عمل المؤقت جيدا حتى بلغت الشاشة الدقيقة العاشرة، فاختفى الرقم الأخير خلف حافة المربع. وسع فارس المربع وجربه هذه المرة بتسع وتسعين دقيقة قبل أن يرسل البرنامج إلى صديقه."
+  ],
+  [
+    "museum",
+    "بطاقة في المتحف",
+    "توقفت سارة أمام مفتاح حديدي صغير في المتحف. قالت البطاقة إنه مفتاح مدرسة، من غير أن تذكر اسم صاحبته. في طريق العودة راحت تتخيل المعلمة التي كانت تصل أولا كل صباح، وتسمع صدى خطواتها في الممر الخالي قبل دخول التلميذات."
+  ]
+]);
+  passageLibrary.en.push(...[
+  [
+    "sound",
+    "The door in the recording",
+    "A squeak interrupted the interview. Before Tom could delete the take, his sister asked to hear it again. They cut out the squeak and saved it. In their next radio play, that bedroom door became the hatch of a ship."
+  ],
+  [
+    "stars",
+    "A night on the roof",
+    "We switched off the roof light and spread out a blanket. At first I could see only one bright star above the water tank. By the time my brother had poured the tea, a whole patch of sky was dotted with stars."
+  ],
+  [
+    "race",
+    "The last bend",
+    "As Jo crossed the finish line, a cheer rose behind her. She turned to see her teammates clapping for the last runner on the bend. Jo took a cup of water and joined them by the track."
+  ],
+  [
+    "ink",
+    "A blue mark",
+    "Nora drew a dot near the bottom of a paper strip and dipped its tip in water. As the water rose past the dot, two bands of color appeared. She taped the dry strip into her notebook and wrote the pen's name beneath it."
+  ],
+  [
+    "pottery",
+    "A place for the spoon",
+    "The rim of the clay bowl bent as Rosa lifted it from the table. She started to smooth it out, then tried resting a spoon in the curve. The spoon stayed put. In her sketchbook she drew a small arrow beside the bend."
+  ],
+  [
+    "train",
+    "Between two houses",
+    "We chose seats by the train window to watch the sea. Houses blocked the view until a blue gap opened between two roofs. By the time Mum raised her camera, it was gone. On our way home we put the camera away and watched for the gap."
+  ],
+  [
+    "stage",
+    "Behind the curtain",
+    "From behind the curtain, Ellis could hear shoes crossing the stage. His job was to ring the bell when the visitor reached the door. Tonight the actor paused to fix his hat. Ellis waited for the raised hand before sounding the bell."
+  ],
+  [
+    "camera",
+    "The upside-down tower",
+    "A bus pulled up just as I lifted my camera to photograph the tower. Lowering it, I spotted the tower again in a puddle at my feet. I moved one shoe out of the frame and took the picture before the wind stirred the water."
+  ],
+  [
+    "date",
+    "After coffee",
+    "Grandma set three dates on each plate. One date was left, so she split it between the children. After coffee they carried the stone outside, buried it by the wall, and marked the spot with two white pebbles."
+  ],
+  [
+    "paint",
+    "Under the lemon",
+    "The lemon in Ada's drawing seemed to float above the table. She moved the lamp to one side and noticed a thin shadow under the fruit. With the edge of her pencil she added a soft gray line, then stepped back to look again."
+  ],
+  [
+    "code",
+    "The tenth minute",
+    "Ben made a timer for his reading breaks. It worked until the tenth minute, when the extra digit slipped behind the edge of its box. He widened the box and tried ninety-nine minutes before sharing the timer with his friend."
+  ],
+  [
+    "museum",
+    "The school key",
+    "One small iron key in the museum caught Lina's eye. Its label named the school it opened, but said nothing about the person who carried it. On the walk home she imagined a teacher arriving early, her steps echoing down an empty hall."
+  ]
+]);
+
+  for (const [lang, topics] of Object.entries({ar: arabicPassages, en: englishPassages})) {
+    for (const [topic, texts] of Object.entries(topics)) {
+      texts.forEach((text, i) => passageLibrary[lang].push([topic+"-"+i, themeTitles[lang][topic][i], text]));
+    }
+    dailyStories[lang].forEach((text,i) => passageLibrary[lang].push(["warm-"+i,storyTitles[lang][i],text]));
+  }
+
+  function advancePassage() {
+    const key = language + "Passage";
+    const entries = passageLibrary[language];
+    const current = entries.indexOf(selectedPassage(prefs));
+    prefs[key] = entries[(current + 1) % entries.length][0];
+    persistTraining();
+  }
+
+  let warmupOffset = 0;
+  function nextText() {
+    if (prefs.format === "dailyWarm") warmupOffset++;
+    else advancePassage();
+    reset(true);
+  }
+  function* connectedDailyPassages(lang, random) {
+    const passages = passageLibrary[lang];
+    let index = (Math.floor(random() * 4294967296) + warmupOffset) % passages.length;
+    while (true) {
+      yield* passages[index][2].split(" ");
+      index = (index + 1) % passages.length;
+    }
+  }
+  function* trainingWords(){
+    const warmup = connectedDailyPassages(language, dailyRandom());
+    const sorted=wordBanks[language].slice().sort((a,b)=>a.length-b.length);
+    let i=0, queue=[], topic, source=language==="ar"?prefs.arSource:prefs.enSource;
+    const theme=()=>Object.hasOwn(englishPassages,source)?source:pick(Object.keys(englishPassages));
+    const custom=customText.split(/\s+/u);
+    while(true){let text;
+      if(state.passageWords) text=state.passageWords[i];
+      else if(prefs.format==="custom") text=custom[i]??"";
+      else if (prefs.format === "dailyWarm") text = warmup.next().value;
+      else if(["row","hand"].includes(prefs.format))text=isolatedWord();
+      else if(prefs.format==="targeted"){const token=targets[i%targets.length];const bank=wordBanks[language].filter(w=>w.includes(token));text=bank.length?pick(bank):token.trim()||pick(sorted);}
+      else {
+        if(!queue.length){topic=theme();let material;
+          if(language==="en"&&prefs.code)material=pick(codeSamples);
+          else if(language==="ar"&&arabicSpecial[source])material=arabicSpecial[source];
+          else if(language==="ar"&&prefs.marks!=="none"){material=vocalized[topic];if(prefs.marks==="partial")material=material.replace(/[\u064b-\u0652]/gu,(g,n)=>n%3? "":g);}
+          
+          else material=pick((language==="ar"?arabicPassages:englishPassages)[topic]);
+          if(language==="en"&&!prefs.code){if(!prefs.caps)material=material.toLowerCase();if(!prefs.punct)material=material.replace(/[.,!?;:'"]/g,"");if(prefs.nums)material+=" "+(10+Math.floor(Math.random()*90));}
+          queue=material.split(/\s+/u);
+        }text=queue.shift();
+      }
+      i++;yield {text};
+    }
+  }
+
+  function normalizeRecord(a){
+    if(!a||!Number.isFinite(+(a.wpm??a.netWpm)))return null;
+    const date=a.date??a.timestamp??a.dateTime??a.at??a.createdAt??a.time;
+    const weak=a.topWeakKey??a.weakKey??a.topWeak;
+    return {...a,date:date??null,lang:a.lang??a.language??"en",format:a.format??"timed",duration:+(a.duration??a.seconds??a.durationSeconds)||0,wpm:+(a.wpm??a.netWpm),accuracy:+a.accuracy||0,misses:a.misses??(weak?{[typeof weak==="string"?weak:weak.glyph??weak.key]:weak.count??1}:{})};
+  }
+  function readHistory(){
+    if(memoryOnly)return historyCache;
+    try{let rows=JSON.parse(localStorage.getItem(historyKey));
+      if(!Array.isArray(rows)){rows=[];for(const k of Object.keys(localStorage)){if(!/^keytempo.*(?:history|attempt)/i.test(k)||k===historyKey)continue;
+        const prior=JSON.parse(localStorage.getItem(k));const list=Array.isArray(prior)?prior:prior?.attempts??prior?.records;if(Array.isArray(list))rows.push(...list);}}
+      return rows.map(normalizeRecord).filter(Boolean).sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(-25);
+    }catch{return historyCache;}
+  }
+  function locked(fn){const run=()=>navigator.locks?.request?navigator.locks.request(historyKey,fn):Promise.resolve().then(fn);writeQueue=writeQueue.then(run,run).catch(()=>{});return writeQueue;}
+  let memoryOnly=false;
+  function saveHistory(rows){historyCache=rows;try{localStorage.setItem(historyKey,JSON.stringify(rows));}catch{memoryOnly=true;}}
+  const bestKey="keytempo.clean-bests.v3";
+  const memoryBests=Object.create(null);
+  function bestId(record){return [record.lang,record.format,record.format==="timed"?record.duration:""].join("|");}
+  function storedBests(){
+    try{return {...memoryBests,...JSON.parse(localStorage.getItem(bestKey)||"{}")};}
+    catch{return {...memoryBests};}
+  }
+  function rememberBest(record){
+    const id=bestId(record), values=storedBests();
+    values[id]=Math.max(values[id]||0,record.wpm);memoryBests[id]=values[id];
+    try{localStorage.setItem(bestKey,JSON.stringify(values));}catch{}
+  }
+  function matching(a){return a.lang===language&&a.format===prefs.format&&(prefs.format!=="timed"||a.duration===seconds);}
+  function bestOf(rows){return Math.max(storedBests()[bestId({lang:language,format:prefs.format,duration:seconds})]||0,...rows.filter(a=>matching(a)&&(a.clean??a.accuracy>=97)).map(a=>a.wpm));}
+  function elapsedAt(now){return state.startedAt===null?0:Math.max(0,((state.restStart??now)-state.startedAt-state.restMs)/1000);}
+  function equivalent(actual,expected){if(!actual||!expected)return actual===expected;return actual===expected||(language==="ar"&&!prefs.strict&&actual===expected.replace(/^[أإآ]/u,"ا"));}
+  function partialGlyph(actual,expected){return !!expected&&actual!==expected&&expected.normalize("NFD").startsWith(actual.normalize("NFD"));}
+  function telemetry(glyph,expected,hit,index,offset,now){
+    const event={glyph,expected,hit,index,offset,t:elapsedAt(now),now,batch:state.batch};
+    const prev=state.events.at(-1);
+    if(hit&&prev?.hit&&prev.batch!==event.batch&&index===prev.index&&offset===prev.offset+1&&prev.glyph!==" "&&glyph!==" "){
+      const pair=prev.expected+expected, sample=state.pairs.get(pair)??{sum:0,n:0};sample.sum+=now-prev.now;sample.n++;state.pairs.set(pair,sample);
+    }
+    state.events.push(event);
+  }
+  function diagnostics(){
+    const errors={swap:0,neighbor:0,omit:0,other:0};let skipWord=-1,shift=0;
+    for(let i=0;i<state.events.length;i++){
+      const e=state.events[i],next=state.events[i+1],target=words[e.index].glyphs;
+      if(e.index!==skipWord || e.offset===0){skipWord=e.index;shift=0;}
+      if(e.hit){shift=0;continue;}
+      if(next&&!next.hit&&next.index===e.index&&next.offset===e.offset+1&&e.glyph===next.expected&&next.glyph===e.expected){errors.swap++;i++;continue;}
+      if(shift&&e.glyph===target[e.offset+shift])continue;
+      if(e.glyph===" "&&e.offset<target.length){errors.omit+=Math.max(0,target.length-e.offset-shift);continue;}
+      if(e.glyph===target[e.offset+1]){errors.omit++;shift=1;continue;}
+      const a=physical.get(e.expected[0]),b=physical.get(e.glyph[0]);
+      if(a&&b&&a!==b&&Math.abs(a.y-b.y)<=1&&Math.abs(a.x-b.x)<=(a.y===b.y?1:.85))errors.neighbor++;else errors.other++;
+    }return errors;
+  }
+  function series(duration){
+    const bins=Array.from({length:Math.max(1,Math.ceil(duration))},()=>({raw:0,net:0,errors:0}));
+    for(const e of state.events){const b=bins[Math.min(bins.length-1,Math.floor(e.t))];b.raw++;if(!e.hit)b.errors++;}
+    let previous=0;
+    for(const sample of state.samples){const b=bins[Math.min(bins.length-1,Math.floor(sample.t))];b.net+=sample.retained-previous;previous=sample.retained;}
+    bins.forEach((b,i)=>{const span=Math.min(1,Math.max(.001,duration-i));b.raw=Math.round(b.raw*12/span);b.net=Math.max(0,Math.round(b.net*12/span));});return bins;
+  }
+  function chart(parent,rows,seriesKeys,title,withErrors=false){
+    const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),W=640,H=130,pad=30;
+    function shape(tag,attrs,value){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(value!==undefined)n.textContent=value;svg.append(n);return n;}
+    parent.append(element("h3","",tr(title)));svg.setAttribute("viewBox","0 0 640 156");svg.setAttribute("role","img");svg.setAttribute("aria-label",tr(title));svg.setAttribute("class","plot");
+    const max=Math.max(1,...rows.flatMap(r=>seriesKeys.map(k=>r[k]))),x=i=>pad+i*(W-2*pad)/Math.max(1,rows.length-1),y=n=>H-10-n*(H-24)/max;
+    for(const n of [0,Math.ceil(max/2),max]){shape("line",{x1:pad,x2:W-pad,y1:y(n),y2:y(n),class:"gridline"});shape("text",{x:0,y:y(n)+4},digits(n));}
+    seriesKeys.forEach((k,j)=>{shape("polyline",{points:rows.map((r,i)=>x(i)+","+y(r[k])).join(" "),class:"line s"+j});if(rows.length===1)shape("circle",{cx:x(0),cy:y(rows[0][k]),r:3,class:"dot s"+j});});
+    if(withErrors)rows.forEach((b,i)=>{if(b.errors)shape("circle",{cx:x(i),cy:H+2,r:2.5,class:"error-dot"});});
+    shape("text",{x:pad,y:150},digits(1));if(rows.length>1)shape("text",{x:W-pad,y:150},digits(rows.length));parent.append(svg);
+    const legend=element("div","legend");[...seriesKeys,...(withErrors?["misses"]:[])].forEach((k,i)=>legend.append(element("span","s"+i,tr(k))));parent.append(legend);
+  }
+  function openHistory(){
+    const pane=$("history-content");pane.replaceChildren();const rows=readHistory();
+    if(!rows.length)pane.append(element("p","",tr("empty")));else{
+      chart(pane,rows.map(r=>({net:r.wpm,accuracy:r.accuracy})),["net","accuracy"],"trend");
+      pane.append(element("h3","",tr("heat")));const counts=new Map();for(const r of rows)for(const [k,n] of Object.entries(r.misses))counts.set(k,(counts.get(k)||0)+Number(n));
+      const heat=element("div","chips");const peak=Math.max(1,...counts.values());for(const [k,n] of [...counts].sort((a,b)=>b[1]-a[1])){const chip=element("kbd","", (k===" "?tr("spaceKey"):k)+" · "+digits(n));chip.style.setProperty("--heat",Math.round(15+55*n/peak)+"%");heat.append(chip);}pane.append(heat.children.length?heat:element("p","",tr("cleanRun")));
+      const list=element("ol","history-list");for(const r of rows.slice().reverse()){const date=new Date(r.date);const weakest=Object.entries(r.misses).sort((a,b)=>b[1]-a[1])[0]?.[0];list.append(element("li","",[r.date&&Number.isFinite(+date)?date.toLocaleString(language):"—",r.lang==="ar"?"العربية":"English",r.passageTitle??tr(r.format)??tr("timed"),durationText(Math.round(r.duration)),digits(r.wpm)+" "+tr("wpm"),percent(r.accuracy),weakest===" "?tr("spaceKey"):weakest].filter(Boolean).join(" · ")));}pane.append(list,action("clear",()=>{if(window.confirm(tr("clearQuestion")))locked(()=>{saveHistory([]);openHistory();});}));
+    }if(!historyDialog.open)historyDialog.showModal();
+  }
+  function startTarget(items){targets=items;prefs.format="targeted";reset(true);}
+  function showDiagnostics(duration){
+    const pane=$("diagnostics");pane.replaceChildren();const bins=series(duration),mean=bins.reduce((a,b)=>a+b.raw,0)/bins.length;
+    const sd=Math.sqrt(bins.reduce((a,b)=>a+(b.raw-mean)**2,0)/bins.length);
+    const metrics=element("div","metrics");
+    function metric(k,v){const box=element("div");box.append(element("small","",tr(k)),element("strong","",v));metrics.append(box);}
+    metric("raw",digits(Math.round(state.events.length*12/duration)));metric("consistency",percent(mean?Math.round(Math.max(0,1-sd/mean)*100):0));if(prefs.format==="burst")metric("peak",digits(state.peak));pane.append(metrics);
+    chart(pane,bins,["net","raw"],"chart",true);pane.append(element("h3","",tr("errors")));
+    const patterns=element("div","chips");for(const [k,n] of Object.entries(diagnostics()))patterns.append(element("span","",tr(k)+" · "+digits(n)));pane.append(patterns,element("h3","",tr("slow")));
+    const pairs=[...state.pairs].map(([key,v])=>[key,Math.round(v.sum/v.n)]).sort((a,b)=>b[1]-a[1]).slice(0,5);const chips=element("div","chips");for(const [p,n] of pairs)chips.append(element("kbd","",p+" · "+digits(n)+" "+tr("ms")));pane.append(pairs.length?chips:element("p","",tr("noPairs")));
+    if(pairs.length)pane.append(action("pairDrill",()=>startTarget(pairs.map(p=>p[0]))));
+    if(state.misses.size)pane.append(action("weakDrill",()=>startTarget([...state.misses].sort((a,b)=>b[1]-a[1]).slice(0,5).map(p=>p[0]))));
+    const record={date:new Date().toISOString(),lang:language,format:prefs.format,passageTitle:state.passageWords?selectedPassage(prefs)[1]:undefined,duration:prefs.format==="timed"?seconds:duration,wpm:wpm(duration),accuracy:accuracy(),misses:Object.fromEntries(state.misses)};
+    const exact=100*state.correct/(state.correct+state.incorrect);record.clean=exact>=97;
+    const badge=element("p","badge");pane.prepend(badge);
+    locked(()=>{const rows=readHistory();const similar=rows.filter(r=>r.lang===record.lang&&r.format===record.format&&(r.format!=="timed"||r.duration===record.duration));
+      const best=Math.max(storedBests()[bestId(record)]||0,...similar.filter(r=>r.clean??r.accuracy>=97).map(r=>r.wpm));if(record.clean&&record.wpm>best){badge.textContent=tr("pb");rememberBest(record);}
+      if(similar.length){const d=record.wpm-similar.at(-1).wpm;metrics.append(element("small","",tr("delta")+" "+(d>0?"+":"")+digits(d)+" "+tr("wpm")));}
+      saveHistory([...rows,record].slice(-25));});
+  }
+  function sayWord(){
+    if(!prefs.dict||!allowedSpeech||state.phase==="done")return;
+    try{const word=words[cursorLocation().index];if(!word)return;const u=new SpeechSynthesisUtterance(word.text);u.lang=language==="ar"?"ar-SA":"en-US";
+      u.onerror=e=>{if(["canceled","interrupted"].includes(e.error))return;prefs.dict=false;document.body.classList.remove("dictating");$("listen").hidden=true;queuePaint();};speechSynthesis.cancel();speechSynthesis.speak(u);}catch{prefs.dict=false;document.body.classList.remove("dictating");}
+  }
+  function pace(now,elapsed){
+    if(prefs.metro&&soundBank&&now>=state.nextTick){const bpm=prefs.bpm+(prefs.ramp?5*Math.floor(elapsed/20):0);state.nextTick=now+60000/bpm;
+      try{const c=soundBank.context,o=c.createOscillator(),gain=c.createGain();o.frequency.value=670;gain.gain.setValueAtTime(.045,c.currentTime);gain.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.04);o.connect(gain);gain.connect(soundBank.output);o.onended=()=>{o.disconnect();gain.disconnect();};o.start();o.stop(c.currentTime+.045);}catch{}}
+    if(prefs.ghost!=="off")queuePaint();
+  }
+  function paintAids(index,offset,scroll){
+    const w=words[index];const next = prefs.ahead && !prefs.dict ? words[index + 1] : null;
+    if (next !== nextWordHighlight) {
+      nextWordHighlight?.element.classList.remove("look");
+      next?.element.classList.add("look");
+      nextWordHighlight = next;
+    }
+    track.querySelector(".vanished")?.classList.remove("vanished");
+    if(prefs.vanish&&offset)w.element.classList.add("vanished");
+    const ghost=$("ghost");ghost.hidden=true;if(prefs.ghost==="off"||state.phase!=="running")return;
+    let pos=Math.floor(elapsedAt(performance.now())*state.pacer/12),wi=0;
+    while(wi<words.length&&pos>words[wi].glyphs.length){pos-=words[wi++].glyphs.length+1;}
+    const g=words[wi];if(!g)return;const line=g.element.getBoundingClientRect(),y=line.top-track.getBoundingClientRect().top-scroll+(line.height-caret.offsetHeight)/2;
+    if(y<0||y>viewport.clientHeight)return;ghost.hidden=false;ghost.style.transform="translate("+(caretBoundary(g,wi,pos)-viewport.getBoundingClientRect().left)+"px,"+y+"px)";
+  }
+  function endSegment(){
+    if(!Number.isFinite(state.limit)||state.phase!=="running")return;
+    const idx=state.records.length-1,last=state.records[idx];if(idx!==state.limit-1||last.letters.length<words[idx].glyphs.length||partialGlyph(last.letters.at(-1),words[idx].glyphs.at(-1)))return;
+    if(prefs.format!=="burst"){finish();return;}
+    const now=performance.now(),span=Math.max(.001,elapsedAt(now)-state.burstStart);
+    state.peak=Math.max(state.peak,Math.round((state.retained-state.burstRetained)*12/span));if(state.round===5){finish();return;}
+    state.restStart=now;capture.readOnly=true;updateReadouts();
+    burstTimer=setTimeout(()=>{state.restMs+=performance.now()-state.restStart;state.restStart=null;state.round++;state.burstStart=elapsedAt(performance.now());state.burstRetained=state.retained;state.limit+=5;
+      capture.value+=" ";state.burstBoundary=capture.value.length;state.raw=capture.value;state.glyphs=graphemes(state.raw);state.records.at(-1).submitted=true;state.records.push(emptyRecord());state.autoSpaces.add(state.glyphs.length-1);capture.readOnly=false;ensureWords(state.limit);queuePaint();updateReadouts();},2000);
+  }
+
+
+  $("next-text").onclick = nextText;
+  $("open-training").onclick=showSettings;$("open-history").onclick=openHistory;$("listen").onclick=()=>{sayWord();capture.focus();};
+  for(const d of [drawer,historyDialog])d.querySelector(".close").onclick=()=>d.close();
+  reset(finePointer());
 })();

@@ -7,8 +7,6 @@
   <meta name="description" content="Measure your typing speed and accuracy in English or Arabic with a timed typing test.">
   <title>Keytempo · Typing test</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231e1e2e'/%3E%3Cpath d='M7 12q0-3 3-3h20q3 0 3 3l3 15q.5 4-4 4H8q-4 0-3-4z' fill='%23f59e0b'/%3E%3Cpath d='M12 15v5h16v-5' fill='none' stroke='%231e1e2e' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -54,18 +52,6 @@
           </div>
         </div>
         <span class="divider" aria-hidden="true"></span>
-        <div class="control-set" role="group" aria-label="Duration" data-aria="duration">
-          <svg class="icon control-icon" aria-hidden="true"><use href="#i-clock"/></svg>
-          <div class="segments durations" id="durations">
-            <button type="button" data-seconds="15" aria-pressed="false">15s</button>
-            <button type="button" data-seconds="30" aria-pressed="true">30s</button>
-            <button type="button" data-seconds="60" aria-pressed="false">01:00</button>
-            <button type="button" data-seconds="180" aria-pressed="false">03:00</button>
-            <button type="button" data-seconds="300" aria-pressed="false">05:00</button>
-            <button type="button" data-seconds="600" aria-pressed="false">10:00</button>
-          </div>
-        </div>
-        <span class="divider restart-divider" aria-hidden="true"></span>
         <div class="appearance-tools">
           <button type="button" id="zen-control" class="icon-button" aria-label="Zen mode" data-aria="zenMode" data-title="zenMode" aria-pressed="true">
             <svg class="icon" aria-hidden="true"><use href="#i-zen"/></svg>
@@ -98,21 +84,10 @@
         <p id="description">The timer starts with your first keystroke.</p>
       </div>
       <div class="round-tools">
-        <label class="arabic-source-control" id="arabic-source-control" lang="ar" dir="rtl" hidden title="يبدأ تغيير النص جولة جديدة">
-          <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
-          <select id="arabic-source" aria-label="نص الاختبار بالعربية" aria-describedby="source-mode-hint">
-            <option value="mixed" selected>مقاطع متنوعة</option>
-            <optgroup label="مقاطع حسب الموضوع">
-              <option value="daily">الحياة اليومية</option>
-              <option value="science">العلوم والتقنية</option>
-              <option value="nature">الطبيعة</option>
-              <option value="reading">القراءة والكتابة</option>
-            </optgroup>
-            <option value="words">كلمات عشوائية</option>
-          </select>
-          <svg class="icon source-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
-          <span id="source-mode-hint" class="sr-only">يبدأ تغيير النص جولة جديدة.</span>
-        </label>
+        <button class="studio-button" id="open-training" data-aria="setup"><span id="mode-name"></span> ▾</button>
+        <button type="button" class="studio-button" id="next-text" data-i18n="nextText" hidden></button>
+        <button class="studio-button" id="open-history" data-i18n="history"></button>
+        <button class="studio-button" id="listen" data-i18n="speak" hidden></button>
         <div class="status" id="status"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Ready</span></div>
       </div>
     </div>
@@ -140,7 +115,7 @@
         <div class="writing-surface" id="surface">
           <div class="word-viewport" id="viewport" aria-hidden="true">
             <div id="word-track" class="word-track"></div>
-            <span id="caret" class="caret"></span>
+            <span id="ghost" class="caret" hidden></span><span id="caret" class="caret"></span>
           </div>
           <!-- A real input preserves native mobile keyboards, deletion, and IME composition. -->
           <textarea id="capture" rows="1" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Type the displayed words" aria-describedby="description spoken-prompt" data-aria="inputLabel"></textarea>
@@ -169,7 +144,6 @@
         <div class="score">
           <div class="score-label"><svg class="icon" aria-hidden="true"><use href="#i-speed"/></svg><span data-i18n="speedName">Words per minute</span></div>
           <strong id="result-wpm" class="score-value amber">0</strong>
-          <span class="comparison" id="result-comparison" hidden></span>
         </div>
         <div class="score">
           <div class="score-label"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg><span data-i18n="accuracy">Accuracy</span></div>
@@ -191,17 +165,18 @@
           <div class="keyboard-wrap"><div id="result-keyboard" class="keyboard heatmap" dir="ltr" aria-hidden="true"></div></div>
         </div>
       </section>
-      <button class="primary" id="try-again" type="button"><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg><span data-i18n="tryAgain">Try again</span></button>
+      <section id="diagnostics"></section><button class="primary" id="try-again" type="button"><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg><span data-i18n="tryAgain">Try again</span></button>
     </section>
 
     <footer class="workspace-footer">
       <button type="button" class="shortcut" id="shortcut" data-aria="restart" aria-label="Restart"><span class="key-combo" dir="ltr"><kbd>Tab</kbd><span>+</span><kbd>Enter</kbd></span><span data-i18n="toRestart">to restart</span></button>
-      <div class="footer-actions">
-        <button type="button" class="help-button" id="open-history" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span data-i18n="history">History</span></button>
       <button type="button" class="help-button" id="help"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><span data-i18n="guide">Test guide</span></button>
-      </div>
     </footer>
   </main>
+<dialog class="studio-dialog" id="training-dialog" aria-labelledby="training-dialog-title"><div class="dialog-header"><h2 id="training-dialog-title" data-i18n="setup"></h2><button class="close" data-aria="close">×</button></div><form id="training-form"></form>
+  <footer class="training-actions"><button class="primary" form="training-form" type="submit" data-i18n="apply">Start Training</button></footer>
+</dialog>
+<dialog class="studio-dialog" id="history-dialog" aria-labelledby="history-dialog-title"><div class="dialog-header"><h2 id="history-dialog-title" data-i18n="history"></h2><button class="close" data-aria="close">×</button></div><div id="history-content"></div></dialog>
   <dialog id="guide-dialog" aria-labelledby="dialog-title">
     <div class="dialog-header"><h2 id="dialog-title" data-i18n="guide">Test guide</h2><button type="button" class="close" id="close-help" aria-label="Close" data-aria="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <p data-i18n="guideTyping">Type each word and press Space to move on. Use Backspace to fix a mistake, even in the previous word.</p>
@@ -214,30 +189,9 @@
     <p data-i18n="missGuide">Each mistype counts against the character the prompt expected, including Space. Correcting it keeps the miss in your heatmap.</p>
     <h3 data-i18n="zenMode">Zen mode</h3>
     <p data-i18n="zenGuide">Use the focus icon to turn Zen mode on or off. Move the pointer, tap the screen, or press Escape to reveal the controls while typing.</p>
-    <label class="clock-choice"><input type="checkbox" id="keep-clock"><span data-i18n="keepClock">Keep the timer visible in Zen mode</span></label>
+    <p data-i18n="sessionHelp"></p><p><a href="https://userinterfaces.aalto.fi/136Mkeystrokes/" target="_blank" rel="noopener" data-i18n="study"></a></p><label class="clock-choice"><input type="checkbox" id="keep-clock"><span data-i18n="keepClock">Keep the timer visible in Zen mode</span></label>
   </dialog>
   <p class="sr-only" role="status" id="announcement"></p>
-  <dialog id="history-dialog" aria-labelledby="history-title">
-    <div class="dialog-header"><h2 id="history-title" data-i18n="attemptHistory">Attempts history</h2>
-      <button class="close" id="close-history" type="button" data-aria="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
-    </div>
-    <p id="history-empty" data-i18n="historyEmpty"></p>
-    <div id="history-content" hidden>
-      <p data-i18n="historyGuide"></p>
-      <div class="history-scroll" tabindex="0" role="region" data-aria="attemptHistory">
-        <table><thead><tr>
-          <th scope="col" data-i18n="when"></th>
-          <th scope="col" data-i18n="language"></th>
-          <th scope="col" data-i18n="duration"></th>
-          <th scope="col" data-i18n="wpm"></th>
-          <th scope="col" data-i18n="accuracy"></th>
-          <th scope="col" data-i18n="weakKey"></th>
-          <th scope="col" data-i18n="change"></th>
-        </tr></thead><tbody id="history-rows"></tbody></table>
-      </div>
-      <button type="button" class="clear-history" id="clear-history" data-i18n="clearHistory">Clear history</button>
-    </div>
-  </dialog>
   <noscript>Please enable JavaScript to take the typing test.</noscript>
 </body>
 </html>

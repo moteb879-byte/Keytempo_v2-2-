@@ -1,4 +1,4 @@
-/* Font families are imported from Google Fonts after the local interface is ready. */
+/* Local font stacks keep the trainer available offline. */
 
 :root {
   color-scheme: dark;
@@ -162,7 +162,7 @@ body[data-phase="done"] .status-dot { background: var(--correct); box-shadow: 0 
   white-space: pre; display: block; height: var(--line-height); line-height: var(--line-height);
   flex: none; position: relative;
 }
-.word.current { color: var(--bright-ink, #d6d5e0); }
+/* The caret identifies the active word. Only look-ahead highlights a whole word. */
 .suffix, .mistyped { color: var(--error); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
 .matched { color: var(--correct); }
 ::highlight(keytempo-correct) { color: var(--correct); }
@@ -460,28 +460,68 @@ html:not([lang="ar"]) .arabic-passage-help { display: none; }
 @media (max-width: 380px) {
   html[lang="ar"] .durations button { white-space: nowrap; padding-inline: .26rem; }
 }
-.footer-actions { display: flex; gap: .65rem; }
-#history-dialog { width: min(58rem, calc(100% - 2rem)); max-height: 85vh; overflow: auto; }
-.history-scroll { overflow: auto; margin-block: 1rem; max-height: 52vh; }
-.history-scroll:focus-visible { outline: 2px solid var(--accent); }
-.history-scroll table { width: 100%; border-collapse: collapse; font-size: .85rem; }
-.history-scroll :is(th, td) { text-align: start; white-space: nowrap; padding: .65rem .55rem; border-bottom: 1px solid var(--line); }
-.history-scroll th { position: sticky; top: 0; background: var(--panel); color: var(--subtle); }
-.history-note { display: block; color: var(--subtle); font-size: .76rem; }
-.clear-history { border: 1px solid var(--line); border-radius: .4rem; padding: .5rem .8rem; color: var(--error); }
-.comparison { display: inline-block; align-self: start; width: fit-content; padding: .2rem .45rem; border-radius: .35rem; background: var(--well); color: var(--subtle); font-size: .77rem; }
-.comparison[data-trend="up"] { color: var(--correct); }
-.comparison[data-trend="down"] { color: var(--error); }
-@media (min-width: 761px) and (max-width: 1120px) {
-  .topbar-inner { width: calc(100% - 2rem); gap: .6rem; flex-wrap: wrap; }
-  .controls { gap: .35rem; flex-wrap: wrap; }
-  .control-icon, .controls > .divider, .appearance-tools .restart span { display: none; }
-  .durations button { min-width: 2rem; padding-inline: .26rem; }
+
+/* Training controls and analysis use the active theme's semantic colors. */
+.studio-button,.field select,.field input[type=number],.field textarea {
+  font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:.55rem;padding:.55em .8em;
 }
-@media (max-width: 760px) {
-  .topbar-inner .controls > .control-set:nth-of-type(2) { grid-area: 3 / 1 / 4 / -1; width: 100%; }
-  .durations { flex: 1; }
-  .durations button { flex: 1; min-width: 0; padding-inline: .15rem; }
-  .workspace-footer { flex-wrap: wrap; }
-  .footer-actions { gap: .1rem; }
+.studio-button {font-size:.82rem;cursor:pointer}
+.studio-button:hover,.studio-button:focus-visible {border-color:var(--accent)}
+.studio-dialog {max-height:85dvh;width:min(38rem,94vw);overflow:auto}
+.studio-dialog .dialog-header {position:sticky;top:-1.6rem;background:var(--float,#262638);padding-block:.65rem;z-index:1}
+.studio-dialog fieldset {margin:1rem 0;padding:.4rem 1rem;border:1px solid var(--line);border-radius:.6rem}
+.studio-dialog legend,.metrics small {color:var(--subtle);font-size:.8rem}
+.field {display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:.65rem 0;font-size:.88rem}
+.field select {max-width:55%}.field input[type=number]{width:5.5rem}.field input {accent-color:var(--accent)}
+.stacked {display:grid}.field textarea{min-height:6rem;resize:vertical}
+body[data-font=small] .writing-surface {--prompt-size:1.15rem}
+body[data-font=large] .writing-surface {--prompt-size:2.1rem}
+.word-track.passage>.word[dir=auto]{direction:revert}
+.show-lookahead .word.look {background:color-mix(in srgb,var(--accent) 15%,transparent);border-radius:.18em}
+.word.vanished {opacity:0}
+.dictating .word,.dictating .word.current{color:transparent}
+.dictating .guide-panel,.hide-stats .live-stats {visibility:hidden}
+#ghost {animation:none;opacity:.45;background:var(--correct);box-shadow:none}
+.zones #keyboard .keycap:not(.next):not(.pressed){border-bottom-color:hsl(var(--zone,0) 52% 55%);border-bottom-width:3px}
+#diagnostics{margin-block:1.3rem}#diagnostics h3,#history-content h3{font-size:1rem;margin-block:1.3rem .55rem}
+.plot{display:block;width:100%;max-height:12rem;border-radius:.55rem;background:var(--well,var(--page));direction:ltr}
+.plot text{fill:var(--subtle);font-size:11px}.gridline{stroke:var(--line)}
+.line{fill:none;stroke-width:2}.line.s0{stroke:var(--correct)}.line.s1{stroke:var(--accent);stroke-dasharray:5 3}.dot.s0{fill:var(--correct)}.dot.s1{fill:var(--accent)}.error-dot{fill:var(--error)}
+.legend,.metrics,.chips{display:flex;flex-wrap:wrap;gap:.6rem 1rem}.legend{font-size:.76rem;margin-block:.3rem}.legend .s0{color:var(--correct)}.legend .s1{color:var(--accent)}.legend .s2{color:var(--error)}
+.metrics strong{display:block;font-size:1.45rem}.chips>*{padding:.32rem .55rem;border-radius:.4rem;background:color-mix(in srgb,var(--error) var(--heat,8%),var(--panel));font-size:.82rem}
+#diagnostics .studio-button{margin-inline-end:.5rem;margin-top:.6rem}.history-list{padding-inline-start:1.7rem}.history-list li{margin-block:.6rem;font-size:.8rem}
+.badge:empty{display:none}.badge{color:var(--accent)}.round-tools{flex-wrap:wrap}
+@media(max-width:560px){.intro{align-items:start;flex-wrap:wrap;gap:.7rem}.round-tools{justify-content:start}.studio-dialog{padding:1rem}.studio-dialog .dialog-header{top:-1rem}}
+
+
+#guide-dialog a{color:var(--accent)}
+
+#training-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  max-block-size: min(90dvh, 48rem);
+  padding: 0;
+  overflow: hidden;
+}
+#training-dialog .dialog-header, .training-actions {
+  position: static;
+  flex: none;
+  margin: 0;
+  padding: .65rem 1rem;
+}
+#training-form { overflow: auto; min-block-size: 0; padding: 0 1rem; }
+#training-form fieldset { min-inline-size: 0; }
+.training-actions { border-block-start: 1px solid var(--line); text-align: end; }
+.training-actions .primary { min-height: 2.65rem; }
+.passage-preview { white-space: pre-wrap; line-height: 1.8; margin-block: .65rem; }
+.word > .suffix:last-child {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: -.12em;
+  font-size: .52em;
+  line-height: 1;
+  max-inline-size: 100%;
+  overflow: hidden;
+  unicode-bidi: isolate;
+  pointer-events: none;
 }
