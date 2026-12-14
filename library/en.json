@@ -14,8 +14,8 @@
     "title": "A different stop",
     "category": "travel",
     "difficulty": "advanced",
-    "text": "On Thursday, Lina missed her usual bus. She walked to the next stop and found a tiny bookshop tucked between a tailor and a café. The next morning, she took the same walk on purpose.",
-    "wordCount": 35
+    "text": "On Thursday, Lina missed her usual bus. She walked to the next stop and found a tiny bookshop tucked between a tailor's shop and a cafe. The next morning, she took the same walk on purpose.",
+    "wordCount": 36
   },
   {
     "id": "en-water",
@@ -23,8 +23,8 @@
     "title": "Where did the water go?",
     "category": "science",
     "difficulty": "expert",
-    "text": "After the storm, two puddles formed beside the school gate. By lunchtime the one in the sun had vanished, while the one under the tree still reflected the branches. We marked their edges with chalk and wrote down the time. The following week we repeated the experiment with two identical trays. This time we could compare the water levels without wondering whether one puddle had simply been deeper.",
-    "wordCount": 68
+    "text": "After the storm, two puddles formed beside the school gate. We marked their edges with chalk and wrote down the time. By lunchtime, the one in the sun had vanished, while the one under the tree still reflected the branches. The following week we poured equal amounts of water into two identical trays and set them on the chalk marks. This time we could compare the water levels without wondering whether one puddle had simply been deeper.",
+    "wordCount": 77
   },
   {
     "id": "en-letter",
@@ -68,8 +68,8 @@
     "title": "A blue mark",
     "category": "science",
     "difficulty": "advanced",
-    "text": "Nora drew a dot near the bottom of a paper strip and dipped its tip in water. As the water rose past the dot, two bands of color appeared. She taped the dry strip into her notebook and wrote the pen's name beneath it.",
-    "wordCount": 44
+    "text": "Nora drew a dot near the bottom of a paper strip and dipped the lower edge in water. As the water rose past the dot, two bands of color appeared. She saved the strip and noted which pen she had used.",
+    "wordCount": 41
   },
   {
     "id": "en-pottery",
@@ -159,8 +159,8 @@
     "title": "Bread for the journey",
     "category": "daily",
     "difficulty": "intermediate",
-    "text": "The bus came early. We crossed the square with warm bread tucked into a paper bag.",
-    "wordCount": 16,
+    "text": "The bus came early, so we hurried across the square with warm bread in a paper bag.",
+    "wordCount": 17,
     "source": "daily"
   },
   {
@@ -373,8 +373,8 @@
     "title": "A Clear Shelf",
     "category": "daily",
     "difficulty": "intermediate",
-    "text": "Moving the tall jars to the back gave us enough room to see all the spices.",
-    "wordCount": 16
+    "text": "Once we moved the taller jars to the back, we could see every spice label.",
+    "wordCount": 15
   },
   {
     "id": "en-daily-v3-14",
@@ -454,13 +454,13 @@
     "title": "Coffee by Ear",
     "category": "daily",
     "difficulty": "advanced",
-    "text": "The grinder wakes our cat before anyone else. By the time I pour hot water over the grounds, she has taken my favorite spot by the window.",
-    "wordCount": 27
+    "text": "The moment I start the coffee grinder, our cat wakes up. By the time I pour hot water over the grounds, she has taken my favorite spot by the window.",
+    "wordCount": 30
   },
   {
     "id": "en-daily-v3-23",
     "language": "en",
-    "title": "Return Address",
+    "title": "The Missing Apartment Number",
     "category": "daily",
     "difficulty": "advanced",
     "text": "Every envelope on the desk has a stamp, but one still needs an address. I call my cousin to ask if she remembers our aunt's new apartment number.",
@@ -481,8 +481,8 @@
     "title": "Birthday Dinner",
     "category": "daily",
     "difficulty": "advanced",
-    "text": "Of all the dishes we made for my father's birthday, the one he asked about twice was the plain lentil soup from his old lunch counter.",
-    "wordCount": 26
+    "text": "Of all the dishes we made for my father's birthday, only one brought him back for seconds. It was the lentil soup he used to make at his lunch counter.",
+    "wordCount": 30
   },
   {
     "id": "en-daily-v3-26",
@@ -517,8 +517,8 @@
     "title": "Room for a Table",
     "category": "daily",
     "difficulty": "expert",
-    "text": "For months we ate dinner on the sofa because the kitchen seemed too narrow for a table. Then a friend suggested folding one against the wall. Now we lift it into place each evening, and in the morning the same space holds a rack of drying clothes.",
-    "wordCount": 47
+    "text": "For months we ate dinner on the sofa because the kitchen seemed too narrow for a table. Then a friend suggested a folding table that hangs flat against the wall. Now we lift it into place each evening, and in the morning the same space holds a rack of drying clothes.",
+    "wordCount": 51
   },
   {
     "id": "en-daily-v3-30",
@@ -526,8 +526,8 @@
     "title": "The Saturday Queue",
     "category": "daily",
     "difficulty": "expert",
-    "text": "At half past eight, the line outside the repair shop already stretched past the florist. One customer had a silent radio, another a clock that ran backward. I had come to collect a lamp. While we waited, the florist lent us two stools and a stack of gardening magazines.",
-    "wordCount": 49
+    "text": "At half past eight, the line outside the repair shop already stretched past the florist. One customer carried a silent radio, and another held a clock that ran backward. I had come to collect a lamp. While we waited, the florist lent us two stools and a stack of gardening magazines.",
+    "wordCount": 51
   },
   {
     "id": "en-science-v3-1",
@@ -625,8 +625,8 @@
     "title": "Air in a Cup",
     "category": "science",
     "difficulty": "intermediate",
-    "text": "Turn an empty cup upside down in water. The air trapped inside keeps most of the water out.",
-    "wordCount": 18
+    "text": "Hold an empty cup upside down and push it straight into water. The trapped air keeps most of the water out.",
+    "wordCount": 21
   },
   {
     "id": "en-science-v3-12",
@@ -715,8 +715,8 @@
     "title": "The Weight of Air",
     "category": "science",
     "difficulty": "advanced",
-    "text": "A ball usually weighs a little more after you pump it up. The extra mass comes from the air that now occupies the space inside the ball.",
-    "wordCount": 27
+    "text": "A basketball gains a little mass when you pump more air into it. Even though you cannot see the air, each stroke of the pump adds more molecules.",
+    "wordCount": 28
   },
   {
     "id": "en-science-v3-22",
@@ -751,8 +751,8 @@
     "title": "A Chemical Signal",
     "category": "science",
     "difficulty": "advanced",
-    "text": "Red cabbage contains pigments that change color as acidity changes. In a classroom demonstration, cabbage juice turns pink in lemon juice and blue in a mild baking soda solution.",
-    "wordCount": 29
+    "text": "Red cabbage contains pigments that respond to changes in acidity. In class, we watched purple cabbage juice turn pink when we added lemon juice. A second sample turned blue when we added a little baking soda.",
+    "wordCount": 36
   },
   {
     "id": "en-science-v3-26",
@@ -874,7 +874,7 @@
   {
     "id": "en-technology-v3-9",
     "language": "en",
-    "title": "Fresh Batteries",
+    "title": "A Fresh Battery",
     "category": "technology",
     "difficulty": "beginner",
     "text": "The mouse works again with a new battery.",
@@ -892,7 +892,7 @@
   {
     "id": "en-technology-v3-11",
     "language": "en",
-    "title": "The Undo Key",
+    "title": "Undoing a Mistake",
     "category": "technology",
     "difficulty": "intermediate",
     "text": "One wrong click removed a whole paragraph. The undo command brought it back before I had time to worry.",
@@ -994,7 +994,7 @@
     "title": "Naming a Button",
     "category": "technology",
     "difficulty": "advanced",
-    "text": "The old button said Continue, even though it sent the order immediately. Replacing that label with Place order gave shoppers a clearer idea of what would happen next.",
+    "text": "The old button said \"Continue\" even though it sent the order immediately. Replacing that label with \"Place order\" gave shoppers a clearer idea of what would happen next.",
     "wordCount": 28
   },
   {
@@ -1030,8 +1030,8 @@
     "title": "Captions in a Crowd",
     "category": "technology",
     "difficulty": "advanced",
-    "text": "At a noisy station, I watched a short tutorial with the sound off. Accurate captions let me follow every step, including a warning that appeared only in the narration.",
-    "wordCount": 29
+    "text": "At a noisy station, I watched a short tutorial with the sound off. The captions included even the narrator's warning about a small part that could easily slip out of place.",
+    "wordCount": 31
   },
   {
     "id": "en-technology-v3-27",
@@ -1057,8 +1057,8 @@
     "title": "The Library Scanner",
     "category": "technology",
     "difficulty": "expert",
-    "text": "Each time a librarian scans a book, a short code identifies that particular copy. Two copies of the same novel can sit on different shelves, have different due dates, and return in different conditions. A record for each copy lets staff track all three details without changing the book's title.",
-    "wordCount": 50
+    "text": "Each time a librarian scans a book, a short code identifies that particular copy. Two copies of the same novel can sit on different shelves, have different due dates, and come back in different conditions. A separate record for each copy lets staff track all three details.",
+    "wordCount": 47
   },
   {
     "id": "en-technology-v3-30",
@@ -1210,8 +1210,8 @@
     "title": "A Name on a Map",
     "category": "culture",
     "difficulty": "intermediate",
-    "text": "An old street name can outlast the workshops, gardens, or streams that gave the place its name.",
-    "wordCount": 17
+    "text": "A street can keep its name long after the workshops, gardens, or streams that inspired it have disappeared.",
+    "wordCount": 18
   },
   {
     "id": "en-culture-v3-17",
@@ -1228,8 +1228,8 @@
     "title": "Behind the Mask",
     "category": "culture",
     "difficulty": "intermediate",
-    "text": "The actor held the painted mask still, changing only the angle of his head to suggest surprise.",
-    "wordCount": 17
+    "text": "With his face hidden behind a painted mask, the actor conveyed surprise with a slight tilt of his head.",
+    "wordCount": 19
   },
   {
     "id": "en-culture-v3-19",
@@ -1408,7 +1408,7 @@
     "title": "Reusing Paper",
     "category": "nature",
     "difficulty": "beginner",
-    "text": "I draw on the back of old letters.",
+    "text": "I draw on the backs of old letters.",
     "wordCount": 8
   },
   {
@@ -1588,7 +1588,7 @@
     "title": "Counting Birds at Dawn",
     "category": "nature",
     "difficulty": "expert",
-    "text": "We divided the wetland into four sections and agreed to start counting at sunrise. Each group noted the direction of any large flock leaving its section. When we compared our notes, the times and directions helped us spot a flock of ducks that two groups had counted.",
+    "text": "We divided the wetland into four sections and agreed to start counting at sunrise. Whenever a large flock left a section, the group there noted the time and direction of flight. Comparing those notes later helped us spot a flock of ducks that two groups had counted.",
     "wordCount": 47
   },
   {
@@ -1597,8 +1597,8 @@
     "title": "A Cooler Play Area",
     "category": "nature",
     "difficulty": "expert",
-    "text": "On a clear afternoon, students measured the surface temperature of a dark path, a patch of grass, and a bench beneath a tree. They repeated the measurements at midday for a week. Their notes helped the school choose where to plant trees around the new play area.",
-    "wordCount": 47
+    "text": "At noon on Monday, students measured the surface temperature of a dark path, a patch of grass, and a bench beneath a tree. They repeated the measurements at the same time each day for a week. Their notes helped the school choose where to plant trees around the new play area.",
+    "wordCount": 51
   },
   {
     "id": "en-nature-v3-30",
@@ -1633,7 +1633,7 @@
     "title": "Daily Sales",
     "category": "business",
     "difficulty": "beginner",
-    "text": "We sold the last loaf just before noon.",
+    "text": "We sold eight baskets of peaches before noon.",
     "wordCount": 8
   },
   {
@@ -1813,7 +1813,7 @@
     "title": "Setting Priorities",
     "category": "business",
     "difficulty": "advanced",
-    "text": "With room in the budget for only one improvement, the team chose stronger packaging. Damaged shipments had cost more last quarter than replacing all the boxes would cost now.",
+    "text": "The team could afford just one improvement, so they chose stronger packaging. Last quarter, losses from damaged shipments exceeded the cost of replacing every box with a sturdier one.",
     "wordCount": 29
   },
   {
@@ -1975,8 +1975,8 @@
     "title": "The Wrong Umbrella",
     "category": "stories",
     "difficulty": "intermediate",
-    "text": "I opened my black umbrella on the bus and found a birthday card tied to the handle.",
-    "wordCount": 17
+    "text": "When I got off the bus, I found a birthday card tied to the handle of what I thought was my umbrella.",
+    "wordCount": 22
   },
   {
     "id": "en-stories-v3-12",
@@ -2008,10 +2008,10 @@
   {
     "id": "en-stories-v3-15",
     "language": "en",
-    "title": "An Honest Judge",
+    "title": "A Hungry Judge",
     "category": "stories",
     "difficulty": "intermediate",
-    "text": "The judge tasted all seven pies twice, then quietly asked if anyone had brought another fork.",
+    "text": "The judge tasted all seven pies twice, declared a tie, and asked for seven more slices.",
     "wordCount": 16
   },
   {
@@ -2056,7 +2056,7 @@
     "title": "An Unusual Ticket",
     "category": "stories",
     "difficulty": "intermediate",
-    "text": "My train ticket listed no destination. In the space where a city should be, someone had written Home.",
+    "text": "My train ticket listed no destination. In the space where a city should be, someone had written \"Home.\"",
     "wordCount": 18
   },
   {
@@ -2065,8 +2065,8 @@
     "title": "The Birthday Secret",
     "category": "stories",
     "difficulty": "advanced",
-    "text": "Everyone at school knew about the surprise party except Ben. He spent all afternoon trying to get his friends to come to a surprise party for his twin sister.",
-    "wordCount": 29
+    "text": "Everyone at school knew about the surprise party except Ben. He spent the afternoon inviting the same friends to a secret celebration for his twin sister.",
+    "wordCount": 26
   },
   {
     "id": "en-stories-v3-22",
@@ -2101,8 +2101,8 @@
     "title": "A Letter from Tomorrow",
     "category": "stories",
     "difficulty": "advanced",
-    "text": "The letter carried tomorrow's date and a warning to take the long way home. I did, and met the person who would become my closest friend.",
-    "wordCount": 26
+    "text": "The letter carried tomorrow's date and a warning to take the long way home. I followed the advice and met the person who would become my closest friend.",
+    "wordCount": 28
   },
   {
     "id": "en-stories-v3-26",
@@ -2119,7 +2119,7 @@
     "title": "A Very Small Giant",
     "category": "stories",
     "difficulty": "advanced",
-    "text": "The giant bent down to look inside our tent. He was only as tall as my thumb, but he assured us that his village was a very small place.",
+    "text": "The giant stood on my palm, barely as tall as my thumb. When I asked how he had earned his title, he pointed to a village inside an acorn.",
     "wordCount": 29
   },
   {
@@ -2263,8 +2263,8 @@
     "title": "A Useful Mistake",
     "category": "education",
     "difficulty": "intermediate",
-    "text": "My answer looked strange because I had measured the desk in inches and the door in centimeters.",
-    "wordCount": 17
+    "text": "I thought the desk would fit through the door until I noticed I had mixed up inches and centimeters.",
+    "wordCount": 19
   },
   {
     "id": "en-education-v3-14",
@@ -2398,8 +2398,8 @@
     "title": "Testing a Prediction",
     "category": "education",
     "difficulty": "expert",
-    "text": "Before rolling a ball down a ramp, each student predicted where it would stop. We marked our guesses with pieces of tape and measured the actual distance three times. The largest surprise came when we replaced the smooth floor with a rug but kept the ramp at the same height.",
-    "wordCount": 50
+    "text": "Before rolling a ball down a ramp, each student predicted where it would stop. We marked our guesses with tape and measured how far the ball rolled in three trials. To our surprise, adding a thin rug at the bottom of the ramp cut the distance in half.",
+    "wordCount": 48
   },
   {
     "id": "en-education-v3-29",
@@ -2578,8 +2578,8 @@
     "title": "Reading the Scale",
     "category": "travel",
     "difficulty": "intermediate",
-    "text": "On this map, one centimeter represents a kilometer, so the two villages are about six kilometers apart.",
-    "wordCount": 17
+    "text": "The villages are six centimeters apart on our map. Each centimeter represents a kilometer, so the villages are six kilometers apart.",
+    "wordCount": 21
   },
   {
     "id": "en-travel-v3-19",
@@ -2728,7 +2728,7 @@
   {
     "id": "en-advanced-v3-5",
     "language": "en",
-    "title": "Two Choices",
+    "title": "Three Choices",
     "category": "advanced",
     "difficulty": "beginner",
     "text": "Would you like juice, water, or tea?",
@@ -2794,8 +2794,8 @@
     "title": "Quick Quiz",
     "category": "advanced",
     "difficulty": "intermediate",
-    "text": "Which word starts with a B, contains three consecutive pairs of double letters, and describes someone who keeps financial records?",
-    "wordCount": 20
+    "text": "Which word starts with B, contains three consecutive sets of double letters, and describes someone who keeps financial records?",
+    "wordCount": 19
   },
   {
     "id": "en-advanced-v3-13",
@@ -2863,7 +2863,7 @@
   {
     "id": "en-advanced-v3-20",
     "language": "en",
-    "title": "The Book Title",
+    "title": "The Exhibition Title",
     "category": "advanced",
     "difficulty": "intermediate",
     "text": "We named our exhibition \"Ink & Paper\" because every piece began with a sketch in a notebook.",
@@ -2920,8 +2920,8 @@
     "title": "A Careful Correction",
     "category": "advanced",
     "difficulty": "advanced",
-    "text": "The flyer promised a 30-minute walk from the station, which surprised the guide. After checking the route, she changed \"30 minutes\" to \"3 minutes\" and printed fresh copies.",
-    "wordCount": 28
+    "text": "The flyer said the walk from the station took 30 minutes, which surprised the guide. After checking the route, she changed \"30 minutes\" to \"3 minutes\" and printed fresh copies.",
+    "wordCount": 30
   },
   {
     "id": "en-advanced-v3-27",
@@ -2947,7 +2947,7 @@
     "title": "The Revised Invoice",
     "category": "advanced",
     "difficulty": "expert",
-    "text": "Invoice KT-208 lists 24 notebooks at $2.50 each, plus $8 for delivery. The original order was for 30 notebooks, so the customer asked about the difference. \"Six are still on the way,\" the supplier explained. A second invoice will cover the remaining books without adding another delivery charge.",
+    "text": "Invoice KT-208 lists 24 notebooks at $2.50 each, plus $8 for delivery. The original order was for 30 notebooks, so the customer asked about the difference. \"Six are still on the way,\" the supplier explained. A second invoice will cover the remaining notebooks without adding another delivery charge.",
     "wordCount": 48
   },
   {
