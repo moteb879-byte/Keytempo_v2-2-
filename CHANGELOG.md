@@ -10,5 +10,9 @@
 - Limited dictation to voices reported as local on built-in material. Excluded custom and targeted character errors from new history and exports.
 - Added 32 bilingual static pages, eight educational articles, crawlable navigation, metadata, sitemap, robots, manifest, icons and social artwork.
 - Added disabled article-only ad templates, domain migration and Search Console guidance, unit and browser tests, and a repeatable performance comparison.
+- Reviewed 344 Arabic and 328 English passages, revised 84 records and verified every preview against its training text in WebKit.
+- Added passage progress, timed entry links, keyboard skip links, a shared reading layout, bilingual 404 page, sample cards, article navigation and clearer library counts.
+- Preserved unreadable history, prevented duplicate test slot loads, added teardown on consent withdrawal and matched local security headers to static host rules.
+- Added production origin and output checks, a local PowerShell runner, axe checks, viewport and passage verification, review screenshots and a 90-day organic search plan.
 
 See [READINESS.md](READINESS.md) for release blockers and evidence.

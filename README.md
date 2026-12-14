@@ -19,10 +19,10 @@ index.html + style.css + core.js + script.js
     -> library/{ar,en}.json (active language only)
     -> localStorage (preferences, aggregate history, bests)
     -> user-requested JSON / PNG downloads
-content/pages.json + site.config.mjs -> tools/build.mjs -> dist/
+content/pages.json + reader.css + tools/reader.mjs + site.config.mjs -> tools/build.mjs -> dist/
 ```
 
-تحتوي المكتبة على 600 نص جديد و72 نصا سابقا. الحقول هي `id, language, title, category, difficulty, text, wordCount`. استُبقي `source` لبعض المقاطع لدعم أوضاع النسخة السابقة. الطول القصير حتى 13 كلمة والمتوسط حتى 44 والطويل من 45. المستويات الأربعة تقديرية بحسب حدود 13 و24 و44 كلمة. يقرأ التطبيق تمرين اللغة النشطة مرة واحدة في كل زيارة. يعرض فشل التحميل زر إعادة محاولة ويعمل السجل في الذاكرة عند تعذر التخزين.
+تحتوي المكتبة على 600 نص جديد و72 نصا سابقا، بإجمالي 344 عربيًا و328 إنجليزيًا. الحقول هي `id, language, title, category, difficulty, text, wordCount`. استُبقي `source` لبعض المقاطع لدعم أوضاع النسخة السابقة. الطول القصير حتى 13 كلمة والمتوسط حتى 44 والطويل من 45. المستويات الأربعة تقديرية بحسب حدود 13 و24 و44 كلمة. يقرأ التطبيق تمرين اللغة النشطة مرة واحدة في كل زيارة. يعرض فشل التحميل زر إعادة محاولة ويعمل السجل في الذاكرة عند تعذر التخزين.
 
 أبقينا المحرك الأصلي ومعالجة العربية واللوحة والأصوات محليًا. يعالج `core.js` قواعد الدرجات وتنقية البيانات. يقبل الاستيراد نسخة Keytempo الإصدار 1 حتى 1 MiB. لم نضف قاعدة بيانات أو تحليلات أو إعلانات نشطة. جهزنا Web App Manifest وأيقونات، وأجّلنا Service Worker لتجنب تخزين نسخة قديمة أو محتوى خاص. لا يوجد وعد بالعمل دون اتصال.
 
@@ -43,22 +43,30 @@ npm run measure
 ```powershell
 $env:PLAYWRIGHT_BROWSERS_PATH = "$PWD/.browsers"
 $env:KIT_BROWSER = "shell"
-npm run build
-npm run e2e
-npm run audit:page
+.\tools\verify.ps1
 ```
 
-يمكن تغيير المسار إلى مجلد المتصفحات المثبتة المطابقة. لا تعطّل Sandbox. يعمل التدقيق على عنوان loopback فقط. تظهر تقارير Lighthouse المكتملة في `artifacts/v3.html` و`artifacts/v3.json`. للمقارنة اضبط `BASELINE_DIR` على مجلد مستقل يحوي ملفات النسخة الأصلية فقط ثم أعد التدقيق. لا تستخدم مجلدًا يحوي أسرارا أو ملفات شخصية.
+يشغّل السكربت البناء وPlaywright وLighthouse محليًا ويعيد متغيرات الجلسة عند الخروج. يمكن تغيير المسار إلى مجلد المتصفحات المثبتة المطابقة. لا تعطّل Sandbox. يعمل التدقيق على عنوان loopback فقط. تظهر تقارير Lighthouse المكتملة في `artifacts/v3.html` و`artifacts/v3.json`. يشمل التدقيق المدرب والمكتبة العربية ومقال الدقة الإنجليزي. يفشل عند تعذر القياس أو انخفاض أي فئة عن 95. للمقارنة اضبط `BASELINE_DIR` على مجلد مستقل يحوي ملفات النسخة الأصلية فقط ثم شغّل `npm run audit:page` مباشرة، إذ يخصص سكربت PowerShell الفحص لبناء V3. لا تستخدم مجلدًا يحوي أسرارا أو ملفات شخصية.
 
 ### الاختبار الإضافي باستخدام WebKit
 
 في نافذة PowerShell جديدة مع PLAYWRIGHT_BROWSERS_PATH يشير إلى المتصفحات المطابقة، يمكن تجهيز WebKit مرة واحدة عبر `node node_modules/playwright/cli.js install webkit` بعد السماح بالتنزيل. شغّل البناء ثم اضبط `$env:KEYTEMPO_ENGINE = "webkit"` وشغل `npm run e2e`. يحفظ الاختبار لقطات المقاسات الثلاثة في `artifacts/`. يستخدم اختبار Chromium الافتراضي نافذة جديدة دون متغير KEYTEMPO_ENGINE. يظل Lighthouse معتمدا على Chromium.
 
+بعد البناء، يستخدم الفحصان التاليان WebKit المثبت في المسار المحدد. يشغّل الأول axe-core على 30 شاشة. يختبر الثاني خمسة مقاسات ويقارن جميع النصوص بالمعاينة والتدريب. تحفظ التقارير محليًا في `artifacts/`.
+
+```powershell
+npm run a11y
+npm run review
+```
+
 ## التسليم
 
+- [سجل التقدم وقرارات التنفيذ](PROGRESS.md)
+- [خطة الزيارات العضوية](docs/TRAFFIC.md)
+- [معاينة المدرب العربي](docs/ar-studio.png) و[المكتبة على جهاز لوحي](docs/ar-library.png)
 - [دليل النطاق والاستضافة وSearch Console](docs/MIGRATION.md)
 - [ضوابط الإعلانات ومراجعة الخصوصية](docs/ADVERTISING.md)
 - [تقرير التحقق](READINESS.md)
 - [سجل التغييرات](CHANGELOG.md)
 
-أمر `npm run build` يخرج في `dist/` الموقع الثابت وحده. عنوان `https://keytempo.example/` محجوز للاختبار. راجع `site.config.mjs` قبل أي إصدار مصرح به. لا ترفع مجلد المصدر أو ملفات الاختبار إلى خادم الموقع.
+أمر `npm run build` يخرج في `dist/` الموقع الثابت وحده. عنوان `https://keytempo.example/` محجوز للاختبار. عيّن `SITE_URL` إلى عنوان النطاق المستقل المعتمد ثم استخدم `npm run build:production` قبل أي إصدار مصرح به. يعيد `npm start` البناء بالإعداد الحالي. لا ترفع مجلد المصدر أو ملفات الاختبار إلى خادم الموقع.

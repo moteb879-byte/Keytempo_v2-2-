@@ -1,68 +1,79 @@
-Keytempo 3.0.0 | Windows | 2026-12-14 | 567ef09
+Keytempo 3.0.0 | 2026-12-14 | Windows | implementation 767a61e
+Node 26.13.1 | Playwright 1.66.0 | axe-core 4.14.1 | Lighthouse 13.8.0
+npm run check | exit 0 | ESLint + checkJs core.js
+npm ls --depth=0 | exit 0
 npm test | exit 0
 33 URLs for https://keytempo.example/
-✔ sitemap, unique metadata, paired locales, crawlable links and articles (419.4487ms)
-✔ advertising disabled and isolated, explicit test consent can be withdrawn (11.5826ms)
-✔ all passages: IDs, difficulty, word counts, script, spacing, duplicate text and titles (9.0143ms)
-✔ scoring units, correction and elapsed time (0.1102ms)
-✔ English default, Arabic switch, preview, filtering and exact selection (418.6685ms)
-✔ timer starts on first key, strict deadline, correct WPM and history (83.8306ms)
-✔ custom text stays local and inert, errors remain after correction, goals and drill (86.5231ms)
-✔ Arabic relaxed hamza, RTL, scoring and typed output isolation (47.4132ms)
-✔ random words, hand, row, daily challenge and appearance controls (269.0395ms)
-✔ library failure offers retry (51.7781ms)
-✔ backup strips unknown fields and rejects invalid input, restores after quota error (2.2739ms)
-✔ final word early space, one-event result and strict hamza stop (212.4268ms)
-✔ real export object, legacy title, failed import during custom round and cross-language restore (200.3119ms)
-✔ blocked storage, native composition and pasted prompts (84.4523ms)
-✔ level advancement, clean best, batch vs incremental scoring and corrections (113.0441ms)
-✔ keyboard sound synthesis, persistence and muted operation with a synthetic audio sink (38.8691ms)
-✔ numeric goals, malformed settings and rejected backup size (40.0347ms)
-✔ status labels, focusable buttons, three themes, and all training choices render in both languages (480.0372ms)
-ℹ tests 18
+✔ sitemap, unique metadata, paired locales, crawlable links and articles (482.6313ms)
+✔ advertising disabled and isolated, explicit test consent can be withdrawn (37.6057ms)
+✔ article slot refuses running sessions, duplicates and late callbacks (23.0361ms)
+✔ all passages: IDs, difficulty, word counts, script, spacing, duplicate text and titles (9.7565ms)
+✔ scoring units, correction and elapsed time (0.1122ms)
+✔ English default, Arabic switch, preview, filtering and exact selection (481.3874ms)
+✔ timer starts on first key, strict deadline, correct WPM and history (89.4003ms)
+✔ custom text stays local and inert, errors remain after correction, goals and drill (91.9126ms)
+✔ Arabic relaxed hamza, RTL, scoring and typed output isolation (57.5844ms)
+✔ random words, hand, row, daily challenge and appearance controls (266.5179ms)
+✔ library failure offers retry (44.9936ms)
+✔ backup strips unknown fields and rejects invalid input, restores after quota error (1.4915ms)
+✔ final word early space, one-event result and strict hamza stop (286.0431ms)
+✔ real export object, legacy title, failed import during custom round and cross-language restore (228.7179ms)
+✔ blocked storage, native composition and pasted prompts (125.4511ms)
+✔ level advancement, clean best, batch vs incremental scoring and corrections (174.9722ms)
+✔ keyboard sound synthesis, persistence and muted operation with a synthetic audio sink (62.4668ms)
+✔ numeric goals, malformed settings and rejected backup size (42.3825ms)
+✔ status labels, focusable buttons, three themes, and all training choices render in both languages (592.5996ms)
+✔ speed links accept only preset durations and never start a timer on load (230.5284ms)
+✔ passage progress follows corrections and malformed history is preserved (81.3783ms)
+ℹ tests 21
 ℹ suites 0
-ℹ pass 18
+ℹ pass 21
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3485.8944
+ℹ duration_ms 4079.5257
 
-Playwright 1.66.0 | KEYTEMPO_ENGINE=webkit | exit 0
-  ok  1 [http] › tests\http.spec.mjs:2:1 › all sitemap routes, robots, libraries and social image over loopback (79ms)
-  ok  2 [width-360] › tests\trainer.spec.mjs:2:1 › keyboard, mobile, language, exact passage, Zen, scores, progress and transfer (1.1s)
-  ok  3 [width-360] › tests\trainer.spec.mjs:51:1 › timed test and local error review (606ms)
-  ok  4 [width-360] › tests\trainer.spec.mjs:68:1 › library deep links, article reflow, hidden slots and keyboard focus (686ms)
-  ok  5 [width-768] › tests\trainer.spec.mjs:2:1 › keyboard, mobile, language, exact passage, Zen, scores, progress and transfer (1.0s)
-  ok  6 [width-768] › tests\trainer.spec.mjs:51:1 › timed test and local error review (597ms)
-  ok  7 [width-768] › tests\trainer.spec.mjs:68:1 › library deep links, article reflow, hidden slots and keyboard focus (880ms)
-  ok  8 [width-1280] › tests\trainer.spec.mjs:2:1 › keyboard, mobile, language, exact passage, Zen, scores, progress and transfer (1.0s)
-  ok  9 [width-1280] › tests\trainer.spec.mjs:51:1 › timed test and local error review (600ms)
-  ok 10 [width-1280] › tests\trainer.spec.mjs:68:1 › library deep links, article reflow, hidden slots and keyboard focus (736ms)
-  10 passed (8.9s)
+WebKit | 11 passed, 3 failed on bulk insertion after skip link. Reran those three with keyboard.type.
+  ok  1 [http] › tests\http.spec.mjs:2:1 › all sitemap routes, robots, libraries and social image over loopback (106ms)
+  ok  2 [http] › tests\http.spec.mjs:29:1 › protected preview headers, correct relative links and missing pages (7ms)
+  ok  3 [width-360] › tests\trainer.spec.mjs:2:1 › keyboard, mobile, language, exact passage, Zen, scores, progress and transfer (1.3s)
+  ok  4 [width-360] › tests\trainer.spec.mjs:51:1 › timed test and local error review (602ms)
+  ok  5 [width-360] › tests\trainer.spec.mjs:68:1 › library deep links, article reflow, hidden slots and keyboard focus (892ms)
+  x   6 [width-360] › tests\trainer.spec.mjs:92:1 › skip navigation, language state, progress and speed links (5.5s)
+  ok  7 [width-768] › tests\trainer.spec.mjs:2:1 › keyboard, mobile, language, exact passage, Zen, scores, progress and transfer (1.2s)
+  ok  8 [width-768] › tests\trainer.spec.mjs:51:1 › timed test and local error review (704ms)
+  ok  9 [width-768] › tests\trainer.spec.mjs:68:1 › library deep links, article reflow, hidden slots and keyboard focus (943ms)
+  x  10 [width-768] › tests\trainer.spec.mjs:92:1 › skip navigation, language state, progress and speed links (5.5s)
+  ok 11 [width-1280] › tests\trainer.spec.mjs:2:1 › keyboard, mobile, language, exact passage, Zen, scores, progress and transfer (1.5s)
+  ok 12 [width-1280] › tests\trainer.spec.mjs:51:1 › timed test and local error review (797ms)
+  ok 13 [width-1280] › tests\trainer.spec.mjs:68:1 › library deep links, article reflow, hidden slots and keyboard focus (902ms)
+  x  14 [width-1280] › tests\trainer.spec.mjs:92:1 › skip navigation, language state, progress and speed links (5.4s)
+  3 failed
+  11 passed (27.7s)
+  ok 1 [width-360] › tests\trainer.spec.mjs:92:1 › skip navigation, language state, progress and speed links (701ms)
+  ok 2 [width-768] › tests\trainer.spec.mjs:92:1 › skip navigation, language state, progress and speed links (817ms)
+  ok 3 [width-1280] › tests\trainer.spec.mjs:92:1 › skip navigation, language state, progress and speed links (690ms)
+  3 passed (3.9s)
 
-Playwright 1.66.0 | Chromium Headless Shell | exit 1
-    Error: browserType.launch: Target page, context or browser has been closed
-      - [pid=5928] <process did exit: exitCode=2147483651, signal=null>
-    Error: browserType.launch: Target page, context or browser has been closed
-      - [pid=15096] <process did exit: exitCode=2147483651, signal=null>
-    Error: browserType.launch: Target page, context or browser has been closed
-      - [pid=10156] <process did exit: exitCode=2147483651, signal=null>
-    Error: browserType.launch: Target page, context or browser has been closed
-      - [pid=17736] <process did exit: exitCode=2147483651, signal=null>
-    Error: browserType.launch: Target page, context or browser has been closed
-      - [pid=17868] <process did exit: exitCode=2147483651, signal=null>
-    Error: browserType.launch: Target page, context or browser has been closed
-      - [pid=16788] <process did exit: exitCode=2147483651, signal=null>
-    Error: browserType.launch: Target page, context or browser has been closed
-    [pid=11788] <process did exit: exitCode=2147483651, signal=null>
-      - [pid=11788] <process did exit: exitCode=2147483651, signal=null>
-    Error: browserType.launch: Target page, context or browser has been closed
-      - [pid=13748] <process did exit: exitCode=2147483651, signal=null>
-    Error: browserType.launch: Target page, context or browser has been closed
-      - [pid=4120] <process did exit: exitCode=2147483651, signal=null>
-  9 failed
-  1 passed (4.9s)
+WebKit full review | exit 0
+Reflow screens 170 errors []
+ar 344 preview and prompt matches
+en 328 preview and prompt matches
+30 screens, 0 with issues
+Additional review of / in Arabic and English, /ar/accuracy/ and both libraries at 320 360 768 1024 1440 | no overflow
+Minimum contrast of ink, muted, subtle, accent against page/panel | slate 7.74, paper 5.62, terminal 7.09
+Production build probe | expected 8 origin rejections, 33 URLs for offline fixture, rejected untracked output file
 
-Lighthouse 13.8.0 | npm run audit:page | exit 1
+npm run measure | gzip baseline 53296 shell 54784 en 23026 ar 30980
+350 events ms | baseline [29.1,29.7,23,21.9,23.6] median 23.6 | V3 [17.5,16,12.4,11.4,12] median 12.4
+
+tools/verify.ps1 | 12 browserType.launch failures before assertions. Chromium Headless Shell exitCode=2147483651.
+  12 failed
+  2 passed (7.0s)
 TargetCloseError: Protocol error (Target.setDiscoverTargets): Target closed
+Chromium exit 1 | Lighthouse exit 1
+Additional protected launch probes (Chromium, Chrome, Edge) | closed before testing the page
+
+npm ci --offline --ignore-scripts --no-audit --no-fund --dry-run | exit 0 in disposable source copy
+WebKit transfer between independent loopback ports | before=1 independent=0 restored=1 Arabic paper | source unchanged
