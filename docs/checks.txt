@@ -77,3 +77,6 @@ Additional protected launch probes (Chromium, Chrome, Edge) | closed before test
 
 npm ci --offline --ignore-scripts --no-audit --no-fund --dry-run | exit 0 in disposable source copy
 WebKit transfer between independent loopback ports | before=1 independent=0 restored=1 Arabic paper | source unchanged
+Optional offline preview | npm run check exit 0 | 819 local link/asset references | WebKit switch, sample and keyboard progress PASS
+In-app preview via HTTP 4178 | ERR_CONNECTION_TIMED_OUT | provided independent file preview
+ZIP check | 47 files matching after line ending normalization | 33 routes and 12 resources served locally

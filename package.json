@@ -12,6 +12,7 @@
     "prestart": "node tools/build.mjs",
     "pretest": "node tools/build.mjs",
     "measure": "node tools/measure.mjs",
+    "preview:offline": "node tools/build.mjs && node tools/preview.mjs",
     "review": "node tools/review.mjs",
     "build:production": "node tools/build.mjs --production",
     "a11y": "node tools/accessibility.mjs"
