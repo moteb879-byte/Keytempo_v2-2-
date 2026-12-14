@@ -1,0 +1,282 @@
+/* Reading pages use the same chrome as the studio, with a narrower text measure. */
+.reader main {
+  width: min(1080px, 92%);
+  margin: 0 auto 4rem;
+}
+.reader .topbar-inner {
+  gap: 1rem;
+}
+.reader .locale {
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.5rem 1rem;
+  color: var(--ink);
+}
+.reader .mast {
+  position: relative;
+  padding: clamp(2rem, 5vw, 4rem) 0 2.4rem;
+  border-bottom: 1px solid var(--line);
+  isolation: isolate;
+}
+.mast:after {
+  position: absolute;
+  content: "";
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 25%;
+  z-index: -1;
+  background: radial-gradient(var(--line) 1.2px, transparent 1.4px) 0 0/13px 13px;
+  mask-image: radial-gradient(ellipse, #000, transparent 72%);
+}
+.reader .eyebrow,
+.reader .topic {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.93rem;
+}
+.eyebrow:before {
+  content: "";
+  width: 1.65rem;
+  height: 0.75rem;
+  background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px);
+  border-radius: 2px;
+}
+.reader h1 {
+  max-width: 22ch;
+  font-size: clamp(2.2rem, 4.6vw, 3.9rem);
+  text-wrap: balance;
+  line-height: 1.15;
+}
+.reader:lang(ar) h1 {
+  max-width: 26ch;
+  line-height: 1.4;
+}
+.reader .lead {
+  max-width: 65ch;
+  font-size: clamp(1.05rem, 1.65vw, 1.25rem);
+  line-height: 1.75;
+}
+.reader .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+.reader .primary,
+.reader .secondary {
+  margin: 0;
+  font-size: 1rem;
+  min-height: 2.9rem;
+}
+.reader .secondary,
+.reader .back {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  padding: 0.72rem 1rem;
+  border-radius: 0.55rem;
+}
+.reader .secondary:hover,
+.reader .back:hover {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.reading-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 26%);
+  gap: 7%;
+  margin-top: 2.5rem;
+}
+.rail {
+  align-self: start;
+  position: sticky;
+  top: 1rem;
+}
+.reader .contents {
+  display: block;
+}
+.contents b {
+  display: block;
+  color: var(--accent);
+  margin-bottom: 0.85rem;
+}
+.contents ol {
+  padding: 0;
+  list-style: none;
+  border-inline-start: 2px solid var(--line);
+}
+.reader .contents a {
+  display: block;
+  padding: 0.48rem 0.95rem;
+  line-height: 1.45;
+}
+.reader .contents a:hover {
+  background: var(--panel);
+  color: var(--ink);
+}
+.prose {
+  max-width: 70ch;
+}
+.reader .prose h2,
+.reader .more h2 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.25rem, 2.2vw, 1.58rem);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.reader .prose section {
+  scroll-margin-top: 1.6rem;
+}
+.reader .prose section + section {
+  margin-top: 1.9rem;
+}
+.reader .prose p {
+  line-height: 1.9;
+  font-size: 1.12rem;
+}
+.reader:lang(ar) .prose p {
+  line-height: 2.05;
+  font-size: 1.17rem;
+}
+.reader details {
+  border-bottom: 1px solid var(--line);
+  padding: 1rem 0;
+}
+.reader summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.reader summary h2 {
+  display: inline;
+  color: var(--ink);
+  font-size: 1.14rem;
+}
+.reader summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.reader details p {
+  padding: 0.7rem 0;
+}
+.reader .samples,
+.reader .links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+  margin-top: 1.25rem;
+}
+.reader .samples section,
+.reader .links a {
+  margin: 0;
+  padding: 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  height: 100%;
+  border-radius: 0.9rem;
+  text-decoration: none;
+}
+.reader .samples section + section {
+  margin: 0;
+}
+.reader .samples h2 {
+  margin-block: 0.7rem 0.45rem;
+  font-size: 1.1rem;
+}
+.reader .samples a {
+  color: var(--ink);
+}
+.reader .samples p,
+.reader .links span {
+  display: block;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--subtle);
+  margin-top: 0.4rem;
+}
+.reader .links strong {
+  font-size: 1.07rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+.reader .links strong:after {
+  content: " →";
+  color: var(--accent);
+}
+.reader:lang(ar) .links strong:after {
+  content: " ←";
+}
+.reader .links a:hover,
+.reader .samples section:focus-within,
+.reader .samples section:hover {
+  border-color: var(--accent);
+}
+.reader .more {
+  border-top: 1px solid var(--line);
+  margin-top: 3rem;
+  padding-top: 2rem;
+}
+.reader [data-ad-slot]:not([hidden]) {
+  min-height: clamp(16rem, 30vw, 22rem);
+  width: 100%;
+  overflow: hidden;
+}
+@media (max-width: 800px) {
+  .reading-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+    margin-top: 1.75rem;
+  }
+  .rail {
+    position: static;
+  }
+  .reader .contents,
+  .mast:after {
+    display: none;
+  }
+  .reader main {
+    margin-bottom: 1.5rem;
+  }
+  .reader .topbar-inner {
+    padding-block: 0.9rem;
+  }
+  .reader .topbar nav {
+    gap: 0.8rem;
+  }
+  .reader .mast {
+    padding-block: 2rem;
+  }
+  .reader .more {
+    margin-top: 1.7rem;
+  }
+}
+@media (max-width: 580px) {
+  .reader .topbar nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.3rem;
+  }
+  .reader .locale {
+    padding: 0.35rem 0.6rem;
+  }
+  .reader .samples,
+  .reader .links {
+    grid-template-columns: 1fr;
+  }
+  .reader .secondary {
+    font-size: 0.9rem;
+    padding: 0.5rem 0.65rem;
+  }
+  .reader .actions {
+    gap: 0.6rem;
+  }
+  .reader .mast h1 {
+    font-size: 2rem;
+  }
+}

@@ -552,7 +552,9 @@
         fragment.append(startsParagraph ? document.createElement("br") : document.createTextNode(" "));
       }
       fragment.append(element);
+      const previousWord = words.at(-1);
       words.push({
+        start: previousWord ? previousWord.start + previousWord.glyphs.length + 1 : 0,
         text,
         glyphs,
         stops,
@@ -1042,6 +1044,11 @@
     state.raw = capture.value;
     state.samples.push({ t: elapsedAt(performance.now()), retained: state.retained });
     state.glyphs = glyphs;
+    if (state.passageWords) {
+      const last = state.records.length - 1;
+      $("passage-progress").value =
+        words[last].start + Math.min(state.records[last].letters.length, words[last].glyphs.length);
+    }
     if (last) {
       const codes = keyForCharacter.get(last.glyph.toLowerCase());
       if (codes) flashKey(codes[codes.length - 1], !last.hit);
@@ -1147,8 +1154,19 @@
     setPhase("ready");
     localize();
     $("next-text").hidden = !["readyTexts", "dailyWarm"].includes(prefs.format);
+    $("passage-info").hidden = !state.passageWords;
+    $("passage-progress").parentElement.hidden = !state.passageWords;
     if (state.passageWords) {
-      $("mode-name").textContent = selectedPassage(prefs).title;
+      const selected = selectedPassage(prefs);
+      $("mode-name").textContent = selected.title;
+      $("passage-info").textContent =
+        tr(selected.difficulty) +
+        " · " +
+        digits(selected.wordCount) +
+        " " +
+        (language === "ar" && selected.wordCount <= 10 ? "كلمات" : tr("wordUnit"));
+      $("passage-progress").max = graphemes(selected.text).length;
+      $("passage-progress").value = 0;
       if (Tempo.filter(library.get(language), filters[language]).length <= 1) $("next-text").hidden = true;
     }
     $("try-again").querySelector("span").textContent = tr(
@@ -1383,6 +1401,12 @@
 
   // Training controls share the same dictionaries as the typing surface.
   const labels = {
+    learnNav: ["Learn", "تعلم"],
+    siteNav: ["Site links", "روابط المنصة"],
+    skip: ["Skip to practice", "انتقل إلى التدريب"],
+    quickTest: ["Speed test", "اختبار السرعة"],
+    passageProgress: ["Passage progress", "التقدم في النص"],
+    noHistoryErrors: ["No missed keys saved for this language.", "لا توجد أخطاء محفوظة لهذه اللغة."],
     loading: ["Loading passages…", "جار تحميل النصوص…"],
     loadError: [
       "Could not load the library. Check the connection or use the local server.",
@@ -1612,7 +1636,11 @@
     } catch {}
     const mode = initial && params.get("mode");
     if (["readyTexts", "timed", "dailyWarm", "row", "hand"].includes(mode)) prefs.format = mode;
-    if (mode === "timed") prefs.durationChoice = "30";
+    if (mode === "timed") {
+      const seconds = params.get("seconds");
+      prefs.durationChoice = ["15", "30", "60"].includes(seconds) ? seconds : "30";
+    }
+    if (mode === "row" && params.get("row") === "home") prefs.row = "home";
     if (mode === "readyTexts" && params.has("id")) prefs[lang + "Passage"] = params.get("id");
     prefs[lang + "Passage"] = selectedPassage(prefs).id;
     $("workspace").inert = false;
@@ -1620,7 +1648,11 @@
     reset(finePointer());
     if (initial && params.get("picker") === "1") showSettings();
     initial = false;
-    if (location.search) history.replaceState(null, "", location.pathname + location.hash);
+    if (location.search) {
+      const clean = new URL(location.href);
+      clean.search = "";
+      history.replaceState(null, "", clean.href);
+    }
   }
   function showPassagePicker(group, draft, selection) {
     const grid = element("div", "filters");
@@ -2252,7 +2284,9 @@
   function readHistory() {
     if (memoryOnly) return historyCache;
     try {
-      let rows = JSON.parse(localStorage.getItem(historyKey));
+      const raw = localStorage.getItem(historyKey);
+      let rows = JSON.parse(raw);
+      if (raw !== null && !Array.isArray(rows)) throw Error("Unreadable history");
       if (!Array.isArray(rows)) {
         rows = [];
         for (const k of Object.keys(localStorage)) {
@@ -2292,6 +2326,10 @@
   let memoryOnly = false;
   function saveHistory(rows) {
     historyCache = rows;
+    if (memoryOnly) {
+      $("notice").textContent = tr("sessionOnly");
+      return;
+    }
     try {
       localStorage.setItem(historyKey, JSON.stringify(rows));
     } catch {
@@ -2308,6 +2346,7 @@
     try {
       return { ...Tempo.bests(JSON.parse(localStorage.getItem(bestKey) || "{}")), ...memoryBests };
     } catch {
+      memoryOnly = true;
       return { ...memoryBests };
     }
   }
@@ -2316,6 +2355,7 @@
       values = storedBests();
     values[id] = Math.max(values[id] || 0, record.wpm);
     memoryBests[id] = values[id];
+    if (memoryOnly) return;
     try {
       localStorage.setItem(bestKey, JSON.stringify(values));
     } catch {}
@@ -2513,7 +2553,7 @@
         chip.style.setProperty("--heat", Math.round(15 + (55 * n) / peak) + "%");
         heat.append(chip);
       }
-      pane.append(heat.children.length ? heat : element("p", "", tr("cleanRun")));
+      pane.append(heat.children.length ? heat : element("p", "", tr("noHistoryErrors")));
       if (counts.size)
         pane.append(
           action("weakDrill", () => {
@@ -2781,6 +2821,10 @@
     }, 2000);
   }
 
+  $("quick-test").onclick = () => {
+    prefs.format = "timed";
+    reset(true);
+  };
   $("next-text").onclick = nextText;
   $("open-training").onclick = showSettings;
   $("open-history").onclick = openHistory;

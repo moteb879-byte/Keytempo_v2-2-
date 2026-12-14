@@ -22,29 +22,47 @@ try {
     pipe: true,
     timeout: 20000,
   });
-  const page = await browser.newPage();
-  const url = "http://127.0.0.1:" + server.address().port + "/";
-  const categories = ["performance", "accessibility", "seo", "best-practices"];
-  const result = await lighthouse(url, { output: "html", onlyCategories: categories }, undefined, page);
-  if (!result || result.lhr.runtimeError)
-    throw Error(result?.lhr.runtimeError?.message || "Incomplete audit");
-  const { lhr } = result;
-  const scores = Object.fromEntries(categories.map((k) => [k, lhr.categories[k].score]));
-  if (!Object.values(scores).every(Number.isFinite)) throw Error("Missing scores");
-  const metrics = Object.fromEntries(
-    ["largest-contentful-paint", "cumulative-layout-shift", "total-blocking-time"].map((k) => [
-      k,
-      lhr.audits[k].numericValue,
-    ]),
-  );
-  const prefix = process.env.BASELINE_DIR ? "baseline" : "v3";
-  mkdirSync("artifacts", { recursive: true });
-  writeFileSync("artifacts/" + prefix + ".html", result.report);
-  writeFileSync(
-    "artifacts/" + prefix + ".json",
-    JSON.stringify({ scores, metrics, version: lhr.lighthouseVersion, time: lhr.fetchTime }, null, 2),
-  );
-  console.log({ scores, metrics });
+  const routes = process.env.BASELINE_DIR
+    ? [["baseline", "/"]]
+    : [
+        ["v3", "/"],
+        ["ar-library", "/ar/library/"],
+        ["en-guide", "/en/accuracy/"],
+      ];
+  for (const [prefix, route] of routes) {
+    const page = await browser.newPage();
+    const url = "http://127.0.0.1:" + server.address().port + route;
+    const categories = ["performance", "accessibility", "seo", "best-practices"];
+    const result = await lighthouse(url, { output: "html", onlyCategories: categories }, undefined, page);
+    if (!result || result.lhr.runtimeError)
+      throw Error(result?.lhr.runtimeError?.message || "Incomplete audit");
+    const { lhr } = result;
+    const scores = Object.fromEntries(categories.map((k) => [k, lhr.categories[k].score]));
+    if (!Object.values(scores).every(Number.isFinite)) throw Error("Missing scores");
+    const metrics = Object.fromEntries(
+      ["largest-contentful-paint", "cumulative-layout-shift", "total-blocking-time"].map((k) => [
+        k,
+        lhr.audits[k].numericValue,
+      ]),
+    );
+    const issues = Object.values(lhr.audits)
+      .filter((a) => a.score !== null && a.score < 1)
+      .map((a) => ({ id: a.id, score: a.score }));
+    mkdirSync("artifacts", { recursive: true });
+    writeFileSync("artifacts/" + prefix + ".html", result.report);
+    writeFileSync(
+      "artifacts/" + prefix + ".json",
+      JSON.stringify(
+        { route, scores, metrics, issues, version: lhr.lighthouseVersion, time: lhr.fetchTime },
+        null,
+        2,
+      ),
+    );
+    console.log({ route, scores, metrics });
+    if (!process.env.BASELINE_DIR && Object.values(scores).some((score) => Math.round(score * 100) < 95))
+      process.exitCode = 1;
+    await page.close();
+  }
 } finally {
   await browser?.close();
   server.close();

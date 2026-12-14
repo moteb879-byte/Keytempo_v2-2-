@@ -24,6 +24,7 @@ test("sitemap, unique metadata, paired locales, crawlable links and articles", (
     const lang = path.startsWith("ar/") ? "ar" : "en";
     assert.equal(d.documentElement.lang, lang);
     assert.equal(d.documentElement.dir, lang === "ar" ? "rtl" : "ltr");
+    assert.equal(d.querySelector('meta[name="robots" i][content*="noindex" i]'), null);
     assert.equal(d.querySelectorAll("main h1").length, 1);
     assert.ok(d.querySelector("main h2"));
     const desc = d.querySelector("meta[name=description]").content;
@@ -57,7 +58,15 @@ test("sitemap, unique metadata, paired locales, crawlable links and articles", (
       );
       assert.ok(d.querySelector("article [data-ad-slot]").hidden);
     } else assert.equal(d.querySelector("[data-ad-slot]"), null);
-    const targets = [...d.links].map((a) => a.href.split("?")[0]).filter((h) => h.startsWith(siteUrl));
+    const targets = [...d.links]
+      .map((a) => {
+        const link = new URL(a.href);
+        if (link.hash) assert.ok(d.getElementById(link.hash.slice(1)), link.hash);
+        link.hash = "";
+        link.search = "";
+        return link.href;
+      })
+      .filter((h) => h.startsWith(siteUrl));
     for (const href of targets) assert.ok(urls.includes(href), href);
     links.set(url, targets);
     dom.window.close();
@@ -96,4 +105,46 @@ test("advertising disabled and isolated, explicit test consent can be withdrawn"
       read("index.html") + read("script.js"),
     ),
   );
+});
+test("article slot refuses running sessions, duplicates and late callbacks", () => {
+  const d = new JSDOM(read("en/accuracy/index.html")).window.document;
+  const slot = d.querySelector("[data-ad-slot]");
+  let calls = 0,
+    releases = 0,
+    callback,
+    granted;
+  const consent = {
+    granted: () => granted,
+    subscribe(fn) {
+      callback = fn;
+    },
+  };
+  const adapter = () => {
+    calls++;
+    return () => releases++;
+  };
+  const stop = mountAd(slot, { enabled: true, consent, adapter });
+  granted = true;
+  for (const markup of [
+    '<input id="capture">',
+    '<div class="zen-writing"></div>',
+    '<div data-phase="running"></div>',
+  ]) {
+    d.body.insertAdjacentHTML("beforeend", markup);
+    callback();
+    assert.ok(slot.hidden);
+    d.body.lastElementChild.remove();
+  }
+  assert.equal(calls, 0);
+  callback();
+  callback();
+  assert.equal(calls, 1);
+  granted = false;
+  callback();
+  assert.equal(releases, 1);
+  stop();
+  granted = true;
+  callback();
+  assert.ok(slot.hidden);
+  assert.equal(calls, 1);
 });

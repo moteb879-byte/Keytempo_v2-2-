@@ -488,3 +488,30 @@ test("status labels, focusable buttons, three themes, and all training choices r
     }
   }
 });
+test("speed links accept only preset durations and never start a timer on load", async (t) => {
+  for (const seconds of ["15", "30", "60", "-1", "86400"]) {
+    const app = setup(t, {}, "?lang=en&mode=timed&seconds=" + seconds);
+    await wait();
+    assert.equal(app.el("clock").textContent, { 15: "15s", 30: "30s", 60: "1:00" }[seconds] ?? "30s");
+    assert.equal(app.phase(), "ready");
+  }
+});
+test("passage progress follows corrections and malformed history is preserved", async (t) => {
+  const app = setup(t, {}, "/?lang=en&mode=readyTexts");
+  await wait();
+  assert.equal(app.w.location.href, "http://localhost//");
+  const text = app.el("word-track").textContent;
+  const progress = app.el("passage-progress");
+  assert.equal(progress.max, text.length);
+  app.w.localStorage.setItem(history, "{broken");
+  app.input(text.slice(0, 3));
+  assert.equal(progress.value, 3);
+  app.input(text.slice(0, 1));
+  assert.equal(progress.value, 1);
+  app.time(12000);
+  app.input(text);
+  await wait();
+  assert.equal(app.w.localStorage.getItem(history), "{broken");
+  app.click("open-history");
+  assert.equal(app.w.document.querySelectorAll(".history-list li").length, 1);
+});

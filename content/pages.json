@@ -56,7 +56,7 @@
     },
     "library": {
       "title": "Arabic and English typing text library",
-      "description": "Explore 600 new original practice passages across ten topics and four levels. Search the text, preview a passage and pick a length that fits your session.",
+      "description": "Explore 328 English passages in a bilingual library of 672 texts. Filter by topic, length and difficulty, then preview your selection before typing.",
       "sections": [
         [
           "Find a passage",
@@ -378,7 +378,7 @@
     },
     "library": {
       "title": "مكتبة نصوص للتدريب على الكتابة بالعربية والإنجليزية",
-      "description": "اختر من بين 600 نص أصلي جديد موزعة على عشرة موضوعات وأربعة مستويات. ابحث في النصوص واقرأ المعاينة وراجع عدد الكلمات قبل أن تبدأ.",
+      "description": "تدرّب على 344 نصًا عربيًا ضمن مكتبة تضم 672 نصًا باللغتين. ابحث حسب الموضوع والمستوى والطول واقرأ النص قبل بدء التدريب.",
       "sections": [
         [
           "ابحث عن نص",

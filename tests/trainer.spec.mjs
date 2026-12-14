@@ -89,3 +89,22 @@ test("library deep links, article reflow, hidden slots and keyboard focus", asyn
     await page.screenshot({ path: "artifacts/" + lang + "-" + size + ".png", fullPage: true });
   }
 });
+test("skip navigation, language state, progress and speed links", async ({ page }) => {
+  await page.goto("/ar/arabic-test/");
+  await page.locator(".skip").press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  await page.locator('a[href*="seconds=15"]').click();
+  await expect(page.locator("#clock")).toHaveText("١٥ ث");
+  await expect(page.locator("[data-lang=ar]")).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/?lang=en&mode=readyTexts");
+  await expect(page.locator("#word-track")).not.toBeEmpty();
+  await page.locator(".skip").press("Enter");
+  await expect(page.locator("#capture")).toBeFocused();
+  const text = await page.locator("#word-track").textContent();
+  await page.keyboard.type(text.slice(0, 3));
+  await expect(page.locator("#passage-progress")).toHaveJSProperty("value", 3);
+  await page.keyboard.press("Escape");
+  await page.locator("#quick-test").click();
+  await expect(page.locator("#passage-progress")).toBeHidden();
+  await expect(page.locator("body")).toHaveAttribute("data-phase", "ready");
+});

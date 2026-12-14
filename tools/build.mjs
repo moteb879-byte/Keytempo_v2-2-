@@ -1,4 +1,6 @@
-import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
+import { headers } from "./headers.mjs";
+import { renderReader } from "./reader.mjs";
+import { readdirSync, readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { adsEnabled, repository, siteUrl } from "../site.config.mjs";
 const read = (path) => readFileSync(path, "utf8");
@@ -12,21 +14,33 @@ if (
   !site.href.endsWith("/")
 )
   throw Error("Use an HTTPS base URL ending with /");
+if (
+  process.argv.includes("--production") &&
+  (!process.env.SITE_URL ||
+    /(?:^|\.)(?:test|example|invalid|localhost|github\.io)$/.test(site.hostname) ||
+    site.port ||
+    !/^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(site.hostname) ||
+    /(^|\.)example\.(com|org|net)$/.test(site.hostname) ||
+    site.pathname !== "/")
+)
+  throw Error("Provide the approved independent HTTPS origin in SITE_URL before a production build");
 if (adsEnabled) throw Error("Configure an approved provider and consent adapter first");
 const url = (path) => new URL(path, site).href;
 const html = (str) =>
   str.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+const generated = new Set();
 const write = (path, body) => {
+  generated.add(path);
   mkdirSync(dirname("dist/" + path), { recursive: true });
   writeFileSync("dist/" + path, body + "\n");
 };
 const pages = JSON.parse(read("content/pages.json"));
-const articles = ["accuracy", "rhythm", "numbers", "switching"];
+
 const urls = [];
 const index = read("index.html");
 const brand = index.match(/<div class="brand"[^>]*>([\s\S]+?)<\/div>/)[1];
 const icon = index.match(/<link\s+rel="icon"[^>]+>/)[0];
-const langNames = { en: "English", ar: "العربية" };
+
 function meta(path, title, description, lang, slug, article = false) {
   urls.push(url(path));
   const data = {
@@ -37,7 +51,14 @@ function meta(path, title, description, lang, slug, article = false) {
     inLanguage: lang,
     url: url(path),
   };
-  if (article) data.headline = title;
+  if (article) {
+    data.headline = pages[lang][slug].title;
+    data.image = url("share.png");
+    data.mainEntityOfPage = url(path);
+  }
+  if (slug === "library" || slug === "articles") data["@type"] = "CollectionPage";
+  if (slug === "contact") data["@type"] = "ContactPage";
+  if (slug === "about") data["@type"] = "AboutPage";
   const alternates = slug
     ? ["ar", "en"]
         .map((l) => '<link rel="alternate" hreflang="' + l + '" href="' + url(l + "/" + slug + "/") + '">')
@@ -72,71 +93,14 @@ write(
   ),
 );
 for (const lang of ["en", "ar"]) {
-  const ar = lang === "ar",
-    other = ar ? "en" : "ar";
   const local = pages[lang];
-  for (const [slug, { title, description, sections }] of Object.entries(local)) {
-    const article = articles.includes(slug);
-    const path = lang + "/" + slug + "/";
-    const trainingLang = { "arabic-test": "ar", "english-test": "en" }[slug] || lang;
-    const base = "../../?lang=" + trainingLang;
-    const mode = slug.endsWith("-test") ? "timed" : slug === "keyboard" ? "row" : "readyTexts";
-    const target = base + "&amp;mode=" + mode + (slug === "library" ? "&amp;picker=1" : "");
-    const action =
-      slug === "library"
-        ? ar
-          ? "تصفّح النصوص"
-          : "Browse passages"
-        : slug.endsWith("-test")
-          ? ar
-            ? "ابدأ اختبار 30 ثانية"
-            : "Start a 30-second test"
-          : ar
-            ? "افتح التدريب"
-            : "Open trainer";
-    const related =
-      slug === "articles"
-        ? articles
-        : article
-          ? ["articles", "practice", "library"]
-          : ["arabic-test", "english-test", "keyboard", "practice", "library", "lessons", "articles"];
-    const links = related
-      .filter((k) => k !== slug)
-      .map((k) => '<li><a href="../' + k + '/">' + html(local[k].title) + "</a></li>")
-      .join("");
-    const nav = ["about", "faq", "privacy", "terms", "contact"]
-      .map((k) => '<a href="../' + k + '/">' + html(local[k].title) + "</a>")
-      .join("");
-    const samples =
-      slug === "library"
-        ? JSON.parse(read("library/" + lang + ".json"))
-            .filter((p) => p.id.endsWith("-v3-1"))
-            .map(
-              (p) =>
-                `<section><h2><a href="${base}&amp;mode=readyTexts&amp;id=${p.id}">${html(p.title)}</a></h2><p>${html(p.text)}</p></section>`,
-            )
-            .join("")
-        : "";
+  const rows = JSON.parse(read("library/" + lang + ".json"));
+  for (const slug of Object.keys(local)) {
+    if (!/^[a-z-]+$/.test(slug) || !pages.en[slug] || !pages.ar[slug])
+      throw Error("Invalid or untranslated slug");
     write(
-      path + "index.html",
-      `<!doctype html>
-<html lang="${lang}" dir="${ar ? "rtl" : "ltr"}"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-${meta(path, title + " | Keytempo", description, lang, slug, article)}
-${icon}
-<link rel="stylesheet" href="../../style.css">
-</head><body class="reader">
-<header class="topbar"><div class="topbar-inner">
-<a class="brand" lang="en" dir="ltr" href="../../?lang=${lang}">${brand}</a>
-<nav><a href="../library/">${ar ? "المكتبة" : "Library"}</a><a href="../articles/">${ar ? "المقالات" : "Articles"}</a><a lang="${other}" href="../../${other}/${slug}/" hreflang="${other}">${langNames[other]}</a></nav></div></header>
-<main><article><h1>${html(title)}</h1><p class="lead">${html(description)}</p>
-${["privacy", "terms", "contact", "articles"].includes(slug) ? "" : '<a class="primary" href="' + target + '">' + action + "</a>"}
-${slug === "contact" ? '<a class="primary" href="' + repository + '" rel="noreferrer">Keytempo · GitHub</a>' : ""}
-${sections.map(([heading, text]) => "<section><h2>" + html(heading) + "</h2><p>" + html(text) + "</p></section>").join("\n")}
-${samples}
-${article ? '<aside hidden data-ad-slot="article-end" aria-label="' + (ar ? "إعلان" : "Advertisement") + '"></aside>' : ""}
-</article><h2>${ar ? "اقرأ أيضا" : "Further reading"}</h2><ul class="links">${links}</ul></main>
-<footer class="site-footer"><nav>${nav}</nav></footer></body></html>`,
+      lang + "/" + slug + "/index.html",
+      renderReader({ lang, slug, local, rows, brand, icon, html, meta, repository }),
     );
   }
 }
@@ -150,6 +114,7 @@ write("robots.txt", "User-agent: *\nAllow: /\nSitemap: " + url("sitemap.xml"));
 mkdirSync("dist/library", { recursive: true });
 for (const file of [
   "style.css",
+  "reader.css",
   "core.js",
   "script.js",
   "share.png",
@@ -159,15 +124,26 @@ for (const file of [
   "library/en.json",
   "library/ar.json",
 ])
-  copyFileSync(file, "dist/" + file);
+  if (file.endsWith(".json")) write(file, JSON.stringify(JSON.parse(read(file))));
+  else {
+    generated.add(file);
+    copyFileSync(file, "dist/" + file);
+  }
 write(
   "_headers",
-  `/*
-  X-Content-Type-Options: nosniff
-  Referrer-Policy: no-referrer
-  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
-  Cache-Control: public, max-age=0, must-revalidate
-/library/*
-  Cache-Control: public, max-age=3600, must-revalidate`,
+  "/*\n" +
+    Object.entries(headers)
+      .map(([name, value]) => "  " + name + ": " + value)
+      .join("\n"),
 );
+write(
+  "404.html",
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | Keytempo</title><link rel="stylesheet" href="${site.pathname}style.css"></head><body class="reader"><main><h1>404 · Keytempo</h1><p>Page not found. <a href="${site.pathname}?lang=en">Return to practice</a></p><p lang="ar" dir="rtl">الصفحة غير موجودة. <a href="${site.pathname}?lang=ar">العودة إلى التدريب</a></p></main></body></html>`,
+);
+for (const entry of readdirSync("dist", { recursive: true, withFileTypes: true })) {
+  if (entry.isDirectory()) continue;
+  const path = (entry.parentPath + "/" + entry.name).replaceAll("\\", "/").replace(/^dist\//, "");
+  if (!entry.isFile() || !generated.has(path))
+    throw Error("Unexpected build file, review before distributing: " + path);
+}
 console.log(urls.length, "URLs for", site.href);

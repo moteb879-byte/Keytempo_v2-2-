@@ -1,3 +1,4 @@
+import { headers } from "./headers.mjs";
 import http from "node:http";
 import { readFileSync, readdirSync } from "node:fs";
 import { extname, join } from "node:path";
@@ -25,12 +26,16 @@ export function serve(port = 0, root = "dist") {
   return http
     .createServer((req, res) => {
       const path = req.url.split("?")[0];
-      const resource = files.get(path);
-      if (!resource || !["GET", "HEAD"].includes(req.method)) return res.writeHead(404).end();
-      res.writeHead(200, {
-        "Content-Type": resource.type,
-        "X-Content-Type-Options": "nosniff",
-        "Cache-Control": "no-cache",
+      if (!["GET", "HEAD"].includes(req.method))
+        return res.writeHead(405, { ...headers, Allow: "GET, HEAD" }).end();
+      if (!path.endsWith("/") && files.has(path + "/")) {
+        return res.writeHead(308, { ...headers, Location: path + "/" + req.url.slice(path.length) }).end();
+      }
+      const resource = files.get(path) || files.get("/404.html");
+      if (!resource) return res.writeHead(404, headers).end();
+      res.writeHead(files.has(path) ? 200 : 404, {
+        ...headers,
+        "Content-Type": resource.type + (resource.type.startsWith("text/") ? "; charset=utf-8" : ""),
         "Content-Length": resource.body.length,
       });
       res.end(resource.body);

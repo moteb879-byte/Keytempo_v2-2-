@@ -19,6 +19,7 @@
     <script src="script.js" defer></script>
   </head>
   <body>
+    <a href="#capture" class="skip" data-i18n="skip">Skip to practice</a>
     <!-- Shared line icons stay crisp at keyboard-label sizes in either direction. -->
     <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
@@ -102,7 +103,7 @@
           </svg>
           <span>keytempo</span>
         </div>
-        <nav class="main-nav">
+        <nav class="main-nav" data-aria="learnNav" aria-label="Learn">
           <a href="en/lessons/" data-page="lessons" data-i18n="lessons">Lessons</a
           ><a href="en/articles/" data-page="articles" data-i18n="articles">Articles</a>
         </nav>
@@ -181,6 +182,7 @@
             <svg class="icon" aria-hidden="true"><use href="#i-book" /></svg
             ><span data-i18n="library">Text library</span>
           </button>
+          <button class="studio-button" id="quick-test"><svg class="icon" aria-hidden="true"><use href="#i-stopwatch"/></svg><span data-i18n="quickTest">Speed test</span></button>
           <button class="studio-button" id="daily">
             <svg class="icon" aria-hidden="true"><use href="#i-target" /></svg
             ><span data-i18n="today">Daily challenge</span>
@@ -197,7 +199,7 @@
       </div>
       <div class="round-title">
         <div class="round-tools">
-          <strong id="mode-name"></strong>
+          <strong id="mode-name"></strong><span id="passage-info" hidden></span>
           <button type="button" id="next-text" class="studio-button" data-i18n="nextText" hidden></button>
           <button class="studio-button" id="listen" data-i18n="speak" hidden></button>
         </div>
@@ -207,6 +209,7 @@
       </div>
 
       <div id="practice">
+      <div class="practice-progress" hidden><progress id="passage-progress" aria-label="Passage progress" data-aria="passageProgress" value="0" max="1"></progress></div>
         <section class="test-card" aria-labelledby="page-heading">
           <div class="instrument-bar">
             <div class="timer" role="timer" aria-live="off" data-aria="timeLeft" aria-label="Time remaining">
@@ -324,7 +327,7 @@
       </section>
 
       <footer class="workspace-footer">
-        <button type="button" class="shortcut" id="shortcut" data-aria="restart" aria-label="Restart">
+        <button type="button" class="shortcut" id="shortcut">
           <span class="key-combo" dir="ltr"><kbd>Tab</kbd><span>+</span><kbd>Enter</kbd></span
           ><span data-i18n="toRestart">to restart</span>
         </button>
@@ -335,7 +338,7 @@
       </footer>
     </main>
     <footer class="site-footer">
-      <nav>
+      <nav data-aria="siteNav" aria-label="Site links">
         <a data-page="library" data-i18n="library" href="en/library/">Library</a>
         <a data-page="practice" data-i18n="trainer" href="en/practice/">Practice</a>
         <a data-page="lessons" data-i18n="lessons" href="en/lessons/">Lessons</a>

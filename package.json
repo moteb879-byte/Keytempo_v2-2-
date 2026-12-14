@@ -11,7 +11,10 @@
     "audit:page": "node tools/audit.mjs",
     "prestart": "node tools/build.mjs",
     "pretest": "node tools/build.mjs",
-    "measure": "node tools/measure.mjs"
+    "measure": "node tools/measure.mjs",
+    "review": "node tools/review.mjs",
+    "build:production": "node tools/build.mjs --production",
+    "a11y": "node tools/accessibility.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
@@ -21,6 +24,7 @@
     "lighthouse": "13.8.0",
     "prettier": "^3.7.4",
     "puppeteer-core": "26.1.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "axe-core": "4.14.1"
   }
 }

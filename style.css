@@ -2328,3 +2328,102 @@ body.dictating .word-track.passage > .word {
     grid-template-columns: 1fr;
   }
 }
+
+.skip {
+  position: fixed;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  background: var(--panel);
+  color: var(--accent);
+  padding: 0.9rem 1.3rem;
+  border-radius: 0.75rem;
+}
+.skip:focus {
+  transform: none;
+}
+#passage-info {
+  font-size: 0.9rem;
+  color: var(--subtle);
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 0.8rem;
+  margin-inline-start: 0.35rem;
+}
+#practice {
+  position: relative;
+}
+.practice-progress {
+  position: absolute;
+  inset-inline: 1.3rem;
+  inset-block-start: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+#passage-progress {
+  display: block;
+  width: 100%;
+  height: 3px;
+  appearance: none;
+  border: none;
+  background: none;
+  accent-color: var(--accent);
+}
+#passage-progress::-webkit-progress-bar {
+  background: transparent;
+}
+#passage-progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 2px;
+}
+#passage-progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 2px;
+}
+.zen-writing .practice-progress,
+.zen-writing #notice {
+  visibility: hidden;
+}
+.intro .round-tools {
+  gap: 0.42rem;
+}
+.intro .round-tools button {
+  padding-inline: 0.68rem;
+}
+@media (max-width: 1150px) {
+  .intro {
+    flex-direction: column;
+    align-items: start;
+  }
+  .intro .round-tools {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 760px) {
+  .intro .round-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .intro .round-tools #open-training {
+    grid-column: 1/-1;
+  }
+  .round-title .round-tools {
+    min-width: 0;
+    flex: 1;
+  }
+  #passage-info {
+    font-size: 0.78rem;
+    padding-inline-start: 0.45rem;
+    margin: 0;
+  }
+  .round-title {
+    align-items: baseline;
+  }
+  .round-title .status {
+    align-self: start;
+  }
+}
+@media (max-width: 400px) {
+  .intro .round-tools button {
+    padding-inline: 0.2rem;
+  }
+}
