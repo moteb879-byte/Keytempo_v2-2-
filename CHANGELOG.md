@@ -15,4 +15,7 @@
 - Preserved unreadable history, prevented duplicate test slot loads, added teardown on consent withdrawal and matched local security headers to static host rules.
 - Added production origin and output checks, a local PowerShell runner, axe checks, viewport and passage verification, review screenshots and a 90-day organic search plan.
 
+- Added a Windows runner that locates the matching Chromium Shell, checks preview reachability, and saves independent Playwright and Lighthouse logs, JSON and HTML per run.
+- Added a loopback port fallback and reproducible diversity statistics across both language libraries.
+
 See [READINESS.md](READINESS.md) for release blockers and evidence.

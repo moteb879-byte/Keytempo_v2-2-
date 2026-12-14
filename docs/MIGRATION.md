@@ -36,3 +36,21 @@
 - انشر فقط بعد تصريح مستقل. افتح [تقرير Sitemaps](https://support.google.com/webmasters/answer/7451001) وأرسل رابط `sitemap.xml` الناتج. افحص الاستجابة 200 والصيغة ثم استخدم URL Inspection لعينة من اللغتين ومقال وصفحة اختبار. راجع العنوان الأساسي الذي اختاره Google والأخطاء. لا توجد ضمانات للفهرسة أو الترتيب.
 - بعد توفير مهلة نقل البيانات، طبّق 301 أو 308 من كل عنوان قديم إلى نظيره إن كان المضيف يدعم ذلك. استثنِ مؤقتا صفحة نقل البيانات. لا توجّه جميع الصفحات إلى الرئيسية. احتفظ بالتحويلات سنة على الأقل حيثما أمكن، وراجع [إرشادات نقل المواقع](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes) وأداة تغيير العنوان عند انطباقها. عند غياب التحويلات الخادمية أبقِ صفحة انتقال مفيدة برابط مباشر واضح.
 - راقب الفهرسة وأخطاء 404 وTLS وعينة من الجلسات الاصطناعية دون جمع الكتابة. إذا تعطل التدريب أو الاستيراد، أوقف التحويلات بالتنسيق مع المالك وأعد البناء المعتمد السابق. أعد سجلات DNS الموثقة فقط إذا استلزم الخلل ذلك وبإذن. لا تمسح بيانات المستخدمين.
+
+## مجلد التوزيع المستقل
+
+في تسليم Windows يوجد مجلد `Keytempo-production` بجوار مجلد المصدر. يحوي ملفات الموقع فقط ويصلح لفحص الاستضافة محليًا. يتضمن حاليًا العنوان التجريبي المحجوز. لا ترفعه إلى الإنترنت بهذا العنوان.
+
+بعد اعتماد النطاق وإعداد HTTPS ومن جذر المصدر، اطلب إدخال العنوان المعتمد في PowerShell. لا تنفّذ الأوامر التالية نشرًا أو اتصالًا بالمضيف. تنشئ مجلدًا جديدًا عند نجاح البناء وتحافظ على المجلد السابق.
+
+```powershell
+$env:SITE_URL = Read-Host 'Approved HTTPS origin including trailing slash'
+node tools/build.mjs --production
+if ($LASTEXITCODE -ne 0) { throw 'Production build failed' }
+$destination = Join-Path (Split-Path -Parent (Get-Location).Path) ('Keytempo-production-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+if (Test-Path -LiteralPath $destination) { throw 'Destination exists' }
+Copy-Item -LiteralPath .\dist -Destination $destination -Recurse
+Write-Output $destination
+```
+
+افحص canonical وhreflang وخريطة الموقع وترويسات الأمان من جديد على المجلد الناتج. يتطلب الرفع موافقة منفصلة. إذا كانت الاستضافة لا تدعم `_headers`، طبّق القيم في إعداداتها وتحقق من الاستجابة الفعلية.

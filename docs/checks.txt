@@ -80,3 +80,12 @@ WebKit transfer between independent loopback ports | before=1 independent=0 rest
 Optional offline preview | npm run check exit 0 | 819 local link/asset references | WebKit switch, sample and keyboard progress PASS
 In-app preview via HTTP 4178 | ERR_CONNECTION_TIMED_OUT | provided independent file preview
 ZIP check | 47 files matching after line ending normalization | 33 routes and 12 resources served locally
+Windows local runner verification from managed PowerShell 7.7
+- Nested Windows PowerShell authorization check denied. No execution policy change.
+- Node 26.13.1 and matching Chromium Headless Shell 1259 found.
+- Preview returned HTTP 200 for /, script.js, ar/library/, en/library/, library/ar.json and library/en.json.
+- Cross-session ETIMEDOUT before network permission. HTTP 200 and Arabic trainer in the in-app browser after a permitted loopback restart on 4186. Port conflict fallback verified with a second WebKit client.
+- Playwright Chromium 2 HTTP cases passed and 12 launch failures. Lighthouse TargetCloseError before measurement. Current state BLOCKED.
+- WebKit report integration passed on a selected mobile journey, producing JSON, HTML and two screenshots.
+- Dedicated library test PASS. Pairwise comparison of 112624 same-language pairs and source/distribution data equality PASS.
+- ESLint and checkJs PASS on revised tooling and core.

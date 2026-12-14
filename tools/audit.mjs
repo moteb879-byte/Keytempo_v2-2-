@@ -12,6 +12,7 @@ const { chromium } = await import("playwright");
 const executablePath = shell
   ? join(path, "chromium_headless_shell-" + rev, "chrome-headless-shell-win64", "chrome-headless-shell.exe")
   : chromium.executablePath();
+const output = process.env.KEYTEMPO_RESULTS || "artifacts";
 const server = serve(0, process.env.BASELINE_DIR || "dist");
 await once(server, "listening");
 let browser;
@@ -48,10 +49,10 @@ try {
     const issues = Object.values(lhr.audits)
       .filter((a) => a.score !== null && a.score < 1)
       .map((a) => ({ id: a.id, score: a.score }));
-    mkdirSync("artifacts", { recursive: true });
-    writeFileSync("artifacts/" + prefix + ".html", result.report);
+    mkdirSync(output, { recursive: true });
+    writeFileSync(join(output, prefix + ".html"), result.report);
     writeFileSync(
-      "artifacts/" + prefix + ".json",
+      join(output, prefix + ".json"),
       JSON.stringify(
         { route, scores, metrics, issues, version: lhr.lighthouseVersion, time: lhr.fetchTime },
         null,

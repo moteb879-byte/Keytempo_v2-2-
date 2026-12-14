@@ -1,29 +1,40 @@
-# Local release checks only. Use the installed, version-matched Playwright browsers.
+# Local Keytempo release checks. No installation, elevation or execution policy changes.
 [CmdletBinding()]
-param([string]$BrowsersPath = $env:PLAYWRIGHT_BROWSERS_PATH)
+param(
+    [string]$BrowsersPath,
+    [switch]$Preview,
+    [ValidateRange(0,65535)][int]$Port = 4178
+)
 $ErrorActionPreference = "Stop"
-$previous = @{}
-foreach ($key in @("PLAYWRIGHT_BROWSERS_PATH","KIT_BROWSER","KEYTEMPO_ENGINE","BASELINE_DIR")) {
-    $previous[$key] = [Environment]::GetEnvironmentVariable($key, "Process")
-}
-Push-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
+$root = Split-Path -Parent $PSScriptRoot
+Push-Location -LiteralPath $root
 try {
-    if (-not $BrowsersPath) { $BrowsersPath = Join-Path (Get-Location).Path ".browsers" }
-    $env:PLAYWRIGHT_BROWSERS_PATH = (Resolve-Path -LiteralPath $BrowsersPath).Path
-    $env:KIT_BROWSER = "shell"
-    $env:KEYTEMPO_ENGINE = "chromium"
-    $env:BASELINE_DIR = $null
-    node tools/build.mjs
-    if ($LASTEXITCODE -ne 0) { throw "Build failed" }
-    node node_modules/@playwright/test/cli.js test --output=artifacts/chromium
-    $playwrightExit = $LASTEXITCODE
-    node tools/audit.mjs
-    $lighthouseExit = $LASTEXITCODE
-    Write-Output "Chromium exit $playwrightExit | Lighthouse exit $lighthouseExit"
-    if ($playwrightExit -ne 0 -or $lighthouseExit -ne 0) { throw "Local browser checks did not pass" }
-} finally {
-    foreach ($key in $previous.Keys) {
-        [Environment]::SetEnvironmentVariable($key, $previous[$key], "Process")
+    $node = (Get-Command node.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+    if (-not (Test-Path -LiteralPath "node_modules/playwright-core/browsers.json")) {
+        throw "Missing local dev dependencies. See README.md before running the tests."
     }
+    $registry = Get-Content -LiteralPath "node_modules/playwright-core/browsers.json" -Raw | ConvertFrom-Json
+    $revision = ($registry.browsers | Where-Object { $_.name -eq "chromium-headless-shell" }).revision
+    $relative = "chromium_headless_shell-$revision\chrome-headless-shell-win64\chrome-headless-shell.exe"
+    $kit = Join-Path $root "..\..\..\master-orchestrator-verify-that-all-14\outputs\Engineering-Kit-Sandbox\.browsers"
+    $paths = @($BrowsersPath)
+    if (-not $BrowsersPath) {
+        $paths = @((Join-Path $root ".browsers"), $kit, $env:PLAYWRIGHT_BROWSERS_PATH, (Join-Path $env:LOCALAPPDATA "ms-playwright"))
+    }
+    $found = $null
+    foreach ($candidate in $paths) {
+        if ($candidate -and (Test-Path -LiteralPath (Join-Path $candidate $relative) -PathType Leaf)) {
+            $found = (Resolve-Path -LiteralPath $candidate).Path
+            break
+        }
+    }
+    if (-not $found) { throw "Chromium Shell $revision missing. Specify -BrowsersPath with the matching Playwright browser folder." }
+    Write-Host "Project  $root"
+    Write-Host "Browser  $found\$relative"
+    $options = @("tools/local-check.mjs", $found, "$Port")
+    if ($Preview) { $options += "--preview" }
+    & $node @options
+    if ($LASTEXITCODE -ne 0) { throw "Local checks incomplete or failed. See artifacts\local\LATEST.md and the logs in the run folder." }
+} finally {
     Pop-Location
 }

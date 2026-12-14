@@ -1,0 +1,158 @@
+{
+  "ar": {
+    "sha256": "0515c98e44d44014fc473da1b185751dd38f9e5aa5ebdf5f6cca90622ae54e3b",
+    "total": 344,
+    "added": 300,
+    "preserved": 44,
+    "uniqueTitles": 344,
+    "uniqueTexts": 344,
+    "minWords": 7,
+    "maxWords": 71,
+    "comparisons": 58996,
+    "highestWordSetJaccard": 0.25,
+    "closest": [
+      "ar-business-v3-2",
+      "ar-education-v3-8"
+    ],
+    "levelsByCategoryNew": {
+      "daily": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "science": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "technology": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "culture": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "nature": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "business": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "stories": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "education": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "travel": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "advanced": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      }
+    }
+  },
+  "en": {
+    "sha256": "d888c0c8845e34381948007945a6ffd2c2f2a1cd126f57731f62cd011111dc1b",
+    "total": 328,
+    "added": 300,
+    "preserved": 28,
+    "uniqueTitles": 328,
+    "uniqueTexts": 328,
+    "minWords": 7,
+    "maxWords": 77,
+    "comparisons": 53628,
+    "highestWordSetJaccard": 0.3333,
+    "closest": [
+      "en-technology-v3-10",
+      "en-nature-v3-8"
+    ],
+    "levelsByCategoryNew": {
+      "daily": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "science": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "technology": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "culture": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "nature": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "business": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "stories": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "education": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "travel": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      },
+      "advanced": {
+        "beginner": 10,
+        "intermediate": 10,
+        "advanced": 7,
+        "expert": 3
+      }
+    }
+  }
+}

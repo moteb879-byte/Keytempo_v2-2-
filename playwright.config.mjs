@@ -1,6 +1,15 @@
+import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
 const webkit = process.env.KEYTEMPO_ENGINE === "webkit";
+const results = process.env.KEYTEMPO_RESULTS;
 export default defineConfig({
+  reporter: results
+    ? [
+        ["list"],
+        ["json", { outputFile: join(results, "playwright.json") }],
+        ["html", { outputFolder: join(results, "playwright-report"), open: "never" }],
+      ]
+    : "list",
   testDir: "tests",
   testMatch: "*.spec.mjs",
   forbidOnly: true,

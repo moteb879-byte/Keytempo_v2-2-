@@ -86,7 +86,10 @@ test("library deep links, article reflow, hidden slots and keyboard focus", asyn
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
     ).toBeTruthy();
-    await page.screenshot({ path: "artifacts/" + lang + "-" + size + ".png", fullPage: true });
+    await page.screenshot({
+      path: (process.env.KEYTEMPO_RESULTS || "artifacts") + "/" + lang + "-" + size + ".png",
+      fullPage: true,
+    });
   }
 });
 test("skip navigation, language state, progress and speed links", async ({ page }) => {
