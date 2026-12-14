@@ -1,0 +1,91 @@
+import { test, expect } from "@playwright/test";
+test("keyboard, mobile, language, exact passage, Zen, scores, progress and transfer", async ({ page }) => {
+  const outside = [],
+    errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("request", (r) => {
+    if (!r.url().startsWith("http://127.0.0.1:4191/") && !/^(blob|data):/.test(r.url()))
+      outside.push(r.url());
+  });
+  await page.goto("/");
+  const id = (k) => page.locator("#" + k);
+  await expect(id("word-track")).not.toBeEmpty();
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await page.getByRole("button", { name: "العربية" }).click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await id("library").press("Enter");
+  await id("filter-query").fill("شاي الصباح");
+  const text = await id("passage-preview").textContent();
+  expect(text).toMatch(/^أحب/);
+  await page.locator(".training-actions button").click();
+  await expect(id("word-track")).toHaveText(text);
+  await id("capture").focus();
+  await page.keyboard.insertText(text[0]);
+  await expect(page.locator("body")).toHaveClass(/zen-writing/);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("body")).not.toHaveClass(/zen-writing/);
+  await page.keyboard.insertText(text.slice(1));
+  await expect(id("result-accuracy")).toBeVisible();
+  await expect(id("result-accuracy")).toHaveText("١٠٠٪");
+  const card = page.waitForEvent("download");
+  await page.locator("[data-i18n=share]").click();
+  expect((await card).suggestedFilename()).toBe("keytempo-score.png");
+  await id("open-history").click();
+  await expect(page.locator(".history-list li")).toHaveCount(1);
+  const saved = page.waitForEvent("download");
+  await page.locator("[data-i18n=exportData]").click();
+  const file = await (await saved).path();
+  await page.keyboard.press("Escape");
+  await id("theme-select").selectOption("paper");
+  await id("open-history").click();
+  page.once("dialog", (d) => d.accept());
+  await page.locator("#history-content input[type=file]").setInputFiles(file);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "slate");
+  await expect(id("notice")).not.toBeEmpty();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+  ).toBeTruthy();
+  expect(outside).toEqual([]);
+  expect(errors).toEqual([]);
+});
+test("timed test and local error review", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/?lang=en&mode=timed");
+  const capture = page.locator("#capture");
+  await expect(page.locator("#clock")).toHaveText("30s");
+  await capture.focus();
+  await page.keyboard.insertText("~");
+  await page.keyboard.press("Backspace");
+  const text = await page.locator("#word-track").textContent();
+  await page.keyboard.insertText(text.slice(0, 25));
+  await page.clock.fastForward(30100);
+  await expect(page.locator("#result-wpm")).toHaveText("10");
+  await expect(page.locator("#result-accuracy")).toHaveText("96%");
+  await expect(page.locator("#miss-ranking li")).toHaveCount(1);
+  await page.locator("[data-i18n=weakDrill]").click();
+  await expect(page.locator("#mode-name")).toHaveText("Targeted practice");
+});
+test("library deep links, article reflow, hidden slots and keyboard focus", async ({ page }, info) => {
+  const size = info.project.name;
+  for (const lang of ["en", "ar"]) {
+    await page.goto("/" + lang + "/accuracy/");
+    await expect(page.locator("[data-ad-slot]")).toBeHidden();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    ).toBeTruthy();
+    await page.goto("/" + lang + "/library/");
+    const sample = page.locator("section h2 a").first();
+    const title = await sample.innerText();
+    await sample.click();
+    await expect(page.locator("#mode-name")).toHaveText(title);
+    await page.locator("#library").press("Enter");
+    await expect(page.locator("#training-dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#library")).toBeFocused();
+    await expect(page.locator("#word-track")).not.toBeEmpty();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    ).toBeTruthy();
+    await page.screenshot({ path: "artifacts/" + lang + "-" + size + ".png", fullPage: true });
+  }
+});

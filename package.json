@@ -1,0 +1,26 @@
+{
+  "name": "keytempo",
+  "version": "3.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node tools/server.mjs",
+    "build": "node tools/build.mjs",
+    "check": "eslint script.js core.js *.mjs content/*.mjs tools tests && tsc --allowJs --checkJs --noEmit --target ES2022 --skipLibCheck core.js",
+    "test": "node --test tests/*.test.mjs",
+    "e2e": "playwright test",
+    "audit:page": "node tools/audit.mjs",
+    "prestart": "node tools/build.mjs",
+    "pretest": "node tools/build.mjs",
+    "measure": "node tools/measure.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "eslint": "^10.17.0",
+    "globals": "^16.5.0",
+    "jsdom": "^27.2.0",
+    "lighthouse": "13.8.0",
+    "prettier": "^3.7.4",
+    "puppeteer-core": "26.1.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,646 @@
+{
+  "en": {
+    "arabic-test": {
+      "title": "Arabic typing speed test",
+      "description": "Measure Arabic typing speed and accuracy with right-to-left prompts. Learn how to handle hamza, Arabic punctuation and spaces in a timed round.",
+      "sections": [
+        [
+          "Set up your keyboard",
+          "Choose العربية in the trainer and switch your device to an Arabic keyboard. Compare the letters under your index fingers with the guide. On the layout shown, the English F and J positions produce ب and ت. If you get Latin letters, change the input language on your device."
+        ],
+        [
+          "Run a timed round",
+          "Select a 30-second test. Take a moment to read the first two words from the right. The timer starts with your first character. Copy the spaces and punctuation as shown. The Arabic comma ، and question mark ؟ have different keyboard positions from their English counterparts on many layouts."
+        ],
+        [
+          "Check the spelling behind the score",
+          "Review the expected letters you missed. If أ and إ account for several errors, try a short custom exercise with أمل، إبرة، أفق and repeat it with the same hamza settings. Return to a fresh timed text to see whether the practice carries over."
+        ]
+      ]
+    },
+    "english-test": {
+      "title": "English typing speed test",
+      "description": "Take a timed English typing test, understand your WPM and accuracy, and choose a repeatable way to compare new scores with earlier rounds.",
+      "sections": [
+        [
+          "Choose a fair starting point",
+          "Set your keyboard to English, then pick a timed round. Start with 30 seconds. Read the first phrase before typing. Use the same capitalization, punctuation and number settings when you compare two attempts."
+        ],
+        [
+          "What a word means here",
+          "Keytempo counts five correct characters remaining in your answer as one standard word. A correct space counts too. If you retain 125 correct characters in 30 seconds, your speed is 50 words per minute. Accuracy also takes account of errors you corrected."
+        ],
+        [
+          "Use the result",
+          "Find a recurring miss in your results. If uppercase letters slow you down, try the custom line “June met Ali at Oak Park.” Use the opposite hand for Shift on a physical keyboard. Then test a new passage to check whether the movement feels easier."
+        ]
+      ]
+    },
+    "practice": {
+      "title": "A five-minute typing practice plan",
+      "description": "Build a short routine around a warm-up, a focused key drill and a new passage. Choose a goal you can check at the end of your next session.",
+      "sections": [
+        [
+          "Minute one · Find your pace",
+          "Choose a familiar language and type common words for a minute. Keep your eyes on the prompt. Notice one place where you stopped to search for a key. Use that pause to decide what to practice."
+        ],
+        [
+          "Minutes two and three · Isolate one move",
+          "Choose a row or hand drill that contains the difficult key. If the problem comes at the end of a word, practice the final letter followed by a space and the start of the next word. A custom line like “map pin map pin” lets you repeat that transition."
+        ],
+        [
+          "Minutes four and five · Check transfer",
+          "Pick a new library passage and type it at a comfortable pace. Then run a short timed test. Check how often the same character appears in the error list. Keep one aim for the next session, such as two rounds at 95% accuracy."
+        ]
+      ]
+    },
+    "library": {
+      "title": "Arabic and English typing text library",
+      "description": "Explore 600 new original practice passages across ten topics and four levels. Search the text, preview a passage and pick a length that fits your session.",
+      "sections": [
+        [
+          "Find a passage",
+          "Choose a language and open the passage picker. Filter by topic and difficulty, or search for a word you want to practice. Try “river” in English or “نهر” in Arabic. Read the preview and check the word count before you start."
+        ],
+        [
+          "Choose a challenge",
+          "Beginner texts suit short repetitions. Intermediate passages give you room to settle into a rhythm. Advanced and expert passages ask you to sustain attention across longer sentences. Scan the punctuation as well as the length when choosing a level."
+        ],
+        [
+          "Practice one topic in two ways",
+          "Pick an everyday scene to warm up. Try a passage on science, technology or travel at the same level next. Unfamiliar words show you where you rely on memory. If a particular letter keeps interrupting you, search for it in another passage."
+        ]
+      ]
+    },
+    "lessons": {
+      "title": "Touch typing lessons for beginners",
+      "description": "Learn to find the home row by touch, reach the upper and lower rows, then connect simple words without looking down at a physical keyboard.",
+      "sections": [
+        [
+          "Lesson 1 · Find the home row",
+          "Feel for the raised marks on F and J. Rest your index fingers there and let the other fingers settle on A, S, D on the left and K, L and the semicolon key on the right. Keep your thumbs near the space bar. In the row drill, choose the home row and begin slowly."
+        ],
+        [
+          "Lesson 2 · Reach and return",
+          "With the left index finger, move from F to R and back. With the right, try J to U and back. Then try F to V and J to M. Follow the guide for your keyboard layout. After each reach, check that you can find the raised marks without looking down."
+        ],
+        [
+          "Lesson 3 · Connect words",
+          "Use a custom prompt such as “a red mug fell” or “كتب سامي رسالة”. Look at the next word while finishing the current one. Press Space once with a thumb. After three repetitions, choose a new sentence containing a similar reach."
+        ]
+      ]
+    },
+    "keyboard": {
+      "title": "Keyboard training by row, hand and finger",
+      "description": "Use the next-key guide, finger zones and short drills to find awkward reaches on English and Arabic keyboards and practice them in context.",
+      "sections": [
+        [
+          "Read the keyboard guide",
+          "The highlighted key points to the next character. If a letter looks unfamiliar, compare your physical layout with the on-screen one. Shift can change a key’s output. A mobile keyboard may place the same symbol on another panel."
+        ],
+        [
+          "Pick a smaller area",
+          "Choose a row exercise when you lose your place moving up or down. Choose a hand exercise when one side trails the other. Turn on finger zones to see which keys share a finger in the suggested layout."
+        ],
+        [
+          "Pair a reach with a return",
+          "If the left little finger misses Q on an English keyboard, practice “aqua” and “equal” slowly. Return to A between attempts. Switch to a passage containing the same key and see whether the hesitation returns."
+        ]
+      ]
+    },
+    "articles": {
+      "title": "Typing guides and practical exercises",
+      "description": "Read four hands-on guides to typing accuracy, steady rhythm, number entry and switching between Arabic and English keyboard layouts.",
+      "sections": [
+        [
+          "Choose a guide by what interrupts you",
+          "If you spend a lot of time on Backspace, start with accuracy. If you rush through familiar words and stall on the next line, try the rhythm exercise. The other two guides focus on copying digits and changing keyboard layouts."
+        ],
+        [
+          "Keep a comparison round",
+          "Before trying an exercise, type a short passage and note one detail, such as how often you pause before a number. Repeat the same passage afterwards, then try a new one. A change on both passages gives you a reason to keep practicing that movement."
+        ]
+      ]
+    },
+    "about": {
+      "title": "About Keytempo",
+      "description": "Learn how Keytempo combines Arabic and English typing tests, guided keyboard drills and local progress records in a browser without registration.",
+      "sections": [
+        [
+          "Two writing directions, one practice space",
+          "Keytempo is a typing trainer for people who write in Arabic, English or both. You can begin with a short timed test, practice a particular movement or work through a complete passage. No account is required."
+        ],
+        [
+          "How a round helps",
+          "The keyboard guide shows the next key. Results separate speed from accuracy and point to characters you missed. Use those clues to choose a short drill, then return to complete sentences to check your progress."
+        ],
+        [
+          "Your own record",
+          "The trainer keeps progress in your browser when local storage is available. You decide when to export a backup or download a result card. Scores are practice feedback and depend on the text, device and settings you choose."
+        ]
+      ]
+    },
+    "faq": {
+      "title": "Frequently asked questions about Keytempo",
+      "description": "Find answers about timing, corrected errors, Arabic input, local history and moving your Keytempo data to another browser.",
+      "sections": [
+        [
+          "When does a timed test start?",
+          "The first typed character starts the timer. Read the opening words and check your keyboard language before you begin."
+        ],
+        [
+          "Why did my accuracy stay below 100% after a correction?",
+          "Accuracy includes all scored character attempts. Fixing a typo can recover credit for a correct character in your speed score. The original miss still counts toward accuracy."
+        ],
+        [
+          "Why do I see English letters in an Arabic exercise?",
+          "The trainer changes the prompt and its reading direction. Your device controls the characters it sends. Choose an Arabic keyboard in your system or on-screen keyboard menu."
+        ],
+        [
+          "How can I work on my own text?",
+          "Select custom practice and paste a short text you have permission to use into the setup field. Type it in the exercise area. Avoid private information, especially on a shared device."
+        ],
+        [
+          "Will my history follow me to another device?",
+          "History stays in the current browser profile and site address. Export a JSON backup before switching, then import it on the new device. Private browsing or clearing site data can remove your records."
+        ]
+      ]
+    },
+    "privacy": {
+      "title": "Keytempo privacy policy",
+      "description": "See what the trainer keeps in your browser, how custom text is handled and what leaves your device when you load a page or share a result.",
+      "sections": [
+        [
+          "During practice",
+          "Keytempo processes keystrokes and custom passages in the current page to display feedback and calculate results. The trainer does not transmit your typed text, custom passages or individual keystrokes. Dictation is limited to built-in exercises using voices the browser identifies as local."
+        ],
+        [
+          "Stored in this browser",
+          "When available, localStorage holds preferences, goals, scores, personal records and attempt history. Records can include dates, language, mode, duration and built-in passage information. For built-in exercises, the trainer can also store counts by expected character. It does not save custom text or its character-level errors to history."
+        ],
+        [
+          "Your controls",
+          "Other people using the same browser profile may see your records. Clear this site's data in your browser to remove local records and preferences. A JSON backup contains more detail than a result card. Keep it private and import it only on a device you trust. Import runs locally. You decide whether to share a downloaded PNG score card. Clearing site data leaves downloaded files in place."
+        ],
+        [
+          "Page requests and external sites",
+          "Your browser requests pages and practice files from the hosting provider. The host may log technical details such as IP address, requested path and request time. This version runs no advertising or analytics scripts. External sites you open, including GitHub, have their own privacy practices."
+        ],
+        [
+          "Questions",
+          "Use the contact page to find the project repository. Keep private information and history files out of public discussions."
+        ]
+      ]
+    },
+    "terms": {
+      "title": "Keytempo terms of use",
+      "description": "Read the conditions for personal typing practice, use of custom texts, score interpretation, local backups and responsible use of Keytempo.",
+      "sections": [
+        [
+          "Using the trainer",
+          "Use Keytempo for lawful typing practice. Choose material you wrote or have permission to use. Leave passwords, confidential records and other people's private information out of exercises."
+        ],
+        [
+          "Practice results",
+          "Text difficulty, device input, timing and correction settings can all affect results. Treat scores as feedback for your own practice. A downloadable score card does not certify identity or typing proficiency."
+        ],
+        [
+          "Local data and access",
+          "Keep a separate backup if your progress matters to you. Browser settings, a change of site address or clearing site data can make past results unavailable. Site features and availability may change."
+        ],
+        [
+          "Shared resources",
+          "Do not disrupt the service, generate artificial traffic or misrepresent automated results as human performance. When you follow a link to a different site, review its own terms before using it."
+        ]
+      ]
+    },
+    "contact": {
+      "title": "Contact the Keytempo project",
+      "description": "Find the project repository and learn what to include in a reproducible typing bug report, accessibility issue or passage correction.",
+      "sections": [
+        [
+          "Where to send feedback",
+          "Open the Keytempo project on GitHub. If Issues is available, search for an existing report first. If you cannot see a reporting option, check the repository instructions for an available contact channel."
+        ],
+        [
+          "What makes a report useful",
+          "Include your browser, device type, input language and training mode. Describe the steps, what you expected and what happened. For a passage correction, give its language, title and the short phrase that needs attention."
+        ],
+        [
+          "Protect your information",
+          "Treat public reports as visible to everyone. Reproduce the problem with a made-up example. Leave out real names, contact details, private practice text, backups and screenshots that reveal other information."
+        ]
+      ]
+    },
+    "accuracy": {
+      "title": "How to improve typing accuracy one transition at a time",
+      "description": "Turn a repeated typo into a short exercise. Learn to read missed keys, practice the movement just before an error and test it in unfamiliar words.",
+      "sections": [
+        [
+          "Look one letter back",
+          "Suppose you often mistype the first letter of “time” in the phrase “next time”. You might know exactly where T lives. The difficult part could be leaving T, striking Space and getting back to T before the next word. Practicing a row of isolated letters would miss that movement. Begin by writing down the two or three characters around a recurring error in a public practice passage."
+        ],
+        [
+          "Read the result carefully",
+          "Keytempo assigns a miss to the character the prompt expected. If you typed R when the text called for T, look for T in the list. A common letter has many opportunities to appear there. Check a second passage before deciding it needs special attention. If most mistakes occur after the same space, capital or punctuation mark, keep that context in your exercise."
+        ],
+        [
+          "Build a three-line drill",
+          "Try three short custom rounds. First type “time to talk” to settle the initial T. Next try “next time last time first time” to practice the return after a space. Finish with “I will check the draft next time.” Type the entire sentence at a pace that leaves room for the troublesome pair. Correct mistakes normally. Each correction costs time, but it also lets you rehearse the intended movement."
+        ],
+        [
+          "Check a fresh example",
+          "Choose a new passage with the same transition. Look at both the number of misses and the opportunities for that error. Two misses in twenty attempts tell a different story from two misses in three. If you type the new phrase cleanly twice, increase your pace a little. If the error returns, shorten the exercise and keep the speed steady for another round."
+        ]
+      ]
+    },
+    "rhythm": {
+      "title": "Build a steadier typing rhythm across word boundaries",
+      "description": "Practice smooth transitions with a short passage, an optional metronome and a simple comparison of speed dips and missed spaces.",
+      "sections": [
+        [
+          "Find the pause",
+          "Take this sentence into custom practice and type it once at your usual pace. “The red bus turned the corner just as the rain began.” Notice where you hesitate. You might rush through “the red bus” and stop before “turned”. That pause is easier to study with a short sentence because you can repeat the same movement without searching for it in a long page."
+        ],
+        [
+          "Give the next word some attention",
+          "On your second attempt, read the first letter of the next word while finishing the current one. Start with just “bus turned”. As you type S, keep T in view. Touch Space once with your thumb and go straight to T. Practice “corner just” the same way. Now join the two parts and type the entire line."
+        ],
+        [
+          "Try a beat for one round",
+          "If you enjoy a sound cue, enable the metronome at a comfortable pace. For a short sequence such as “red bus wet day”, try beginning each word on a beat. Leave the beat setting fixed for the round. If you start skipping spaces to catch up, slow the beat down or turn it off. Longer words need more time, so let the exercise end before returning to ordinary prose."
+        ],
+        [
+          "Compare the shapes",
+          "Look at the speed chart alongside your error counts. A sudden drop can reflect a correction, a long reach or a moment spent reading. You cannot identify the cause from the graph alone. Repeat the sentence without sound and notice whether the same pause is still there. Finish with a different sentence and carry over just one habit, looking ahead across each space."
+        ]
+      ]
+    },
+    "numbers": {
+      "title": "Type numbers accurately in dates, times and short codes",
+      "description": "Practice digit groups, separators and leading zeros with a fictional timetable. Check your work in a second pass and compare keyboard layouts.",
+      "sections": [
+        [
+          "Use a small timetable",
+          "Imagine a train platform board with three entries. “Gate 04 at 08:15. Gate 12 at 10:50. Gate 07 at 16:05.” Copy this invented line into the custom text field. It contains several easy places to reverse two digits, drop a zero or replace a colon with a period. Read each entry once before starting. Keep the same number keys for the first two attempts."
+        ],
+        [
+          "Practice the awkward group",
+          "If you wrote 08:51 instead of 08:15, take the minutes out of the line. Type “15 51 15 51” slowly. Next try “08:15 08:51” so you have to reach for the separator as well. On a physical keyboard, notice which finger leaves its usual position and which key helps you find your way back. On a phone, check which panel contains the colon before your next attempt."
+        ],
+        [
+          "Preserve the written form",
+          "A gate marked 04 might still mean gate four, but copying it exactly requires two characters. Practice “04 40 004 400” in a new round. If your device offers more than one numeral style, check the shape of the first digit against the prompt before continuing. Be especially careful when changing from Arabic input to English."
+        ],
+        [
+          "Read in reverse order",
+          "Go back to the original line. After practice, compare each group against the source from the last entry to the first. Keep the digits inside each group in their usual order. Starting at a different place can help you notice a familiar mistake. For another round, invent a new timetable and change just one field per entry. Keep personal codes and payment details out of the exercise."
+        ]
+      ]
+    },
+    "switching": {
+      "title": "Switch between Arabic and English without losing your place",
+      "description": "Separate the keyboard language from reading direction, mark reliable home keys and practice moving between short Arabic and English prompts.",
+      "sections": [
+        [
+          "Check two separate settings",
+          "The language you choose in a typing trainer controls the prompt and the direction of its words. The input language on your device controls which characters you produce. Select Arabic in the trainer and check your device’s language indicator. Try the first letter of a short Arabic exercise. If a Latin character appears, change the keyboard language before repeating the exercise."
+        ],
+        [
+          "Find an anchor for each layout",
+          "On the physical layout shown in Keytempo, the raised F and J keys correspond to ب and ت. Place your index fingers there. Try “بيت باب بنت” in an Arabic custom round, then change both settings to English and try “fit job jet”. If your layout differs, pick two nearby keys that you can reliably locate by touch. On a phone, use the language shown on the space bar or keyboard menu as your cue."
+        ],
+        [
+          "Make the switch deliberate",
+          "Alternate two complete sentences. Try “وصل القطار صباحا.” and “The train arrived early.” in separate rounds. At each change, pause long enough to check the language indicator, move your eyes to the beginning of the new prompt and read the first word. Keep punctuation in the exercise. Arabic and English question marks face different ways, and their locations may change with the keyboard."
+        ],
+        [
+          "Add a number",
+          "For the last pair, use “وصل القطار بعد 12 دقيقة.” followed by “The train arrived after 12 minutes.” Copy the digits in their written order. The surrounding Arabic text reads from the right, while the number keeps its own order. Compare errors within each language across several rounds. If the first letter after a switch keeps going wrong, repeat just the change and the opening word."
+        ]
+      ]
+    }
+  },
+  "ar": {
+    "arabic-test": {
+      "title": "اختبار سرعة الكتابة بالعربية",
+      "description": "قس سرعتك ودقتك في كتابة نص عربي من اليمين إلى اليسار، وتعرف على أثر الهمزة وعلامات الترقيم والمسافات في نتيجة الاختبار.",
+      "sections": [
+        [
+          "اضبط لغة الإدخال",
+          "اختر العربية في المدرب ثم فعّل لوحة المفاتيح العربية على جهازك. قارن موضع سبابتيك بدليل المفاتيح. في التخطيط المعروض تقع الباء تحت السبابة اليسرى والتاء تحت اليمنى. إذا ظهرت حروف لاتينية، فتحقق من لغة الإدخال في جهازك."
+        ],
+        [
+          "جرّب نصف دقيقة",
+          "اختر اختبارا مؤقتا مدته 30 ثانية واقرأ أول كلمتين من اليمين. يبدأ العد مع أول حرف تكتبه. انقل المسافات وعلامات الترقيم كما تظهر. انتبه إلى الفرق بين الفاصلة العربية «،» والإنجليزية «,» وبين علامتي الاستفهام «؟» و«?»."
+        ],
+        [
+          "راجع مواضع الهمزة",
+          "انظر إلى الحروف المطلوبة التي أخطأت فيها. إذا تكرر الخطأ في «أ» و«إ» فجرّب في التدريب المخصص عبارة «أمل، إبرة، أفق». كررها بإعدادات الهمزة نفسها ثم انتقل إلى نص جديد لترى أثر التمرين."
+        ]
+      ]
+    },
+    "english-test": {
+      "title": "اختبار سرعة الكتابة بالإنجليزية",
+      "description": "اختبر سرعتك في كتابة النصوص الإنجليزية، وتعلم حساب الكلمات في الدقيقة وكيف تختار إعدادات ثابتة لمقارنة جولتين.",
+      "sections": [
+        [
+          "ثبّت إعدادات المقارنة",
+          "اختر الإنجليزية في المدرب وعلى جهازك، وابدأ باختبار مدته 30 ثانية. اقرأ العبارة الأولى من اليسار قبل أن تكتبها. ثبّت خيارات الحروف الكبيرة وعلامات الترقيم والأرقام كلما قارنت محاولتين."
+        ],
+        [
+          "ماذا تعني كلمة في الدقيقة؟",
+          "يحسب المدرب كل خمسة أحرف صحيحة باقية في إجابتك كلمة معيارية واحدة، وتشمل الأحرف المسافات الصحيحة. إذا بقي لك 125 حرفا صحيحا خلال نصف دقيقة فسرعتك 50 كلمة في الدقيقة. أما الدقة فتشمل أيضا الأخطاء التي صححتها."
+        ],
+        [
+          "استفد من النتيجة",
+          "ابحث عن خطأ متكرر. إذا كنت تتوقف قبل الحروف الكبيرة، فجرّب كتابة الجملة «June met Ali at Oak Park.» في التدريب المخصص. اضغط مفتاح Shift باليد المقابلة لليد التي تكتب الحرف، ثم اختبر الحركة في جملة جديدة."
+        ]
+      ]
+    },
+    "practice": {
+      "title": "خطة تدريب على الكتابة في خمس دقائق",
+      "description": "نظّم جلسة قصيرة تبدأ بالإحماء ثم تمرين لمفتاح صعب وفقرة جديدة، واختر هدفا للدقة تستطيع مراجعته في نهاية الجلسة.",
+      "sections": [
+        [
+          "الدقيقة الأولى · اكتشف إيقاعك",
+          "اكتب كلمات مألوفة باللغة التي تستخدمها يوميا. أبق عينيك على النص ولاحظ موضعا واحدا توقفت فيه للبحث عن مفتاح. اجعل هذه الوقفة موضوع التمرين التالي."
+        ],
+        [
+          "الدقيقتان الثانية والثالثة · اعزل الحركة",
+          "اختر تمرين الصف أو اليد الذي يشمل المفتاح الصعب. إذا تعثرت عند نهاية الكلمة، فتدرب على الحرف الأخير ثم المسافة وأول حرف من الكلمة التالية. جرّب مثلا عبارة «باب بيت باب بيت» في وضع النص المخصص."
+        ],
+        [
+          "الدقيقتان الرابعة والخامسة · غيّر السياق",
+          "اختر من المكتبة نصا جديدا واكتبه على مهلك، ثم خض اختبارا قصيرا. راجع عدد مرات ظهور الحرف الذي تدربت عليه في قائمة الأخطاء. ضع للجلسة التالية هدفا واحدا، مثل إتمام جولتين بدقة 95٪ على الأقل."
+        ]
+      ]
+    },
+    "library": {
+      "title": "مكتبة نصوص للتدريب على الكتابة بالعربية والإنجليزية",
+      "description": "اختر من بين 600 نص أصلي جديد موزعة على عشرة موضوعات وأربعة مستويات. ابحث في النصوص واقرأ المعاينة وراجع عدد الكلمات قبل أن تبدأ.",
+      "sections": [
+        [
+          "ابحث عن نص",
+          "اختر لغة التدريب وافتح قائمة النصوص. حدد الموضوع ومستوى الصعوبة أو ابحث عن كلمة تريد التدرب عليها، مثل «نهر» بالعربية أو «river» بالإنجليزية. اقرأ المعاينة وتحقق من عدد الكلمات قبل بدء الجولة."
+        ],
+        [
+          "اختر مستوى يناسب وقتك",
+          "تفيد نصوص المبتدئين في التكرار السريع، وتتيح النصوص المتوسطة وقتا أطول لتثبيت الإيقاع. أما المستويان المتقدم والخبير فيتطلبان مواصلة التركيز عبر جمل أطول. تفقد علامات الترقيم إلى جانب طول النص عند الاختيار."
+        ],
+        [
+          "جرّب موضوعين بالمستوى نفسه",
+          "ابدأ بمشهد من الحياة اليومية، ثم انتقل إلى نص في العلوم أو التقنية أو السفر. لاحظ أين تتوقف عند كتابة الكلمات غير المألوفة. إذا تكرر التردد عند حرف معين فابحث عنه في نص آخر."
+        ]
+      ]
+    },
+    "lessons": {
+      "title": "دروس الطباعة باللمس للمبتدئين",
+      "description": "تعرّف على صف الارتكاز باللمس وتدرّب على الوصول إلى الصفين العلوي والسفلي ووصل الكلمات دون النظر إلى لوحة المفاتيح.",
+      "sections": [
+        [
+          "الدرس الأول · صف الارتكاز",
+          "تحسس العلامتين البارزتين على مفتاحي الباء والتاء في التخطيط العربي المعروض. ضع سبابتيك عليهما واترك بقية الأصابع تستقر فوق المفاتيح المجاورة، والإبهامين قرب المسافة. اختر صف الارتكاز من تمارين الصفوف وابدأ ببطء."
+        ],
+        [
+          "الدرس الثاني · الوصول والعودة",
+          "حرك السبابة اليسرى من الباء إلى القاف ثم أعدها، واليمنى من التاء إلى العين ثم أعدها. انتقل بعدها من الباء إلى الراء ومن التاء إلى التاء المربوطة. راجع دليل تخطيطك، وحاول أن تجد العلامتين البارزتين دون أن تنظر إلى يديك."
+        ],
+        [
+          "الدرس الثالث · وصل الكلمات",
+          "جرّب نصا مخصصا مثل «كتب سامي رسالة» أو «a red mug fell». اقرأ بداية الكلمة التالية وأنت تنهي الحالية. اضغط المسافة مرة واحدة بإبهامك، وبعد ثلاث محاولات اختر عبارة جديدة تتكرر فيها الحركة نفسها."
+        ]
+      ]
+    },
+    "keyboard": {
+      "title": "تدريب لوحة المفاتيح حسب الصف واليد والأصابع",
+      "description": "استخدم دليل المفتاح التالي ومناطق الأصابع لتحديد الحركات الصعبة على اللوحتين العربية والإنجليزية ثم تدرب عليها داخل كلمات قصيرة.",
+      "sections": [
+        [
+          "اقرأ دليل المفاتيح",
+          "يدلك المفتاح المميز على الحرف التالي. إذا بدا مكان الحرف غريبا، فقارن تخطيط جهازك باللوحة المعروضة. يتغير ناتج بعض المفاتيح عند ضغط Shift، وقد توجد العلامة نفسها في صفحة أخرى من لوحة الهاتف."
+        ],
+        [
+          "ضيّق نطاق التمرين",
+          "اختر تمرين صف واحد إذا كنت تفقد مكانك عند الصعود أو النزول بين الصفوف. وإذا كانت إحدى اليدين تتأخر كثيرا، فخصص لها جولة مستقلة. أظهر مناطق الأصابع لتعرف المفاتيح التي يشترك في كتابتها إصبع واحد في التخطيط المقترح."
+        ],
+        [
+          "تدرب على العودة",
+          "إذا كنت تخطئ في الضاد أعلى يسار اللوحة العربية فجرّب كلمتي «ضوء» و«أبيض» ببطء. أعد الخنصر الأيسر إلى الشين بين المحاولات. انتقل بعد ذلك إلى فقرة فيها ضاد وراقب هل ما زلت تتوقف عندها."
+        ]
+      ]
+    },
+    "articles": {
+      "title": "مقالات وتمارين عملية لتعلم الكتابة على لوحة المفاتيح",
+      "description": "أربعة أدلة تطبيقية لتحسين دقة الكتابة وضبط الإيقاع ونسخ الأرقام والتبديل بين لوحتي المفاتيح العربية والإنجليزية.",
+      "sections": [
+        [
+          "اختر دليلا يناسب ما يعطلك",
+          "إذا قضيت وقتا طويلا في تصحيح الحروف، فابدأ بمقال الدقة. وإذا كنت تندفع في الكلمات المألوفة ثم تتوقف عند السطر التالي، فجرّب تمرين الإيقاع. ويتناول الدليلان الآخران كتابة الأرقام وتبديل لغة الإدخال."
+        ],
+        [
+          "احتفظ بجولة للمقارنة",
+          "اكتب فقرة قصيرة قبل التمرين ولاحظ أمرا محددا، مثل عدد مرات التوقف قبل رقم. أعد كتابة الفقرة بعد التمرين ثم انتقل إلى نص جديد. إذا لاحظت التحسن في النصين معا، فواصل التدريب على الحركة نفسها."
+        ]
+      ]
+    },
+    "about": {
+      "title": "عن منصة Keytempo",
+      "description": "تعرّف على طريقة عمل اختبارات الكتابة العربية والإنجليزية وتمارين المفاتيح في Keytempo وكيف تتابع تقدمك محليا دون تسجيل حساب.",
+      "sections": [
+        [
+          "اتجاهان للكتابة في مكان واحد",
+          "تخدم منصة Keytempo من يكتبون بالعربية أو بالإنجليزية أو يتنقلون بينهما. يمكنك البدء باختبار قصير محدد الوقت، أو التدرب على حركة إصبع بعينها، أو كتابة فقرة كاملة. لا تحتاج إلى إنشاء حساب."
+        ],
+        [
+          "من الجولة إلى التمرين",
+          "يعرض دليل اللوحة المفتاح التالي، وتفصل النتائج بين السرعة والدقة وتبين الحروف التي أخطأت فيها. اختر من هذه الملاحظات تمرينا قصيرا ثم عد إلى الجمل الكاملة لترى ما تغير."
+        ],
+        [
+          "سجلك الخاص",
+          "يحتفظ المدرب بتقدمك في المتصفح عندما يتوفر التخزين المحلي. أنت من يختار وقت تصدير نسخة احتياطية أو تنزيل بطاقة نتيجة. تتأثر الدرجات بالنص والجهاز والإعدادات، وتفيدك في متابعة تدريبك الشخصي."
+        ]
+      ]
+    },
+    "faq": {
+      "title": "الأسئلة الشائعة حول Keytempo",
+      "description": "إجابات عن بدء المؤقت واحتساب الأخطاء بعد تصحيحها وتبديل لغة اللوحة واستخدام نص مخصص ونقل سجل التدريب إلى متصفح آخر.",
+      "sections": [
+        [
+          "متى يبدأ الاختبار المؤقت؟",
+          "يبدأ العد مع أول حرف تكتبه. يمكنك قراءة الكلمات الأولى والتحقق من لغة لوحة المفاتيح قبل البدء."
+        ],
+        [
+          "لماذا بقيت الدقة دون 100٪ بعد تصحيح الخطأ؟",
+          "تدخل كل محاولة لكتابة حرف في حساب الدقة. عندما تصحح حرفا يمكنك استعادة قيمته في حساب السرعة، ويبقى الخطأ الأول محسوبا في الدقة."
+        ],
+        [
+          "لماذا تظهر حروف إنجليزية في تمرين عربي؟",
+          "يغير المدرب لغة النص واتجاه قراءته، ويتحكم جهازك في الحروف التي يرسلها. اختر العربية من إعدادات الإدخال أو من قائمة اللغات في لوحة الهاتف."
+        ],
+        [
+          "كيف أتدرب على نص من اختياري؟",
+          "اختر وضع النص المخصص وألصق في حقل الإعداد نصا قصيرا يحق لك استخدامه. اكتبه بنفسك في مساحة التدريب. تجنب المعلومات الخاصة، خصوصا عند استخدام جهاز مشترك."
+        ],
+        [
+          "هل ينتقل السجل تلقائيا إلى جهازي الجديد؟",
+          "يرتبط السجل بملف المستخدم في المتصفح وعنوان الموقع. صدّر نسخة بصيغة JSON قبل الانتقال ثم استوردها على الجهاز الجديد. قد تفقد السجل عند إغلاق جلسة تصفح خاص أو مسح بيانات الموقع."
+        ]
+      ]
+    },
+    "privacy": {
+      "title": "سياسة الخصوصية في Keytempo",
+      "description": "اعرف ما يحتفظ به المدرب في متصفحك وكيف يعالج النصوص المخصصة وما قد يخرج من جهازك عند فتح الموقع أو مشاركة نتيجة.",
+      "sections": [
+        [
+          "أثناء التدريب",
+          "يعالج المدرب ضغطات المفاتيح والنصوص المخصصة داخل الصفحة لعرض الملاحظات وحساب النتيجة. لا يرسل ما تكتبه أو النصوص المخصصة أو ضغطات المفاتيح الفردية. يقتصر الإملاء الصوتي على التدريبات المدمجة ويستخدم الأصوات التي يصنفها المتصفح على أنها محلية."
+        ],
+        [
+          "ما يحفظه المتصفح",
+          "عند توفر التخزين المحلي localStorage يحفظ المدرب التفضيلات والأهداف والنتائج والأرقام الشخصية وسجل المحاولات. قد يشمل السجل التاريخ واللغة والوضع والمدة ومعلومات عن النص المدمج. في التدريبات المدمجة قد يحفظ أيضا عدد الأخطاء لكل حرف مطلوب. لا يحفظ في السجل نصك المخصص أو تفاصيل أخطائه حسب الحرف."
+        ],
+        [
+          "التحكم في بياناتك",
+          "قد يرى من يستخدم ملف المتصفح نفسه سجلك. لمسح السجل المحلي والتفضيلات احذف بيانات الموقع من المتصفح. تحتوي نسخة JSON على تفاصيل أكثر من بطاقة النتيجة، فاحتفظ بها في مكان خاص واستوردها على جهاز تثق به. يجري الاستيراد محليا. يمكنك اختيار مشاركة بطاقة النتيجة التي نزّلتها بصيغة PNG. لا يؤدي مسح بيانات الموقع إلى حذف الملفات المنزلة."
+        ],
+        [
+          "طلبات الصفحات والروابط الخارجية",
+          "يطلب متصفحك الصفحات وملفات التدريب من مزود الاستضافة، الذي قد يسجل بيانات تقنية مثل عنوان الشبكة ومسار الصفحة ووقت الطلب. لا تشغّل هذه النسخة برمجيات للإعلانات أو التحليلات. تخضع المواقع الخارجية التي تفتحها مثل GitHub لسياسات الخصوصية الخاصة بها."
+        ],
+        [
+          "الاستفسارات",
+          "تجد رابط مستودع المشروع في صفحة التواصل. تجنب إرفاق أي معلومات خاصة أو ملفات سجل في النقاشات العامة."
+        ]
+      ]
+    },
+    "terms": {
+      "title": "شروط استخدام Keytempo",
+      "description": "اطلع على شروط التدريب الشخصي واختيار النصوص المخصصة وتفسير درجات الكتابة وحفظ النسخ الاحتياطية واستخدام موارد الموقع.",
+      "sections": [
+        [
+          "استخدام المدرب",
+          "استخدم المنصة لأغراض التدريب المشروعة. اختر نصا كتبته بنفسك أو لديك إذن باستخدامه. تجنب إدخال كلمات المرور والسجلات السرية ومعلومات الآخرين الخاصة في التمارين."
+        ],
+        [
+          "نتائج التدريب",
+          "قد تتأثر النتائج بصعوبة النص والجهاز والتوقيت وإعدادات التصحيح. استخدم الدرجات لمتابعة تدريبك الشخصي. لا تثبت بطاقة النتيجة هوية صاحبها أو كفاءته في الكتابة."
+        ],
+        [
+          "البيانات المحلية وإتاحة الموقع",
+          "احتفظ بنسخة احتياطية مستقلة إذا كان سجلك مهما لك. قد يتعذر الوصول إلى النتائج السابقة عند تغيير إعدادات المتصفح أو عنوان الموقع أو مسح بياناته. قد تتغير خصائص الموقع ومدى إتاحته."
+        ],
+        [
+          "موارد الموقع",
+          "تجنب تعطيل الخدمة أو توليد زيارات مصطنعة أو عرض نتائج آلية على أنها أداء بشري. راجع شروط المواقع الخارجية عند الانتقال إليها عبر الروابط."
+        ]
+      ]
+    },
+    "contact": {
+      "title": "التواصل مع مشروع Keytempo",
+      "description": "اعثر على مستودع المشروع وتعرّف على المعلومات المفيدة عند الإبلاغ عن خلل في الكتابة أو عائق في الوصول أو خطأ في أحد النصوص.",
+      "sections": [
+        [
+          "أين ترسل ملاحظتك؟",
+          "افتح مستودع المشروع على GitHub. إذا وجدت قسم Issues، فابحث أولا عن بلاغ مشابه. إذا لم تجد خيارا للإبلاغ، فراجع تعليمات المستودع لمعرفة قنوات التواصل المتاحة."
+        ],
+        [
+          "كيف تصف المشكلة؟",
+          "اذكر المتصفح ونوع الجهاز ولغة الإدخال ووضع التدريب. اشرح الخطوات وما توقعت حدوثه وما حدث بالفعل. عند اقتراح تصحيح لنص، اذكر لغته وعنوانه والعبارة القصيرة التي تحتاج إلى مراجعة."
+        ],
+        [
+          "احم معلوماتك",
+          "تعامل مع البلاغات العامة على أنها متاحة للجميع. أعد تجربة المشكلة ببيانات خيالية، وتجنب تضمين أسماء حقيقية أو معلومات اتصال أو نصوص خاصة أو نسخ احتياطية أو صور شاشة تكشف معلومات أخرى."
+        ]
+      ]
+    },
+    "accuracy": {
+      "title": "كيف تحسن دقة الكتابة بالتدرب على الانتقال بين حرفين؟",
+      "description": "حوّل الخطأ المتكرر إلى تمرين قصير. تعلّم قراءة قائمة الحروف التي أخطأت فيها وربط الحرف بما يسبقه ثم اختبار الحركة في كلمات جديدة.",
+      "sections": [
+        [
+          "ارجع حرفا إلى الوراء",
+          "تخيل أنك تتعثر كثيرا في أول كلمة «بيت» عندما تكتب عبارة «باب بيت». قد تعرف مكان الباء جيدا وتكتبها دون تردد في أول السطر. لكنك هنا تنهي كلمة «باب» بالباء، ثم تضغط المسافة وتعود إلى الباء مرة أخرى. لن تكتشف هذه الصعوبة بسهولة إذا تدربت على تكرار الحرف وحده. اختر من نص عام عبارة أخطأت فيها أكثر من مرة، وانتبه إلى آخر حرف قبل الخطأ وأول حرف بعده."
+        ],
+        [
+          "اقرأ النتيجة في سياقها",
+          "ينسب المدرب الخطأ إلى الحرف الذي طلبه النص. إذا كتبت الياء مكان الباء فابحث عن الباء في قائمة الأخطاء. وتذكر أن الحروف الشائعة تتكرر كثيرا في النص، فتكثر فرص الخطأ فيها. جرّب فقرة أخرى قبل اختيار الحرف الذي ستخصص له التمرين. إذا وجدت أن معظم الأخطاء تقع بعد مسافة أو فاصلة، فأبق تلك العلامة في العبارة التي ستتدرب عليها."
+        ],
+        [
+          "صمّم تمرينا من ثلاث جولات",
+          "ابدأ بجولة قصيرة في وضع النص المخصص واكتب «بيت بعيد بين بساتين» لتعتاد بدء الكلمات بالباء. انتقل بعد ذلك إلى «باب بيت كتاب باسم قرب بستان» حتى تتدرب على العودة إلى المفتاح بعد المسافة. وفي الجولة الأخيرة اكتب «وجدت عند باب بيتنا سلة صغيرة من العنب». حافظ على سرعة تسمح لك بإكمال الحركة دون استعجال، وصحح الخطأ حين تلاحظه ثم واصل الكتابة حتى نهاية الجملة."
+        ],
+        [
+          "اختبر الحركة في عبارة جديدة",
+          "اختر فقرة لم تحفظها تتكرر فيها الحركة نفسها. قارن عدد الأخطاء بعدد الفرص المتاحة لكتابة الحرف. يختلف وقوع خطأين في عشرين محاولة عن وقوعهما في ثلاث محاولات فقط. إذا كتبت العبارة الجديدة مرتين دون خطأ فارفع سرعتك قليلا. وإن عاد التردد فاختصر التمرين وكرر الحركة على مهل قبل العودة إلى الفقرة الكاملة."
+        ]
+      ]
+    },
+    "rhythm": {
+      "title": "كيف تحافظ على إيقاع الكتابة بين كلمة وأخرى؟",
+      "description": "جرّب جملة قصيرة وتدرّب على عبور المسافات بسلاسة. استخدم بندول الإيقاع عند الحاجة واقرأ تغير السرعة إلى جانب أخطائك.",
+      "sections": [
+        [
+          "حدد مكان الوقفة",
+          "انقل الجملة الآتية إلى حقل النص المخصص واكتبها مرة واحدة بالسرعة التي اعتدتها. «وصلت الحافلة إلى أول الشارع حين بدأ المطر يهطل فوق المحطة». انتبه إلى الموضع الذي تتردد فيه. قد تنتهي سريعا من كلمة «الشارع» ثم تتوقف بحثا عن الحاء في «حين». تساعدك الجملة القصيرة على ملاحظة هذه الوقفة لأنك تستطيع الرجوع إليها دون البحث في صفحة طويلة."
+        ],
+        [
+          "انظر إلى بداية الكلمة التالية",
+          "في المحاولة الثانية اقرأ أول حرف من الكلمة التالية وأنت تنهي الكلمة الحالية. خذ عبارة «الشارع حين» وحدها أولا. عندما تكتب العين وجّه نظرك إلى الحاء، واضغط المسافة مرة واحدة بإبهامك ثم انتقل مباشرة إلى الحرف التالي. جرّب الحركة نفسها عند الانتقال من «المطر» إلى «يهطل». صل العبارتين ببقية الكلمات وأعد كتابة الجملة كاملة."
+        ],
+        [
+          "جرّب نبضة منتظمة لجولة واحدة",
+          "إذا كان الصوت يساعدك على التركيز فشغّل بندول الإيقاع على سرعة مريحة. اختر كلمات قصيرة متقاربة في الطول مثل «نور دار فوق تل» وحاول أن تبدأ كل كلمة مع نبضة. ثبّت سرعة النبض في هذه الجولة. إذا وجدت أنك تسقط المسافات لتلحق بالصوت فخفف السرعة أو أوقفه. تحتاج الكلمات الطويلة إلى وقت أطول، فاترك لنفسك حرية تغيير الإيقاع عند العودة إلى فقرة عادية."
+        ],
+        [
+          "قارن الرسم بما لاحظته",
+          "اقرأ مخطط السرعة إلى جانب عدد الأخطاء. قد ينخفض الخط لأنك صححت حرفا أو بحثت عن مفتاح بعيد أو توقفت لحظة لقراءة الكلمة. يصعب تحديد السبب من الرسم وحده. أعد كتابة الجملة دون صوت ولاحظ هل ما زلت تتوقف في الموضع نفسه. اختم بفقرة جديدة واحتفظ بعادة واحدة من هذا التمرين، وهي قراءة بداية الكلمة التالية قبل ضغط المسافة."
+        ]
+      ]
+    },
+    "numbers": {
+      "title": "تمرين لكتابة الأرقام بدقة في المواعيد والرموز القصيرة",
+      "description": "تدرّب على نسخ مجموعات الأرقام والفواصل والأصفار الأولى من جدول رحلات خيالي، وراجع كل مجموعة بطريقة تساعدك على كشف تبديل الأرقام.",
+      "sections": [
+        [
+          "ابدأ بجدول رحلات صغير",
+          "تخيل أنك تقرأ لوحة مواعيد في محطة قطار. «البوابة 04 الساعة 08:15. البوابة 12 الساعة 10:50. البوابة 07 الساعة 16:05.» انقل هذا السطر الخيالي إلى حقل التدريب المخصص. فيه أكثر من موضع قد يتبدل فيه ترتيب رقمين أو يسقط منه صفر أو تحل نقطة مكان النقطتين الرأسيتين. اقرأ كل موعد مع رقم بوابته مرة قبل البدء. استخدم صف الأرقام نفسه في المحاولتين الأوليين."
+        ],
+        [
+          "اعزل المجموعة الصعبة",
+          "إذا كتبت 08:51 بدلا من 08:15 فخذ الدقائق وحدها من السطر. اكتب «15 51 15 51» ببطء، ثم جرّب «08:15 08:51» حتى تتدرب أيضا على كتابة العلامة بين الساعة والدقيقة. على اللوحة الفعلية لاحظ أي إصبع يبتعد عن موضعه المعتاد وأي مفتاح يساعدك على العودة. وعلى الهاتف تحقق من مكان النقطتين في لوحة الرموز قبل أن تعيد المحاولة."
+        ],
+        [
+          "احتفظ بالصفر الأول",
+          "قد يشير الرمز 04 إلى البوابة الرابعة، لكن نسخه بدقة يتطلب كتابة رقمين. جرّب في جولة مستقلة كتابة «04 40 004 400». إذا أتاح جهازك أكثر من شكل للأرقام فقارن شكل الرقم الأول بما تراه في النص قبل أن تكمل. انتبه إلى هذه الخطوة خصوصا عند التبديل بين لوحتي الإدخال العربية والإنجليزية."
+        ],
+        [
+          "راجع من آخر موعد",
+          "عد إلى السطر الأول وراجعه بدءا من موعد البوابة الأخيرة وصولا إلى الموعد الأول. حافظ على ترتيب الأرقام داخل كل مجموعة وأنت تنتقل بين المواعيد. قد تلاحظ عند تغيير نقطة البداية خطأ ألفته عيناك في القراءة السابقة. اخترع للجولة التالية جدولا مختلفا وغيّر فيه خانة واحدة من كل موعد. استعمل أرقاما خيالية وتجنب إدخال أرقامك السرية أو معلومات الدفع الحقيقية في أي تمرين."
+        ]
+      ]
+    },
+    "switching": {
+      "title": "التبديل بين الكتابة بالعربية والإنجليزية دون أن تفقد موضعك",
+      "description": "ميّز بين اتجاه القراءة ولغة الإدخال، وحدد مفتاحين ثابتين لكل تخطيط ثم تدرب على الانتقال بين عبارات قصيرة بالعربية والإنجليزية.",
+      "sections": [
+        [
+          "تحقق من إعدادين منفصلين",
+          "تحدد اللغة التي تختارها في المدرب لغة النص واتجاه الكلمات، وتحدد لغة الإدخال على الجهاز الحروف التي تظهر عند ضغط المفاتيح. اختر العربية في المدرب وانظر إلى مؤشر اللغة في جهازك. جرّب كتابة الحرف الأول من تمرين عربي قصير. إذا ظهر حرف لاتيني فغيّر لغة اللوحة في الجهاز قبل إعادة المحاولة، وتأكد من أن أول كلمة في النص تبدأ من الجهة التي تنظر إليها."
+        ],
+        [
+          "ابحث عن نقطة ارتكاز لكل لغة",
+          "في تخطيط اللوحة المعروض في المدرب تقابل العلامتان البارزتان على مفتاحي F وJ حرفي الباء والتاء. ضع سبابتيك عليهما واكتب «بيت باب بنت» في جولة عربية مخصصة. غيّر الإعدادين إلى الإنجليزية وجرّب «fit job jet». إذا اختلف تخطيطك فاختر مفتاحين قريبين تستطيع الوصول إليهما باللمس. على الهاتف استعن باسم اللغة الذي يظهر على شريط المسافة أو في قائمة اللوحة."
+        ],
+        [
+          "امنح التبديل لحظة مستقلة",
+          "تناوب بين جملتين كاملتين في جولتين منفصلتين. ابدأ بعبارة «وصل القطار صباحا.» ثم اكتب «The train arrived early.» عند كل انتقال توقف لحظة لتراجع مؤشر اللغة، وانقل عينيك إلى بداية السطر الجديد واقرأ أول كلمة. احتفظ بعلامات الترقيم في التمرين. إذا جربت سؤالا في الجولة التالية فلاحظ اختلاف اتجاه علامة الاستفهام ومكانها على اللوحة بين اللغتين."
+        ],
+        [
+          "أضف رقما في وسط الجملة",
+          "جرّب أخيرا «وصل القطار بعد 12 دقيقة.» ثم «The train arrived after 12 minutes.» انسخ الرقمين بترتيبهما كما يظهران. نقرأ الجملة العربية من اليمين، ويحتفظ العدد داخلها بترتيب خاناته. قارن أخطاء كل لغة بمحاولاتك السابقة فيها. إذا تكرر الخطأ في أول حرف بعد التبديل، فاكتف في جولتين قصيرتين بتغيير اللغة وكتابة الكلمة الأولى ثم عد إلى الجملة كاملة."
+        ]
+      ]
+    }
+  }
+}

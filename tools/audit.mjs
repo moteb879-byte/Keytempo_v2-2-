@@ -1,0 +1,51 @@
+import lighthouse from "lighthouse";
+import puppeteer from "puppeteer-core";
+import { resolve, join } from "node:path";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { once } from "node:events";
+import { serve } from "./server.mjs";
+const { browsers } = JSON.parse(readFileSync("node_modules/playwright-core/browsers.json", "utf8"));
+const rev = browsers.find((b) => b.name === "chromium-headless-shell").revision;
+const shell = process.env.KIT_BROWSER === "shell";
+const path = process.env.PLAYWRIGHT_BROWSERS_PATH || resolve(".browsers");
+const { chromium } = await import("playwright");
+const executablePath = shell
+  ? join(path, "chromium_headless_shell-" + rev, "chrome-headless-shell-win64", "chrome-headless-shell.exe")
+  : chromium.executablePath();
+const server = serve(0, process.env.BASELINE_DIR || "dist");
+await once(server, "listening");
+let browser;
+try {
+  browser = await puppeteer.launch({
+    executablePath,
+    headless: shell ? "shell" : true,
+    pipe: true,
+    timeout: 20000,
+  });
+  const page = await browser.newPage();
+  const url = "http://127.0.0.1:" + server.address().port + "/";
+  const categories = ["performance", "accessibility", "seo", "best-practices"];
+  const result = await lighthouse(url, { output: "html", onlyCategories: categories }, undefined, page);
+  if (!result || result.lhr.runtimeError)
+    throw Error(result?.lhr.runtimeError?.message || "Incomplete audit");
+  const { lhr } = result;
+  const scores = Object.fromEntries(categories.map((k) => [k, lhr.categories[k].score]));
+  if (!Object.values(scores).every(Number.isFinite)) throw Error("Missing scores");
+  const metrics = Object.fromEntries(
+    ["largest-contentful-paint", "cumulative-layout-shift", "total-blocking-time"].map((k) => [
+      k,
+      lhr.audits[k].numericValue,
+    ]),
+  );
+  const prefix = process.env.BASELINE_DIR ? "baseline" : "v3";
+  mkdirSync("artifacts", { recursive: true });
+  writeFileSync("artifacts/" + prefix + ".html", result.report);
+  writeFileSync(
+    "artifacts/" + prefix + ".json",
+    JSON.stringify({ scores, metrics, version: lhr.lighthouseVersion, time: lhr.fetchTime }, null, 2),
+  );
+  console.log({ scores, metrics });
+} finally {
+  await browser?.close();
+  server.close();
+}

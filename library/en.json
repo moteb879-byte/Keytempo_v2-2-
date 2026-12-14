@@ -1,0 +1,2962 @@
+[
+  {
+    "id": "en-market",
+    "language": "en",
+    "title": "The last loaf",
+    "category": "daily",
+    "difficulty": "advanced",
+    "text": "The baker had one loaf left when I reached the counter. She wrapped it in brown paper and slipped a small roll into the bag. Outside, the street still smelled of rain.",
+    "wordCount": 32
+  },
+  {
+    "id": "en-bus",
+    "language": "en",
+    "title": "A different stop",
+    "category": "travel",
+    "difficulty": "advanced",
+    "text": "On Thursday, Lina missed her usual bus. She walked to the next stop and found a tiny bookshop tucked between a tailor and a café. The next morning, she took the same walk on purpose.",
+    "wordCount": 35
+  },
+  {
+    "id": "en-water",
+    "language": "en",
+    "title": "Where did the water go?",
+    "category": "science",
+    "difficulty": "expert",
+    "text": "After the storm, two puddles formed beside the school gate. By lunchtime the one in the sun had vanished, while the one under the tree still reflected the branches. We marked their edges with chalk and wrote down the time. The following week we repeated the experiment with two identical trays. This time we could compare the water levels without wondering whether one puddle had simply been deeper.",
+    "wordCount": 68
+  },
+  {
+    "id": "en-letter",
+    "language": "en",
+    "title": "A map in the margin",
+    "category": "stories",
+    "difficulty": "expert",
+    "text": "While sorting through a drawer, Adam found a letter with a map sketched in the margin. His grandmother had drawn the route from the old station to her first apartment. He followed it on a quiet Friday. The station was now a library, and the little grocery shop sold bicycles. Yet the stone steps at the end of the street were exactly where she had marked them. Sitting there, he wrote her a letter of his own.",
+    "wordCount": 77
+  },
+  {
+    "id": "en-sound",
+    "language": "en",
+    "title": "The door in the recording",
+    "category": "technology",
+    "difficulty": "advanced",
+    "text": "A squeak interrupted the interview. Before Tom could delete the take, his sister asked to hear it again. They cut out the squeak and saved it. In their next radio play, that bedroom door became the hatch of a ship.",
+    "wordCount": 40
+  },
+  {
+    "id": "en-stars",
+    "language": "en",
+    "title": "A night on the roof",
+    "category": "science",
+    "difficulty": "advanced",
+    "text": "We switched off the roof light and spread out a blanket. At first I could see only one bright star above the water tank. By the time my brother had poured the tea, a whole patch of sky was dotted with stars.",
+    "wordCount": 42
+  },
+  {
+    "id": "en-race",
+    "language": "en",
+    "title": "The last bend",
+    "category": "stories",
+    "difficulty": "advanced",
+    "text": "As Jo crossed the finish line, a cheer rose behind her. She turned to see her teammates clapping for the last runner on the bend. Jo took a cup of water and joined them by the track.",
+    "wordCount": 37
+  },
+  {
+    "id": "en-ink",
+    "language": "en",
+    "title": "A blue mark",
+    "category": "science",
+    "difficulty": "advanced",
+    "text": "Nora drew a dot near the bottom of a paper strip and dipped its tip in water. As the water rose past the dot, two bands of color appeared. She taped the dry strip into her notebook and wrote the pen's name beneath it.",
+    "wordCount": 44
+  },
+  {
+    "id": "en-pottery",
+    "language": "en",
+    "title": "A place for the spoon",
+    "category": "culture",
+    "difficulty": "advanced",
+    "text": "The rim of the clay bowl bent as Rosa lifted it from the table. She started to smooth it out, then tried resting a spoon in the curve. The spoon stayed put. In her sketchbook she drew a small arrow beside the bend.",
+    "wordCount": 43
+  },
+  {
+    "id": "en-train",
+    "language": "en",
+    "title": "Between two houses",
+    "category": "travel",
+    "difficulty": "expert",
+    "text": "We chose seats by the train window to watch the sea. Houses blocked the view until a blue gap opened between two roofs. By the time Mum raised her camera, it was gone. On our way home we put the camera away and watched for the gap.",
+    "wordCount": 47
+  },
+  {
+    "id": "en-stage",
+    "language": "en",
+    "title": "Behind the curtain",
+    "category": "culture",
+    "difficulty": "advanced",
+    "text": "From behind the curtain, Ellis could hear shoes crossing the stage. His job was to ring the bell when the visitor reached the door. Tonight the actor paused to fix his hat. Ellis waited for the raised hand before sounding the bell.",
+    "wordCount": 42
+  },
+  {
+    "id": "en-camera",
+    "language": "en",
+    "title": "The upside-down tower",
+    "category": "technology",
+    "difficulty": "expert",
+    "text": "A bus pulled up just as I lifted my camera to photograph the tower. Lowering it, I spotted the tower again in a puddle at my feet. I moved one shoe out of the frame and took the picture before the wind stirred the water.",
+    "wordCount": 45
+  },
+  {
+    "id": "en-date",
+    "language": "en",
+    "title": "After coffee",
+    "category": "daily",
+    "difficulty": "advanced",
+    "text": "Grandma set three dates on each plate. One date was left, so she split it between the children. After coffee they carried the stone outside, buried it by the wall, and marked the spot with two white pebbles.",
+    "wordCount": 38
+  },
+  {
+    "id": "en-paint",
+    "language": "en",
+    "title": "Under the lemon",
+    "category": "education",
+    "difficulty": "advanced",
+    "text": "The lemon in Ada's drawing seemed to float above the table. She moved the lamp to one side and noticed a thin shadow under the fruit. With the edge of her pencil she added a soft gray line, then stepped back to look again.",
+    "wordCount": 44
+  },
+  {
+    "id": "en-code",
+    "language": "en",
+    "title": "The tenth minute",
+    "category": "technology",
+    "difficulty": "advanced",
+    "text": "Ben made a timer for his reading breaks. It worked until the tenth minute, when the extra digit slipped behind the edge of its box. He widened the box and tried ninety-nine minutes before sharing the timer with his friend.",
+    "wordCount": 40
+  },
+  {
+    "id": "en-museum",
+    "language": "en",
+    "title": "The school key",
+    "category": "culture",
+    "difficulty": "advanced",
+    "text": "One small iron key in the museum caught Lina's eye. Its label named the school it opened, but said nothing about the person who carried it. On the walk home she imagined a teacher arriving early, her steps echoing down an empty hall.",
+    "wordCount": 43
+  },
+  {
+    "id": "en-daily-0",
+    "language": "en",
+    "title": "The orange crate",
+    "category": "daily",
+    "difficulty": "advanced",
+    "text": "Before the market opened, Nora set a crate of oranges beside the door. The first customer chose a single orange and carried it home in his coat.",
+    "wordCount": 27,
+    "source": "daily"
+  },
+  {
+    "id": "en-daily-1",
+    "language": "en",
+    "title": "Bread for the journey",
+    "category": "daily",
+    "difficulty": "intermediate",
+    "text": "The bus came early. We crossed the square with warm bread tucked into a paper bag.",
+    "wordCount": 16,
+    "source": "daily"
+  },
+  {
+    "id": "en-science-0",
+    "language": "en",
+    "title": "Soil after rain",
+    "category": "science",
+    "difficulty": "intermediate",
+    "text": "A sensor measured the temperature of the soil. After rain, the readings changed slowly through the afternoon.",
+    "wordCount": 17,
+    "source": "science"
+  },
+  {
+    "id": "en-science-1",
+    "language": "en",
+    "title": "Comparing samples",
+    "category": "science",
+    "difficulty": "intermediate",
+    "text": "The team wrote a small program to compare samples. Each result led to a new question.",
+    "wordCount": 16,
+    "source": "science"
+  },
+  {
+    "id": "en-nature-0",
+    "language": "en",
+    "title": "Birds at low tide",
+    "category": "nature",
+    "difficulty": "intermediate",
+    "text": "Along the shore, small birds followed the retreating tide. Each wave left a silver line on the sand.",
+    "wordCount": 18,
+    "source": "nature"
+  },
+  {
+    "id": "en-nature-1",
+    "language": "en",
+    "title": "A patch of sunlight",
+    "category": "nature",
+    "difficulty": "intermediate",
+    "text": "A sudden breeze lifted the leaves. Under the tree, a patch of sunlight moved across the grass.",
+    "wordCount": 17,
+    "source": "nature"
+  },
+  {
+    "id": "en-reading-0",
+    "language": "en",
+    "title": "The final page",
+    "category": "education",
+    "difficulty": "intermediate",
+    "text": "Maya read the final page twice. A detail in the opening chapter suddenly made sense.",
+    "wordCount": 15,
+    "source": "reading"
+  },
+  {
+    "id": "en-reading-1",
+    "language": "en",
+    "title": "A sketch on the train",
+    "category": "education",
+    "difficulty": "intermediate",
+    "text": "On the train, Sam filled a notebook with sketches. Later he turned the smallest drawing into a story.",
+    "wordCount": 18,
+    "source": "reading"
+  },
+  {
+    "id": "en-warm-0",
+    "language": "en",
+    "title": "Water for the birds",
+    "category": "stories",
+    "difficulty": "expert",
+    "text": "A bird sat on the gate. Sam put a bowl of water under the tree and stepped back. For a moment the bird stayed still. Then it flew down, drank, and shook the drops from its feathers. By noon two more birds had found the bowl.",
+    "wordCount": 46
+  },
+  {
+    "id": "en-warm-1",
+    "language": "en",
+    "title": "A rolling plum",
+    "category": "stories",
+    "difficulty": "advanced",
+    "text": "Maya took the bus to the market. She bought bread and a bag of ripe plums. On her way home, one plum rolled under a seat. A girl caught it with her shoe, and the two laughed as the bus turned the corner.",
+    "wordCount": 43
+  },
+  {
+    "id": "en-warm-2",
+    "language": "en",
+    "title": "The missing turn",
+    "category": "stories",
+    "difficulty": "expert",
+    "text": "Omar drew a map of his street. He marked his house, the school, and the shop beside the bridge. When his sister tried to follow the map, she found a missing turn. They walked the route together and added the narrow lane that led to the library.",
+    "wordCount": 47
+  },
+  {
+    "id": "en-warm-3",
+    "language": "en",
+    "title": "A seed by the window",
+    "category": "stories",
+    "difficulty": "expert",
+    "text": "Lina planted a seed in a small pot. Each morning she touched the soil and added water if it felt dry. A week later, a green shoot appeared near the rim. She took a picture every day to see how the leaves slowly turned toward the window.",
+    "wordCount": 47
+  },
+  {
+    "id": "en-daily-v3-1",
+    "language": "en",
+    "title": "Morning Toast",
+    "category": "daily",
+    "difficulty": "beginner",
+    "text": "The first slice of toast is always for Dad.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-daily-v3-2",
+    "language": "en",
+    "title": "Bus Stop",
+    "category": "daily",
+    "difficulty": "beginner",
+    "text": "We wait for the bus under a red roof.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-daily-v3-3",
+    "language": "en",
+    "title": "Two Socks",
+    "category": "daily",
+    "difficulty": "beginner",
+    "text": "My blue socks came out of the wash pink.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-daily-v3-4",
+    "language": "en",
+    "title": "Lost Keys",
+    "category": "daily",
+    "difficulty": "beginner",
+    "text": "Did you check the pocket of your raincoat?",
+    "wordCount": 8
+  },
+  {
+    "id": "en-daily-v3-5",
+    "language": "en",
+    "title": "Garden Lunch",
+    "category": "daily",
+    "difficulty": "beginner",
+    "text": "We eat lunch outside when the sun is warm.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-daily-v3-6",
+    "language": "en",
+    "title": "A Cup for Two",
+    "category": "daily",
+    "difficulty": "beginner",
+    "text": "My sister and I share the last cup of tea.",
+    "wordCount": 10
+  },
+  {
+    "id": "en-daily-v3-7",
+    "language": "en",
+    "title": "Market Day",
+    "category": "daily",
+    "difficulty": "beginner",
+    "text": "Fresh peaches fill a wooden box by the door.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-daily-v3-8",
+    "language": "en",
+    "title": "Night Light",
+    "category": "daily",
+    "difficulty": "beginner",
+    "text": "A small lamp keeps the hall bright at night.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-daily-v3-9",
+    "language": "en",
+    "title": "Quiet Wheels",
+    "category": "daily",
+    "difficulty": "beginner",
+    "text": "I oil the wheels on my old desk chair.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-daily-v3-10",
+    "language": "en",
+    "title": "New Neighbors",
+    "category": "daily",
+    "difficulty": "beginner",
+    "text": "The family next door has a very friendly dog.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-daily-v3-11",
+    "language": "en",
+    "title": "The Spare Bag",
+    "category": "daily",
+    "difficulty": "intermediate",
+    "text": "I keep a cloth bag inside my coat in case I stop for groceries on my way home.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-daily-v3-12",
+    "language": "en",
+    "title": "Lunch Notes",
+    "category": "daily",
+    "difficulty": "intermediate",
+    "text": "Every Friday, someone slips a joke into my lunch box. I suspect my little brother.",
+    "wordCount": 15
+  },
+  {
+    "id": "en-daily-v3-13",
+    "language": "en",
+    "title": "A Clear Shelf",
+    "category": "daily",
+    "difficulty": "intermediate",
+    "text": "Moving the tall jars to the back gave us enough room to see all the spices.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-daily-v3-14",
+    "language": "en",
+    "title": "Sunday Call",
+    "category": "daily",
+    "difficulty": "intermediate",
+    "text": "Grandma calls just as the bread comes out of the oven. She knows our Sunday routine by heart.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-daily-v3-15",
+    "language": "en",
+    "title": "The Early Shift",
+    "category": "daily",
+    "difficulty": "intermediate",
+    "text": "Our upstairs neighbor leaves for work at dawn, carrying his boots until he reaches the street.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-daily-v3-16",
+    "language": "en",
+    "title": "Change of Plans",
+    "category": "daily",
+    "difficulty": "intermediate",
+    "text": "Rain spoiled our picnic plans, so we spread a blanket on the living room floor instead.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-daily-v3-17",
+    "language": "en",
+    "title": "Paper Calendar",
+    "category": "daily",
+    "difficulty": "intermediate",
+    "text": "Which weekend is free? Look for a white square between the green circles on the kitchen calendar.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-daily-v3-18",
+    "language": "en",
+    "title": "The Last Seat",
+    "category": "daily",
+    "difficulty": "intermediate",
+    "text": "A boy moved his backpack off the last empty seat and waved me over with a grin.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-daily-v3-19",
+    "language": "en",
+    "title": "Drying Time",
+    "category": "daily",
+    "difficulty": "intermediate",
+    "text": "By noon the sheets were dry, but the thick cotton towels still needed another hour in the breeze.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-daily-v3-20",
+    "language": "en",
+    "title": "Small Repairs",
+    "category": "daily",
+    "difficulty": "intermediate",
+    "text": "The kitchen drawer used to stick until I found a bent spoon wedged behind the tray.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-daily-v3-21",
+    "language": "en",
+    "title": "Packing Light",
+    "category": "daily",
+    "difficulty": "advanced",
+    "text": "Before an early train ride, I lay everything on the bed. If an item has no clear purpose for the trip, it goes straight back into the cupboard.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-daily-v3-22",
+    "language": "en",
+    "title": "Coffee by Ear",
+    "category": "daily",
+    "difficulty": "advanced",
+    "text": "The grinder wakes our cat before anyone else. By the time I pour hot water over the grounds, she has taken my favorite spot by the window.",
+    "wordCount": 27
+  },
+  {
+    "id": "en-daily-v3-23",
+    "language": "en",
+    "title": "Return Address",
+    "category": "daily",
+    "difficulty": "advanced",
+    "text": "Every envelope on the desk has a stamp, but one still needs an address. I call my cousin to ask if she remembers our aunt's new apartment number.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-daily-v3-24",
+    "language": "en",
+    "title": "A Better Hook",
+    "category": "daily",
+    "difficulty": "advanced",
+    "text": "We tried a basket for the dog leash, then a drawer. A simple hook beside the light switch finally put it where everyone could find it.",
+    "wordCount": 26
+  },
+  {
+    "id": "en-daily-v3-25",
+    "language": "en",
+    "title": "Birthday Dinner",
+    "category": "daily",
+    "difficulty": "advanced",
+    "text": "Of all the dishes we made for my father's birthday, the one he asked about twice was the plain lentil soup from his old lunch counter.",
+    "wordCount": 26
+  },
+  {
+    "id": "en-daily-v3-26",
+    "language": "en",
+    "title": "A Borrowed Drill",
+    "category": "daily",
+    "difficulty": "advanced",
+    "text": "When I took the drill back, my neighbor asked how the shelf looked. I invited her up to see it, and she brought a tiny plant to put on top.",
+    "wordCount": 30
+  },
+  {
+    "id": "en-daily-v3-27",
+    "language": "en",
+    "title": "The Walking Group",
+    "category": "daily",
+    "difficulty": "advanced",
+    "text": "Five of us meet at the corner after dinner. Whoever arrives first picks the route, which explains why our walks so often end near the bakery.",
+    "wordCount": 26
+  },
+  {
+    "id": "en-daily-v3-28",
+    "language": "en",
+    "title": "The Recipe Card",
+    "category": "daily",
+    "difficulty": "expert",
+    "text": "A splash of milk, a pinch of salt, and how much flour? The corner of the card was missing. My mother rolled up her sleeves and showed me how the dough should feel when it was ready. I wrote that down on a fresh card.",
+    "wordCount": 45
+  },
+  {
+    "id": "en-daily-v3-29",
+    "language": "en",
+    "title": "Room for a Table",
+    "category": "daily",
+    "difficulty": "expert",
+    "text": "For months we ate dinner on the sofa because the kitchen seemed too narrow for a table. Then a friend suggested folding one against the wall. Now we lift it into place each evening, and in the morning the same space holds a rack of drying clothes.",
+    "wordCount": 47
+  },
+  {
+    "id": "en-daily-v3-30",
+    "language": "en",
+    "title": "The Saturday Queue",
+    "category": "daily",
+    "difficulty": "expert",
+    "text": "At half past eight, the line outside the repair shop already stretched past the florist. One customer had a silent radio, another a clock that ran backward. I had come to collect a lamp. While we waited, the florist lent us two stools and a stack of gardening magazines.",
+    "wordCount": 49
+  },
+  {
+    "id": "en-science-v3-1",
+    "language": "en",
+    "title": "Floating Ice",
+    "category": "science",
+    "difficulty": "beginner",
+    "text": "An ice cube floats in a glass of water.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-science-v3-2",
+    "language": "en",
+    "title": "Moonlight",
+    "category": "science",
+    "difficulty": "beginner",
+    "text": "The moon shines with light from the sun.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-science-v3-3",
+    "language": "en",
+    "title": "In the Mirror",
+    "category": "science",
+    "difficulty": "beginner",
+    "text": "Light bounces off a mirror and reaches your eyes.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-science-v3-4",
+    "language": "en",
+    "title": "Small Grains",
+    "category": "science",
+    "difficulty": "beginner",
+    "text": "A grain of salt looks like a tiny cube.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-science-v3-5",
+    "language": "en",
+    "title": "Cooling Down",
+    "category": "science",
+    "difficulty": "beginner",
+    "text": "Hot soup cools faster in a wide bowl.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-science-v3-6",
+    "language": "en",
+    "title": "Sound Waves",
+    "category": "science",
+    "difficulty": "beginner",
+    "text": "A ringing bell makes the air around it move.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-science-v3-7",
+    "language": "en",
+    "title": "Plant Roots",
+    "category": "science",
+    "difficulty": "beginner",
+    "text": "Roots draw water from the soil around them.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-science-v3-8",
+    "language": "en",
+    "title": "Shadow Play",
+    "category": "science",
+    "difficulty": "beginner",
+    "text": "A hand near the lamp casts a large shadow.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-science-v3-9",
+    "language": "en",
+    "title": "The Magnet",
+    "category": "science",
+    "difficulty": "beginner",
+    "text": "A magnet pulls an iron nail across the table.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-science-v3-10",
+    "language": "en",
+    "title": "Melting Wax",
+    "category": "science",
+    "difficulty": "beginner",
+    "text": "Heat from the flame melts the wax below it.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-science-v3-11",
+    "language": "en",
+    "title": "Air in a Cup",
+    "category": "science",
+    "difficulty": "intermediate",
+    "text": "Turn an empty cup upside down in water. The air trapped inside keeps most of the water out.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-science-v3-12",
+    "language": "en",
+    "title": "Dissolving Sugar",
+    "category": "science",
+    "difficulty": "intermediate",
+    "text": "As sugar dissolves, its molecules spread through the water. The liquid stays sweet even when it looks clear.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-science-v3-13",
+    "language": "en",
+    "title": "Rust on a Gate",
+    "category": "science",
+    "difficulty": "intermediate",
+    "text": "Iron reacts with oxygen in the presence of water, forming the reddish material we call rust.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-science-v3-14",
+    "language": "en",
+    "title": "The Blue Sky",
+    "category": "science",
+    "difficulty": "intermediate",
+    "text": "Air molecules scatter blue light more strongly than red light, giving a clear daytime sky its familiar color.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-science-v3-15",
+    "language": "en",
+    "title": "Inside an Atom",
+    "category": "science",
+    "difficulty": "intermediate",
+    "text": "The nucleus of an atom occupies very little space, yet it holds almost all the mass.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-science-v3-16",
+    "language": "en",
+    "title": "A Drop of Ink",
+    "category": "science",
+    "difficulty": "intermediate",
+    "text": "One drop of ink slowly spreads through still water as molecules move in many different directions.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-science-v3-17",
+    "language": "en",
+    "title": "Lemon Juice",
+    "category": "science",
+    "difficulty": "intermediate",
+    "text": "Citric acid gives lemons their sharp taste. A strip of blue litmus paper turns red in lemon juice.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-science-v3-18",
+    "language": "en",
+    "title": "The Long Echo",
+    "category": "science",
+    "difficulty": "intermediate",
+    "text": "A shout comes back as an echo when sound reflects from a distant cliff and returns to your ears.",
+    "wordCount": 19
+  },
+  {
+    "id": "en-science-v3-19",
+    "language": "en",
+    "title": "What Is Steam?",
+    "category": "science",
+    "difficulty": "intermediate",
+    "text": "Water vapor is invisible. The white cloud above a kettle consists of tiny drops of liquid water.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-science-v3-20",
+    "language": "en",
+    "title": "Sorting a Mixture",
+    "category": "science",
+    "difficulty": "intermediate",
+    "text": "A paper filter catches grains of sand, but dissolved salt passes through it with the water.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-science-v3-21",
+    "language": "en",
+    "title": "The Weight of Air",
+    "category": "science",
+    "difficulty": "advanced",
+    "text": "A ball usually weighs a little more after you pump it up. The extra mass comes from the air that now occupies the space inside the ball.",
+    "wordCount": 27
+  },
+  {
+    "id": "en-science-v3-22",
+    "language": "en",
+    "title": "Layers in a Jar",
+    "category": "science",
+    "difficulty": "advanced",
+    "text": "When a mixture of oil and water settles, the oil forms a layer on top. Most cooking oils are less dense than water and barely mix with it.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-science-v3-23",
+    "language": "en",
+    "title": "A Closer Look at Carbon",
+    "category": "science",
+    "difficulty": "advanced",
+    "text": "Diamond and graphite both consist of carbon atoms. The way those atoms connect explains why graphite leaves a soft mark on paper while diamond can scratch glass.",
+    "wordCount": 27
+  },
+  {
+    "id": "en-science-v3-24",
+    "language": "en",
+    "title": "From Liquid to Gas",
+    "category": "science",
+    "difficulty": "advanced",
+    "text": "Water can evaporate well below its boiling point. On a windy day, moving air carries moisture away from a wet shirt and helps the remaining water evaporate.",
+    "wordCount": 27
+  },
+  {
+    "id": "en-science-v3-25",
+    "language": "en",
+    "title": "A Chemical Signal",
+    "category": "science",
+    "difficulty": "advanced",
+    "text": "Red cabbage contains pigments that change color as acidity changes. In a classroom demonstration, cabbage juice turns pink in lemon juice and blue in a mild baking soda solution.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-science-v3-26",
+    "language": "en",
+    "title": "The Speed of Light and Sound",
+    "category": "science",
+    "difficulty": "advanced",
+    "text": "A flash of lightning and a clap of thunder can start almost together. The light arrives first because it travels through air much faster than sound does.",
+    "wordCount": 27
+  },
+  {
+    "id": "en-science-v3-27",
+    "language": "en",
+    "title": "Why Soap Works",
+    "category": "science",
+    "difficulty": "advanced",
+    "text": "A soap molecule has one end that interacts well with water and a tail that mixes with oils. Groups of these molecules help carry grease away during rinsing.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-science-v3-28",
+    "language": "en",
+    "title": "An Accurate Comparison",
+    "category": "science",
+    "difficulty": "expert",
+    "text": "Two students wanted to know whether stirring changed how quickly sugar dissolved. They chose identical cups, measured equal amounts of water and sugar, and checked the water temperature. Only one student stirred. Why repeat the comparison? A second trial could reveal whether a small difference in timing was consistent.",
+    "wordCount": 49
+  },
+  {
+    "id": "en-science-v3-29",
+    "language": "en",
+    "title": "Crystals at the Edge",
+    "category": "science",
+    "difficulty": "expert",
+    "text": "A shallow dish of salt water stood on the windowsill for a week. As water escaped into the air, the concentration of dissolved salt rose. Eventually, crystals began to form around the rim. Under a magnifying glass, many showed the square faces and straight edges typical of common salt.",
+    "wordCount": 49
+  },
+  {
+    "id": "en-science-v3-30",
+    "language": "en",
+    "title": "Measuring a Moving Shadow",
+    "category": "science",
+    "difficulty": "expert",
+    "text": "At 9 in the morning, a class marked the tip of a flagpole's shadow with chalk. They returned every hour to add a mark and record the time. By late afternoon, the curve on the pavement showed how both the length and direction of the shadow had changed.",
+    "wordCount": 48
+  },
+  {
+    "id": "en-technology-v3-1",
+    "language": "en",
+    "title": "Screen Light",
+    "category": "technology",
+    "difficulty": "beginner",
+    "text": "I dim my screen when the room gets dark.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-technology-v3-2",
+    "language": "en",
+    "title": "A Short Cable",
+    "category": "technology",
+    "difficulty": "beginner",
+    "text": "The cable barely reaches the back of my desk.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-technology-v3-3",
+    "language": "en",
+    "title": "Save First",
+    "category": "technology",
+    "difficulty": "beginner",
+    "text": "Save your work before you close the file.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-technology-v3-4",
+    "language": "en",
+    "title": "Quiet Mode",
+    "category": "technology",
+    "difficulty": "beginner",
+    "text": "My phone stays quiet while I read a book.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-technology-v3-5",
+    "language": "en",
+    "title": "The Print Queue",
+    "category": "technology",
+    "difficulty": "beginner",
+    "text": "Three pages are waiting for the printer.",
+    "wordCount": 7
+  },
+  {
+    "id": "en-technology-v3-6",
+    "language": "en",
+    "title": "A Clear Voice",
+    "category": "technology",
+    "difficulty": "beginner",
+    "text": "Move a little closer to the microphone, please.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-technology-v3-7",
+    "language": "en",
+    "title": "Old Photos",
+    "category": "technology",
+    "difficulty": "beginner",
+    "text": "We keep a copy of our photos at home.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-technology-v3-8",
+    "language": "en",
+    "title": "Map Pins",
+    "category": "technology",
+    "difficulty": "beginner",
+    "text": "A blue pin marks the station on my map.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-technology-v3-9",
+    "language": "en",
+    "title": "Fresh Batteries",
+    "category": "technology",
+    "difficulty": "beginner",
+    "text": "The mouse works again with a new battery.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-technology-v3-10",
+    "language": "en",
+    "title": "Big Letters",
+    "category": "technology",
+    "difficulty": "beginner",
+    "text": "I make the letters bigger on my tablet.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-technology-v3-11",
+    "language": "en",
+    "title": "The Undo Key",
+    "category": "technology",
+    "difficulty": "intermediate",
+    "text": "One wrong click removed a whole paragraph. The undo command brought it back before I had time to worry.",
+    "wordCount": 19
+  },
+  {
+    "id": "en-technology-v3-12",
+    "language": "en",
+    "title": "Useful File Names",
+    "category": "technology",
+    "difficulty": "intermediate",
+    "text": "A date at the start of each file name makes the weekly reports easier to sort.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-technology-v3-13",
+    "language": "en",
+    "title": "Reading Offline",
+    "category": "technology",
+    "difficulty": "intermediate",
+    "text": "I download the train schedule before leaving home because the signal often disappears inside the tunnel.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-technology-v3-14",
+    "language": "en",
+    "title": "A Helpful Reminder",
+    "category": "technology",
+    "difficulty": "intermediate",
+    "text": "My calendar shows a reminder ten minutes before each meeting, leaving enough time to find the right room.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-technology-v3-15",
+    "language": "en",
+    "title": "Pause the Video",
+    "category": "technology",
+    "difficulty": "intermediate",
+    "text": "Press the space bar to pause this video, then use the arrow keys to review the last few seconds.",
+    "wordCount": 19
+  },
+  {
+    "id": "en-technology-v3-16",
+    "language": "en",
+    "title": "Repair Log",
+    "category": "technology",
+    "difficulty": "intermediate",
+    "text": "The technician wrote down the steps that fixed the sound so the next person could repeat them.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-technology-v3-17",
+    "language": "en",
+    "title": "Keyboard Choices",
+    "category": "technology",
+    "difficulty": "intermediate",
+    "text": "Some writers like the crisp click of each key. Others prefer a softer sound in a shared office.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-technology-v3-18",
+    "language": "en",
+    "title": "Smaller Pictures",
+    "category": "technology",
+    "difficulty": "intermediate",
+    "text": "A smaller copy of a large photograph can load quickly and still look sharp on a phone.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-technology-v3-19",
+    "language": "en",
+    "title": "Where Is the File?",
+    "category": "technology",
+    "difficulty": "intermediate",
+    "text": "The search box accepts part of a name, which is useful when you remember only the first word.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-technology-v3-20",
+    "language": "en",
+    "title": "Color and Shape",
+    "category": "technology",
+    "difficulty": "intermediate",
+    "text": "Our map uses both colors and shapes to help readers tell a bus stop from a train station.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-technology-v3-21",
+    "language": "en",
+    "title": "The First Prototype",
+    "category": "technology",
+    "difficulty": "advanced",
+    "text": "Before writing any code, the team made a paper model of the ticket machine. Watching someone try to buy a ticket revealed that the return option was hard to find.",
+    "wordCount": 30
+  },
+  {
+    "id": "en-technology-v3-22",
+    "language": "en",
+    "title": "Naming a Button",
+    "category": "technology",
+    "difficulty": "advanced",
+    "text": "The old button said Continue, even though it sent the order immediately. Replacing that label with Place order gave shoppers a clearer idea of what would happen next.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-technology-v3-23",
+    "language": "en",
+    "title": "A Local Copy",
+    "category": "technology",
+    "difficulty": "advanced",
+    "text": "Keeping a recent copy on a second drive helped when the laptop failed. The hard part was remembering which changes we had made since the last backup.",
+    "wordCount": 27
+  },
+  {
+    "id": "en-technology-v3-24",
+    "language": "en",
+    "title": "A Better Search",
+    "category": "technology",
+    "difficulty": "advanced",
+    "text": "An exact match works well for a product number. For a book title, readers may appreciate suggestions that account for a missing word or a small spelling mistake.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-technology-v3-25",
+    "language": "en",
+    "title": "Behind the Progress Bar",
+    "category": "technology",
+    "difficulty": "advanced",
+    "text": "A progress bar can show how many files have arrived, yet the last file may take longer than all the others combined. File size offers another useful measure.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-technology-v3-26",
+    "language": "en",
+    "title": "Captions in a Crowd",
+    "category": "technology",
+    "difficulty": "advanced",
+    "text": "At a noisy station, I watched a short tutorial with the sound off. Accurate captions let me follow every step, including a warning that appeared only in the narration.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-technology-v3-27",
+    "language": "en",
+    "title": "Sorting Out Versions",
+    "category": "technology",
+    "difficulty": "advanced",
+    "text": "Two editors worked on the same paragraph during a long flight. Once online, they compared both copies side by side and chose which changes belonged in the final draft.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-technology-v3-28",
+    "language": "en",
+    "title": "An Empty Inbox",
+    "category": "technology",
+    "difficulty": "expert",
+    "text": "During a design review, a new user opened the messages tab and found a blank screen. Was the connection slow, or had the app finished loading? A short sentence explaining that there were no messages yet answered the question. A link below it offered a way to start a conversation.",
+    "wordCount": 50
+  },
+  {
+    "id": "en-technology-v3-29",
+    "language": "en",
+    "title": "The Library Scanner",
+    "category": "technology",
+    "difficulty": "expert",
+    "text": "Each time a librarian scans a book, a short code identifies that particular copy. Two copies of the same novel can sit on different shelves, have different due dates, and return in different conditions. A record for each copy lets staff track all three details without changing the book's title.",
+    "wordCount": 50
+  },
+  {
+    "id": "en-technology-v3-30",
+    "language": "en",
+    "title": "Measuring a Delay",
+    "category": "technology",
+    "difficulty": "expert",
+    "text": "The first test ran on a powerful computer with a fast connection. The second used an older phone on a crowded network. Both screens looked identical once the page loaded, but the phone took several extra seconds to respond. The team began testing smaller images on the slower device.",
+    "wordCount": 49
+  },
+  {
+    "id": "en-culture-v3-1",
+    "language": "en",
+    "title": "Ancient Clay",
+    "category": "culture",
+    "difficulty": "beginner",
+    "text": "A small clay pot stands behind the glass.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-culture-v3-2",
+    "language": "en",
+    "title": "Town Bell",
+    "category": "culture",
+    "difficulty": "beginner",
+    "text": "The old bell once marked the end of market day.",
+    "wordCount": 10
+  },
+  {
+    "id": "en-culture-v3-3",
+    "language": "en",
+    "title": "Family Songs",
+    "category": "culture",
+    "difficulty": "beginner",
+    "text": "My uncle sings a song he learned as a boy.",
+    "wordCount": 10
+  },
+  {
+    "id": "en-culture-v3-4",
+    "language": "en",
+    "title": "Writing Tools",
+    "category": "culture",
+    "difficulty": "beginner",
+    "text": "People once used cut reeds to write on clay.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-culture-v3-5",
+    "language": "en",
+    "title": "Woven Colors",
+    "category": "culture",
+    "difficulty": "beginner",
+    "text": "Red and blue threads cross the woven cloth.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-culture-v3-6",
+    "language": "en",
+    "title": "The Old Gate",
+    "category": "culture",
+    "difficulty": "beginner",
+    "text": "A stone gate marks the edge of town.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-culture-v3-7",
+    "language": "en",
+    "title": "Local Dance",
+    "category": "culture",
+    "difficulty": "beginner",
+    "text": "Pairs of dancers step in time with the drum.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-culture-v3-8",
+    "language": "en",
+    "title": "Museum Visit",
+    "category": "culture",
+    "difficulty": "beginner",
+    "text": "Our guide points to a faded map on the wall.",
+    "wordCount": 10
+  },
+  {
+    "id": "en-culture-v3-9",
+    "language": "en",
+    "title": "Old Coins",
+    "category": "culture",
+    "difficulty": "beginner",
+    "text": "Each coin bears the face of a ruler.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-culture-v3-10",
+    "language": "en",
+    "title": "Folk Tales",
+    "category": "culture",
+    "difficulty": "beginner",
+    "text": "We tell the same tale with three different endings.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-culture-v3-11",
+    "language": "en",
+    "title": "A Place to Meet",
+    "category": "culture",
+    "difficulty": "intermediate",
+    "text": "For generations, people gathered in the town square to trade goods, hear news, and celebrate weddings.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-culture-v3-12",
+    "language": "en",
+    "title": "The Traveling Pattern",
+    "category": "culture",
+    "difficulty": "intermediate",
+    "text": "A flower carved into a wooden chest appears again on a carpet woven hundreds of miles away.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-culture-v3-13",
+    "language": "en",
+    "title": "Reading a Portrait",
+    "category": "culture",
+    "difficulty": "intermediate",
+    "text": "Look closely at the objects beside the sitter. A compass and map may suggest a life at sea.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-culture-v3-14",
+    "language": "en",
+    "title": "The Village Oven",
+    "category": "culture",
+    "difficulty": "intermediate",
+    "text": "Neighbors used to bring their dough to a shared oven, marking each loaf with a family sign.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-culture-v3-15",
+    "language": "en",
+    "title": "An Oral History",
+    "category": "culture",
+    "difficulty": "intermediate",
+    "text": "Before recording the interview, we asked our grandfather which parts of his story he wanted to share.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-culture-v3-16",
+    "language": "en",
+    "title": "A Name on a Map",
+    "category": "culture",
+    "difficulty": "intermediate",
+    "text": "An old street name can outlast the workshops, gardens, or streams that gave the place its name.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-culture-v3-17",
+    "language": "en",
+    "title": "Printed Pages",
+    "category": "culture",
+    "difficulty": "intermediate",
+    "text": "Movable type allowed printers to rearrange individual characters and use them again for the next page.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-culture-v3-18",
+    "language": "en",
+    "title": "Behind the Mask",
+    "category": "culture",
+    "difficulty": "intermediate",
+    "text": "The actor held the painted mask still, changing only the angle of his head to suggest surprise.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-culture-v3-19",
+    "language": "en",
+    "title": "The Letter Box",
+    "category": "culture",
+    "difficulty": "intermediate",
+    "text": "Letters from the same year describe the opening of the railway from two very different points of view.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-culture-v3-20",
+    "language": "en",
+    "title": "A Restored Mural",
+    "category": "culture",
+    "difficulty": "intermediate",
+    "text": "Years of dust hid the blue border of the mural until careful cleaning brought the color back.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-culture-v3-21",
+    "language": "en",
+    "title": "Seals and Signatures",
+    "category": "culture",
+    "difficulty": "advanced",
+    "text": "A carved seal pressed into soft clay could leave a detailed impression. In ancient trading centers, such marks helped identify who had handled a container or approved a document.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-culture-v3-22",
+    "language": "en",
+    "title": "The Sound Archive",
+    "category": "culture",
+    "difficulty": "advanced",
+    "text": "The earliest recording in our town archive lasts just under a minute. Behind the singer, you can hear a cart rolling over uneven stones and a child calling out.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-culture-v3-23",
+    "language": "en",
+    "title": "A Story in Cloth",
+    "category": "culture",
+    "difficulty": "advanced",
+    "text": "The oldest quilt in the exhibition includes pieces of school uniforms, work shirts, and a wedding dress. Each square carries a different part of one family's history.",
+    "wordCount": 27
+  },
+  {
+    "id": "en-culture-v3-24",
+    "language": "en",
+    "title": "A Market Moves",
+    "category": "culture",
+    "difficulty": "advanced",
+    "text": "When the river changed course, merchants moved their stalls closer to the new landing. The old market survived in the names of three streets and a narrow bridge.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-culture-v3-25",
+    "language": "en",
+    "title": "Dating a Photograph",
+    "category": "culture",
+    "difficulty": "advanced",
+    "text": "The writing on the back of the photograph gave us a year, but the new clock tower in the background suggested that someone had remembered the date incorrectly.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-culture-v3-26",
+    "language": "en",
+    "title": "From Stage to Street",
+    "category": "culture",
+    "difficulty": "advanced",
+    "text": "After the final performance, the musicians carried their instruments into the street. A tune that began as part of a play soon became a favorite at local festivals.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-culture-v3-27",
+    "language": "en",
+    "title": "A Question of Translation",
+    "category": "culture",
+    "difficulty": "advanced",
+    "text": "An expression that sounds formal in one language may feel friendly in another. Translators of historical letters often consult other writing from the same period before choosing a greeting.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-culture-v3-28",
+    "language": "en",
+    "title": "The Missing Recipe",
+    "category": "culture",
+    "difficulty": "expert",
+    "text": "Our museum received a cookbook with a curious gap between pages 18 and 21. A visitor recognized the cover and brought in a copy from home. The missing pages described a festival bread that several families still bake, although each family now adds a different mixture of spices.",
+    "wordCount": 48
+  },
+  {
+    "id": "en-culture-v3-29",
+    "language": "en",
+    "title": "Whose Account Survives?",
+    "category": "culture",
+    "difficulty": "expert",
+    "text": "A captain's journal describes a difficult crossing in precise detail, from the direction of the wind to the number of days at sea. What did the passengers remember? Their letters mention crowded benches, a shared meal, and the relief of seeing a familiar hill rise above the horizon.",
+    "wordCount": 48
+  },
+  {
+    "id": "en-culture-v3-30",
+    "language": "en",
+    "title": "A Hall with Many Lives",
+    "category": "culture",
+    "difficulty": "expert",
+    "text": "The building began as a warehouse beside the canal. When the boats stopped coming, a group of musicians turned the upper floor into a rehearsal room. Today the hall hosts concerts, and the original iron hooks still hang from the beams above the stage. Visitors often ask what they once held.",
+    "wordCount": 51
+  },
+  {
+    "id": "en-nature-v3-1",
+    "language": "en",
+    "title": "After Rain",
+    "category": "nature",
+    "difficulty": "beginner",
+    "text": "Small drops of rain hang from every leaf.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-nature-v3-2",
+    "language": "en",
+    "title": "A Shady Spot",
+    "category": "nature",
+    "difficulty": "beginner",
+    "text": "The sheep rest in the shade of an oak.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-nature-v3-3",
+    "language": "en",
+    "title": "Low Tide",
+    "category": "nature",
+    "difficulty": "beginner",
+    "text": "Tiny crabs hide under rocks at low tide.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-nature-v3-4",
+    "language": "en",
+    "title": "New Growth",
+    "category": "nature",
+    "difficulty": "beginner",
+    "text": "A green shoot pushes through the dark soil.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-nature-v3-5",
+    "language": "en",
+    "title": "Evening Flight",
+    "category": "nature",
+    "difficulty": "beginner",
+    "text": "Bats fly above the pond at dusk.",
+    "wordCount": 7
+  },
+  {
+    "id": "en-nature-v3-6",
+    "language": "en",
+    "title": "Winter Wind",
+    "category": "nature",
+    "difficulty": "beginner",
+    "text": "Dry leaves race across the empty path.",
+    "wordCount": 7
+  },
+  {
+    "id": "en-nature-v3-7",
+    "language": "en",
+    "title": "Snow Tracks",
+    "category": "nature",
+    "difficulty": "beginner",
+    "text": "A line of paw prints leads into the woods.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-nature-v3-8",
+    "language": "en",
+    "title": "Reusing Paper",
+    "category": "nature",
+    "difficulty": "beginner",
+    "text": "I draw on the back of old letters.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-nature-v3-9",
+    "language": "en",
+    "title": "Honey Bees",
+    "category": "nature",
+    "difficulty": "beginner",
+    "text": "A bee lands on the yellow flower.",
+    "wordCount": 7
+  },
+  {
+    "id": "en-nature-v3-10",
+    "language": "en",
+    "title": "Early Fog",
+    "category": "nature",
+    "difficulty": "beginner",
+    "text": "Fog hides the far end of the lake.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-nature-v3-11",
+    "language": "en",
+    "title": "A Nest Above Us",
+    "category": "nature",
+    "difficulty": "intermediate",
+    "text": "Two birds have built a nest under the roof, just out of reach of the neighborhood cats.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-nature-v3-12",
+    "language": "en",
+    "title": "Following the Stream",
+    "category": "nature",
+    "difficulty": "intermediate",
+    "text": "The stream winds around a fallen tree and splits into two narrow channels before reaching the meadow.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-nature-v3-13",
+    "language": "en",
+    "title": "A Rain Barrel",
+    "category": "nature",
+    "difficulty": "intermediate",
+    "text": "Water from the shed roof fills a barrel that we use to water the garden during dry spells.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-nature-v3-14",
+    "language": "en",
+    "title": "City Trees",
+    "category": "nature",
+    "difficulty": "intermediate",
+    "text": "Young trees along the pavement cast small patches of shade that grow wider with each passing summer.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-nature-v3-15",
+    "language": "en",
+    "title": "A Quiet Watch",
+    "category": "nature",
+    "difficulty": "intermediate",
+    "text": "If we sit still beside the reeds, we might see the heron return to its fishing spot.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-nature-v3-16",
+    "language": "en",
+    "title": "The First Frost",
+    "category": "nature",
+    "difficulty": "intermediate",
+    "text": "A thin layer of frost covered the grass this morning, but the ground beneath the bench was clear.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-nature-v3-17",
+    "language": "en",
+    "title": "On the Dunes",
+    "category": "nature",
+    "difficulty": "intermediate",
+    "text": "Clumps of beach grass trap moving sand and help hold the shape of the dunes.",
+    "wordCount": 15
+  },
+  {
+    "id": "en-nature-v3-18",
+    "language": "en",
+    "title": "Compost Heap",
+    "category": "nature",
+    "difficulty": "intermediate",
+    "text": "We mix dry leaves with fresh vegetable scraps and turn the pile to let air reach the center.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-nature-v3-19",
+    "language": "en",
+    "title": "A Forest Floor",
+    "category": "nature",
+    "difficulty": "intermediate",
+    "text": "Beneath a blanket of fallen leaves, insects and fungi help break down dead plant material.",
+    "wordCount": 15
+  },
+  {
+    "id": "en-nature-v3-20",
+    "language": "en",
+    "title": "Different Seeds",
+    "category": "nature",
+    "difficulty": "intermediate",
+    "text": "Some seeds float away on the wind, while others cling to the fur of passing animals.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-nature-v3-21",
+    "language": "en",
+    "title": "The Returning Tide",
+    "category": "nature",
+    "difficulty": "advanced",
+    "text": "For a few hours, each pool along the rocky shore holds a small world of its own. As the tide rises, seawater flows over the edges and reconnects the pools.",
+    "wordCount": 30
+  },
+  {
+    "id": "en-nature-v3-22",
+    "language": "en",
+    "title": "A Corridor of Green",
+    "category": "nature",
+    "difficulty": "advanced",
+    "text": "A row of gardens stretches between two city parks. Birds move easily from branch to branch, and even the smallest flowering patches offer places for insects to feed.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-nature-v3-23",
+    "language": "en",
+    "title": "Listening for Rain",
+    "category": "nature",
+    "difficulty": "advanced",
+    "text": "The first drops tapped against the broad leaves overhead. A minute later, the whole forest seemed to hiss as water ran down the trunks and gathered in shallow hollows.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-nature-v3-24",
+    "language": "en",
+    "title": "Seeds in Storage",
+    "category": "nature",
+    "difficulty": "advanced",
+    "text": "At the seed bank, each packet carries a collection date and a place name. Those details help researchers trace a plant variety back to the landscape where it grew.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-nature-v3-25",
+    "language": "en",
+    "title": "A Changing Coast",
+    "category": "nature",
+    "difficulty": "advanced",
+    "text": "An old photograph shows a wide strip of beach in front of the lighthouse. From the same spot today, you can see waves reaching the base of the steps.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-nature-v3-26",
+    "language": "en",
+    "title": "The Cost of Litter",
+    "category": "nature",
+    "difficulty": "advanced",
+    "text": "A snack wrapper dropped beside a drain can travel farther than its owner expects. Rain may carry it into a stream, where it can become trapped among the reeds.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-nature-v3-27",
+    "language": "en",
+    "title": "Desert Bloom",
+    "category": "nature",
+    "difficulty": "advanced",
+    "text": "After a rare stretch of steady rain, thousands of tiny flowers appeared across the plain. Their seeds had waited in the soil for conditions that would support new growth.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-nature-v3-28",
+    "language": "en",
+    "title": "Counting Birds at Dawn",
+    "category": "nature",
+    "difficulty": "expert",
+    "text": "We divided the wetland into four sections and agreed to start counting at sunrise. Each group noted the direction of any large flock leaving its section. When we compared our notes, the times and directions helped us spot a flock of ducks that two groups had counted.",
+    "wordCount": 47
+  },
+  {
+    "id": "en-nature-v3-29",
+    "language": "en",
+    "title": "A Cooler Play Area",
+    "category": "nature",
+    "difficulty": "expert",
+    "text": "On a clear afternoon, students measured the surface temperature of a dark path, a patch of grass, and a bench beneath a tree. They repeated the measurements at midday for a week. Their notes helped the school choose where to plant trees around the new play area.",
+    "wordCount": 47
+  },
+  {
+    "id": "en-nature-v3-30",
+    "language": "en",
+    "title": "The Long Life of a Log",
+    "category": "nature",
+    "difficulty": "expert",
+    "text": "A fallen tree can spend years on the forest floor. At first, loose bark shelters beetles and spiders. As the wood softens, moss spreads across the surface and small seedlings take root in the cracks. Eventually the outline of the trunk becomes hard to distinguish from the soil around it.",
+    "wordCount": 50
+  },
+  {
+    "id": "en-business-v3-1",
+    "language": "en",
+    "title": "Opening Hours",
+    "category": "business",
+    "difficulty": "beginner",
+    "text": "Our shop opens at ten on Saturdays.",
+    "wordCount": 7
+  },
+  {
+    "id": "en-business-v3-2",
+    "language": "en",
+    "title": "A Fair Price",
+    "category": "business",
+    "difficulty": "beginner",
+    "text": "How much does a basket of apples cost?",
+    "wordCount": 8
+  },
+  {
+    "id": "en-business-v3-3",
+    "language": "en",
+    "title": "Daily Sales",
+    "category": "business",
+    "difficulty": "beginner",
+    "text": "We sold the last loaf just before noon.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-business-v3-4",
+    "language": "en",
+    "title": "The Receipt",
+    "category": "business",
+    "difficulty": "beginner",
+    "text": "Please keep the receipt in the blue folder.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-business-v3-5",
+    "language": "en",
+    "title": "New Stock",
+    "category": "business",
+    "difficulty": "beginner",
+    "text": "Three boxes of notebooks arrived this morning.",
+    "wordCount": 7
+  },
+  {
+    "id": "en-business-v3-6",
+    "language": "en",
+    "title": "Team Lunch",
+    "category": "business",
+    "difficulty": "beginner",
+    "text": "Each person brings one dish to the office lunch.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-business-v3-7",
+    "language": "en",
+    "title": "Saving Up",
+    "category": "business",
+    "difficulty": "beginner",
+    "text": "I save a few coins every week.",
+    "wordCount": 7
+  },
+  {
+    "id": "en-business-v3-8",
+    "language": "en",
+    "title": "A Small Order",
+    "category": "business",
+    "difficulty": "beginner",
+    "text": "The cafe needs six new cups and a tray.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-business-v3-9",
+    "language": "en",
+    "title": "Closing Time",
+    "category": "business",
+    "difficulty": "beginner",
+    "text": "We count the cash and lock the door.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-business-v3-10",
+    "language": "en",
+    "title": "Price Tags",
+    "category": "business",
+    "difficulty": "beginner",
+    "text": "The green tags show the price per kilo.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-business-v3-11",
+    "language": "en",
+    "title": "A Busy Season",
+    "category": "business",
+    "difficulty": "intermediate",
+    "text": "The bicycle shop hires an extra mechanic each spring, when riders bring their bikes in for repairs.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-business-v3-12",
+    "language": "en",
+    "title": "Delivery Costs",
+    "category": "business",
+    "difficulty": "intermediate",
+    "text": "A nearby supplier charges more for each box but delivers the whole order to our door for free.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-business-v3-13",
+    "language": "en",
+    "title": "Checking the Budget",
+    "category": "business",
+    "difficulty": "intermediate",
+    "text": "We set aside money for rent and materials before deciding how much to spend on the new sign.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-business-v3-14",
+    "language": "en",
+    "title": "A Useful Sample",
+    "category": "business",
+    "difficulty": "intermediate",
+    "text": "The printer sent a single sample so we could check the color before ordering five hundred labels.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-business-v3-15",
+    "language": "en",
+    "title": "Waiting for Payment",
+    "category": "business",
+    "difficulty": "intermediate",
+    "text": "The invoice lists the work completed, the total amount due, and the date we expect to receive payment.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-business-v3-16",
+    "language": "en",
+    "title": "The Lunch Rush",
+    "category": "business",
+    "difficulty": "intermediate",
+    "text": "Orders peak between noon and one, so the kitchen prepares extra bowls of salad before the rush begins.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-business-v3-17",
+    "language": "en",
+    "title": "One Less Trip",
+    "category": "business",
+    "difficulty": "intermediate",
+    "text": "Combining three small orders into one delivery saved the driver an hour and reduced our fuel costs.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-business-v3-18",
+    "language": "en",
+    "title": "Reading the Survey",
+    "category": "business",
+    "difficulty": "intermediate",
+    "text": "Most customers liked the new chairs, but several asked for a quieter place to sit during meetings.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-business-v3-19",
+    "language": "en",
+    "title": "The Repair Estimate",
+    "category": "business",
+    "difficulty": "intermediate",
+    "text": "A written estimate gave us time to compare the cost of repair with the price of a replacement.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-business-v3-20",
+    "language": "en",
+    "title": "Market Stall",
+    "category": "business",
+    "difficulty": "intermediate",
+    "text": "On rainy days, fewer shoppers visit the square, and the fruit seller brings a smaller supply of berries.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-business-v3-21",
+    "language": "en",
+    "title": "Understanding Profit",
+    "category": "business",
+    "difficulty": "advanced",
+    "text": "A maker sells a wooden stool for 50 dollars. After paying for wood, labor, workshop space, and delivery, only a fraction of the sale price remains as profit.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-business-v3-22",
+    "language": "en",
+    "title": "The Second Counter",
+    "category": "business",
+    "difficulty": "advanced",
+    "text": "The bakery added a second counter to shorten the morning line. Customers now pay sooner, although they still wait just as long for fresh bread to emerge from the oven.",
+    "wordCount": 30
+  },
+  {
+    "id": "en-business-v3-23",
+    "language": "en",
+    "title": "Setting Priorities",
+    "category": "business",
+    "difficulty": "advanced",
+    "text": "With room in the budget for only one improvement, the team chose stronger packaging. Damaged shipments had cost more last quarter than replacing all the boxes would cost now.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-business-v3-24",
+    "language": "en",
+    "title": "A Small Change in Demand",
+    "category": "business",
+    "difficulty": "advanced",
+    "text": "A new bus stop brought more people past the corner store. Sales of bottled water rose, especially on warm afternoons when the wait for a bus grew longer.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-business-v3-25",
+    "language": "en",
+    "title": "Working Together",
+    "category": "business",
+    "difficulty": "advanced",
+    "text": "Several small workshops rent a single showroom near the town center. Sharing the rent makes the space affordable, and visitors can compare furniture from different makers in one visit.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-business-v3-26",
+    "language": "en",
+    "title": "Counting Inventory",
+    "category": "business",
+    "difficulty": "advanced",
+    "text": "The records showed twelve lamps in stock, but only eleven sat on the shelf. A quick check found the missing lamp in the front window, still marked for sale.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-business-v3-27",
+    "language": "en",
+    "title": "Choosing a Measure",
+    "category": "business",
+    "difficulty": "advanced",
+    "text": "The manager wanted to know whether the new menu was popular. Total sales offered one clue, but counting repeat orders for each dish gave the kitchen a clearer answer.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-business-v3-28",
+    "language": "en",
+    "title": "The Cost of Waiting",
+    "category": "business",
+    "difficulty": "expert",
+    "text": "A workshop could buy a part locally today or order it from a distant supplier for less. The cheaper part would arrive in a week. Once the owner added up the hours that the machine would sit idle, the local offer looked much more attractive.",
+    "wordCount": 45
+  },
+  {
+    "id": "en-business-v3-29",
+    "language": "en",
+    "title": "A Tale of Two Sizes",
+    "category": "business",
+    "difficulty": "expert",
+    "text": "The large carton costs twice as much as the small one and holds three times as much juice. That makes the price per cup lower. For a small cafe that rarely finishes a carton before it spoils, however, the smaller size may still lead to less waste and lower costs.",
+    "wordCount": 50
+  },
+  {
+    "id": "en-business-v3-30",
+    "language": "en",
+    "title": "Planning a Print Run",
+    "category": "business",
+    "difficulty": "expert",
+    "text": "Last year, the club printed 800 calendars and sold 620. This year, the treasurer collected advance orders before choosing a quantity. A smaller print run raised the cost per calendar slightly, but it also left room in the budget for a second order if sales were strong.",
+    "wordCount": 47
+  },
+  {
+    "id": "en-stories-v3-1",
+    "language": "en",
+    "title": "The Knock",
+    "category": "stories",
+    "difficulty": "beginner",
+    "text": "I heard a knock. My dog opened the door.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-stories-v3-2",
+    "language": "en",
+    "title": "A Brave Mouse",
+    "category": "stories",
+    "difficulty": "beginner",
+    "text": "The mouse stole a crumb from the sleeping cat.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-stories-v3-3",
+    "language": "en",
+    "title": "First Prize",
+    "category": "stories",
+    "difficulty": "beginner",
+    "text": "Mia won the race in her brother's shoes.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-stories-v3-4",
+    "language": "en",
+    "title": "The Magic Hat",
+    "category": "stories",
+    "difficulty": "beginner",
+    "text": "A small white cloud fell out of my hat.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-stories-v3-5",
+    "language": "en",
+    "title": "Unexpected Guest",
+    "category": "stories",
+    "difficulty": "beginner",
+    "text": "We set the table for six. A seventh guest flew in.",
+    "wordCount": 11
+  },
+  {
+    "id": "en-stories-v3-6",
+    "language": "en",
+    "title": "One More Wish",
+    "category": "stories",
+    "difficulty": "beginner",
+    "text": "The last star winked before I could make a wish.",
+    "wordCount": 10
+  },
+  {
+    "id": "en-stories-v3-7",
+    "language": "en",
+    "title": "A Tiny Sail",
+    "category": "stories",
+    "difficulty": "beginner",
+    "text": "My paper boat reached the other side of the pond.",
+    "wordCount": 10
+  },
+  {
+    "id": "en-stories-v3-8",
+    "language": "en",
+    "title": "Midnight Snack",
+    "category": "stories",
+    "difficulty": "beginner",
+    "text": "The cake was gone. Dad had crumbs on his nose.",
+    "wordCount": 10
+  },
+  {
+    "id": "en-stories-v3-9",
+    "language": "en",
+    "title": "Blue Paint",
+    "category": "stories",
+    "difficulty": "beginner",
+    "text": "One blue paw print gave the game away.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-stories-v3-10",
+    "language": "en",
+    "title": "Another World",
+    "category": "stories",
+    "difficulty": "beginner",
+    "text": "Behind the bookcase, a tiny city glowed.",
+    "wordCount": 7
+  },
+  {
+    "id": "en-stories-v3-11",
+    "language": "en",
+    "title": "The Wrong Umbrella",
+    "category": "stories",
+    "difficulty": "intermediate",
+    "text": "I opened my black umbrella on the bus and found a birthday card tied to the handle.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-stories-v3-12",
+    "language": "en",
+    "title": "Stage Fright",
+    "category": "stories",
+    "difficulty": "intermediate",
+    "text": "Leo forgot his first line. A friendly voice from the front row whispered it, and the play began.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-stories-v3-13",
+    "language": "en",
+    "title": "A Secret Garden",
+    "category": "stories",
+    "difficulty": "intermediate",
+    "text": "The old key fit the gate perfectly. Beyond it grew every kind of flower in my grandmother's paintings.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-stories-v3-14",
+    "language": "en",
+    "title": "The New Captain",
+    "category": "stories",
+    "difficulty": "intermediate",
+    "text": "Nobody wanted to steer the raft until the smallest child picked up a stick and called for the crew.",
+    "wordCount": 19
+  },
+  {
+    "id": "en-stories-v3-15",
+    "language": "en",
+    "title": "An Honest Judge",
+    "category": "stories",
+    "difficulty": "intermediate",
+    "text": "The judge tasted all seven pies twice, then quietly asked if anyone had brought another fork.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-stories-v3-16",
+    "language": "en",
+    "title": "Message in Chalk",
+    "category": "stories",
+    "difficulty": "intermediate",
+    "text": "Someone had drawn an arrow outside my door. I followed it downstairs to a warm plate of pancakes.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-stories-v3-17",
+    "language": "en",
+    "title": "The Old Radio",
+    "category": "stories",
+    "difficulty": "intermediate",
+    "text": "At midnight the broken radio played one clear note, and every dog on the street began to sing.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-stories-v3-18",
+    "language": "en",
+    "title": "A Narrow Escape",
+    "category": "stories",
+    "difficulty": "intermediate",
+    "text": "Our kite caught on a branch just as the string snapped. My cousin arrived with a very long ladder.",
+    "wordCount": 19
+  },
+  {
+    "id": "en-stories-v3-19",
+    "language": "en",
+    "title": "The Silent Race",
+    "category": "stories",
+    "difficulty": "intermediate",
+    "text": "We raced across the library on tiptoe. The librarian reached the finish line before either of us.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-stories-v3-20",
+    "language": "en",
+    "title": "An Unusual Ticket",
+    "category": "stories",
+    "difficulty": "intermediate",
+    "text": "My train ticket listed no destination. In the space where a city should be, someone had written Home.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-stories-v3-21",
+    "language": "en",
+    "title": "The Birthday Secret",
+    "category": "stories",
+    "difficulty": "advanced",
+    "text": "Everyone at school knew about the surprise party except Ben. He spent all afternoon trying to get his friends to come to a surprise party for his twin sister.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-stories-v3-22",
+    "language": "en",
+    "title": "Night Delivery",
+    "category": "stories",
+    "difficulty": "advanced",
+    "text": "The baker found a basket of fresh eggs outside every morning. One night she stayed awake to thank the farmer and met a very proud hen instead.",
+    "wordCount": 27
+  },
+  {
+    "id": "en-stories-v3-23",
+    "language": "en",
+    "title": "The Glass Mountain",
+    "category": "stories",
+    "difficulty": "advanced",
+    "text": "From the valley, the mountain looked smooth as glass. Only when Nora reached its foot did she notice the tiny steps, each just wide enough for a single boot.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-stories-v3-24",
+    "language": "en",
+    "title": "The Final Piece",
+    "category": "stories",
+    "difficulty": "advanced",
+    "text": "We searched the floor for the missing piece of the puzzle. Then the cat stood up, stretched, and left us with the last patch of blue sky.",
+    "wordCount": 27
+  },
+  {
+    "id": "en-stories-v3-25",
+    "language": "en",
+    "title": "A Letter from Tomorrow",
+    "category": "stories",
+    "difficulty": "advanced",
+    "text": "The letter carried tomorrow's date and a warning to take the long way home. I did, and met the person who would become my closest friend.",
+    "wordCount": 26
+  },
+  {
+    "id": "en-stories-v3-26",
+    "language": "en",
+    "title": "The Empty Frame",
+    "category": "stories",
+    "difficulty": "advanced",
+    "text": "At the art fair, a child held an empty frame against the sunset. A crowd gathered behind her, waiting for the clouds to turn the perfect shade of pink.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-stories-v3-27",
+    "language": "en",
+    "title": "A Very Small Giant",
+    "category": "stories",
+    "difficulty": "advanced",
+    "text": "The giant bent down to look inside our tent. He was only as tall as my thumb, but he assured us that his village was a very small place.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-stories-v3-28",
+    "language": "en",
+    "title": "The Clockmaker's Gift",
+    "category": "stories",
+    "difficulty": "expert",
+    "text": "When Lina left home, her grandfather gave her a clock with only one hand. It pointed toward the kitchen whenever she felt lonely. Years later, she opened the back and found a folded recipe, a photograph of the two of them, and a note asking her to call.",
+    "wordCount": 48
+  },
+  {
+    "id": "en-stories-v3-29",
+    "language": "en",
+    "title": "An Audience of One",
+    "category": "stories",
+    "difficulty": "expert",
+    "text": "The rain drove everyone from the outdoor concert except a boy in a yellow coat. He stood beneath a tree and clapped after every song. When the band finally packed up, the singer crossed the wet lawn and handed him the list of songs. On the back was an invitation to next week's rehearsal.",
+    "wordCount": 54
+  },
+  {
+    "id": "en-stories-v3-30",
+    "language": "en",
+    "title": "The Island on the Map",
+    "category": "stories",
+    "difficulty": "expert",
+    "text": "Every time we unfolded the map, the island had moved a little farther north. We sailed for days before my sister noticed a faint trail of ink leading off the page. She turned the map over. There, beside the printer's name, a tiny boat was waiting for us.",
+    "wordCount": 48
+  },
+  {
+    "id": "en-education-v3-1",
+    "language": "en",
+    "title": "Book Club",
+    "category": "education",
+    "difficulty": "beginner",
+    "text": "Our club reads one short book each month.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-education-v3-2",
+    "language": "en",
+    "title": "New Words",
+    "category": "education",
+    "difficulty": "beginner",
+    "text": "I write new words on small cards.",
+    "wordCount": 7
+  },
+  {
+    "id": "en-education-v3-3",
+    "language": "en",
+    "title": "Math Class",
+    "category": "education",
+    "difficulty": "beginner",
+    "text": "Two rows of five tiles make ten tiles.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-education-v3-4",
+    "language": "en",
+    "title": "A Good Question",
+    "category": "education",
+    "difficulty": "beginner",
+    "text": "Why does the moon look different each night?",
+    "wordCount": 8
+  },
+  {
+    "id": "en-education-v3-5",
+    "language": "en",
+    "title": "Study Partners",
+    "category": "education",
+    "difficulty": "beginner",
+    "text": "We take turns reading the story out loud.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-education-v3-6",
+    "language": "en",
+    "title": "My First Map",
+    "category": "education",
+    "difficulty": "beginner",
+    "text": "A green line shows the way to school.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-education-v3-7",
+    "language": "en",
+    "title": "Music Lesson",
+    "category": "education",
+    "difficulty": "beginner",
+    "text": "Tap your foot to keep a steady beat.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-education-v3-8",
+    "language": "en",
+    "title": "The Reading Corner",
+    "category": "education",
+    "difficulty": "beginner",
+    "text": "Soft chairs make this corner a good place to read.",
+    "wordCount": 10
+  },
+  {
+    "id": "en-education-v3-9",
+    "language": "en",
+    "title": "Class Project",
+    "category": "education",
+    "difficulty": "beginner",
+    "text": "Our class built a model town from paper.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-education-v3-10",
+    "language": "en",
+    "title": "Drawing Shapes",
+    "category": "education",
+    "difficulty": "beginner",
+    "text": "Can you draw a square inside a circle?",
+    "wordCount": 8
+  },
+  {
+    "id": "en-education-v3-11",
+    "language": "en",
+    "title": "A Simple Outline",
+    "category": "education",
+    "difficulty": "intermediate",
+    "text": "I write one sentence for each main idea before deciding how to arrange the paragraphs in my essay.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-education-v3-12",
+    "language": "en",
+    "title": "The Memory Game",
+    "category": "education",
+    "difficulty": "intermediate",
+    "text": "Close the book and list three things you remember. Open it again to check what you missed.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-education-v3-13",
+    "language": "en",
+    "title": "A Useful Mistake",
+    "category": "education",
+    "difficulty": "intermediate",
+    "text": "My answer looked strange because I had measured the desk in inches and the door in centimeters.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-education-v3-14",
+    "language": "en",
+    "title": "Asking for Help",
+    "category": "education",
+    "difficulty": "intermediate",
+    "text": "When a problem seems confusing, point to the first step you cannot explain and ask about that part.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-education-v3-15",
+    "language": "en",
+    "title": "The Class Library",
+    "category": "education",
+    "difficulty": "intermediate",
+    "text": "Each book in our classroom has a card where readers can leave a short note for the next person.",
+    "wordCount": 19
+  },
+  {
+    "id": "en-education-v3-16",
+    "language": "en",
+    "title": "Practice in Pairs",
+    "category": "education",
+    "difficulty": "intermediate",
+    "text": "One student describes a picture while the other draws it. At the end, they compare the two images.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-education-v3-17",
+    "language": "en",
+    "title": "A Better Example",
+    "category": "education",
+    "difficulty": "intermediate",
+    "text": "Our teacher cut an apple into equal pieces to show why two quarters make the same amount as one half.",
+    "wordCount": 20
+  },
+  {
+    "id": "en-education-v3-18",
+    "language": "en",
+    "title": "Finding the Source",
+    "category": "education",
+    "difficulty": "intermediate",
+    "text": "The article mentioned a survey, so I followed the link to see who answered the questions.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-education-v3-19",
+    "language": "en",
+    "title": "The Quiet Minute",
+    "category": "education",
+    "difficulty": "intermediate",
+    "text": "Before the discussion begins, everyone has a minute to write down an idea they would like to share.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-education-v3-20",
+    "language": "en",
+    "title": "Learning a Tune",
+    "category": "education",
+    "difficulty": "intermediate",
+    "text": "I practice the difficult part slowly until I can play it twice without stopping to find the next note.",
+    "wordCount": 19
+  },
+  {
+    "id": "en-education-v3-21",
+    "language": "en",
+    "title": "Building a Timeline",
+    "category": "education",
+    "difficulty": "advanced",
+    "text": "Write each event on a separate card and arrange the cards in order. Leave space between them for discoveries that change your understanding of what happened next.",
+    "wordCount": 27
+  },
+  {
+    "id": "en-education-v3-22",
+    "language": "en",
+    "title": "Defining a Term",
+    "category": "education",
+    "difficulty": "advanced",
+    "text": "A useful definition often includes an example and a case that falls just outside the boundary. A square is a rectangle, but a rectangle with unequal sides cannot be a square.",
+    "wordCount": 31
+  },
+  {
+    "id": "en-education-v3-23",
+    "language": "en",
+    "title": "Reading a Graph",
+    "category": "education",
+    "difficulty": "advanced",
+    "text": "Start with the labels on both axes. A line that appears to rise sharply may represent a small change if the vertical scale covers only a narrow range.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-education-v3-24",
+    "language": "en",
+    "title": "A Different Explanation",
+    "category": "education",
+    "difficulty": "advanced",
+    "text": "After the demonstration, the teacher asked us to explain the result to a younger student. Choosing familiar words forced us to notice which parts we still found confusing.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-education-v3-25",
+    "language": "en",
+    "title": "Writing for a Reader",
+    "category": "education",
+    "difficulty": "advanced",
+    "text": "My first draft gave directions from the classroom to the gym. A friend followed them and ended up at the pool, so I added a landmark at the second turn.",
+    "wordCount": 30
+  },
+  {
+    "id": "en-education-v3-26",
+    "language": "en",
+    "title": "What Changed?",
+    "category": "education",
+    "difficulty": "advanced",
+    "text": "Our group kept two versions of the report. Comparing the opening paragraphs showed how a more precise question had changed the kind of evidence we needed to collect.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-education-v3-27",
+    "language": "en",
+    "title": "The Value of a Pause",
+    "category": "education",
+    "difficulty": "advanced",
+    "text": "During a lively debate, the chair asked each speaker to summarize the previous argument before replying. Several people discovered that they agreed on more than they had expected.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-education-v3-28",
+    "language": "en",
+    "title": "Testing a Prediction",
+    "category": "education",
+    "difficulty": "expert",
+    "text": "Before rolling a ball down a ramp, each student predicted where it would stop. We marked our guesses with pieces of tape and measured the actual distance three times. The largest surprise came when we replaced the smooth floor with a rug but kept the ramp at the same height.",
+    "wordCount": 50
+  },
+  {
+    "id": "en-education-v3-29",
+    "language": "en",
+    "title": "A Reading Journal",
+    "category": "education",
+    "difficulty": "expert",
+    "text": "For a week, I copied one unfamiliar word from each chapter into a notebook. Next to it, I wrote what I thought it meant and the clues that led me there. Looking up the words later showed me how often a single sentence could support two different interpretations.",
+    "wordCount": 48
+  },
+  {
+    "id": "en-education-v3-30",
+    "language": "en",
+    "title": "The Museum Assignment",
+    "category": "education",
+    "difficulty": "expert",
+    "text": "Our assignment was to choose one object in the museum and write five questions about it. I picked a cracked bowl. By the time I finished asking who made it, how it broke, and why someone repaired it, I had the beginning of a research project.",
+    "wordCount": 46
+  },
+  {
+    "id": "en-travel-v3-1",
+    "language": "en",
+    "title": "On the Ferry",
+    "category": "travel",
+    "difficulty": "beginner",
+    "text": "The white ferry carries us across the bay.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-travel-v3-2",
+    "language": "en",
+    "title": "Hill Town",
+    "category": "travel",
+    "difficulty": "beginner",
+    "text": "Stone steps lead up to the town square.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-travel-v3-3",
+    "language": "en",
+    "title": "Train Window",
+    "category": "travel",
+    "difficulty": "beginner",
+    "text": "We watch green fields pass by the window.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-travel-v3-4",
+    "language": "en",
+    "title": "City Map",
+    "category": "travel",
+    "difficulty": "beginner",
+    "text": "The river runs through the middle of the city.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-travel-v3-5",
+    "language": "en",
+    "title": "A Long Bridge",
+    "category": "travel",
+    "difficulty": "beginner",
+    "text": "Our bus crosses a bridge over the valley.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-travel-v3-6",
+    "language": "en",
+    "title": "Island Path",
+    "category": "travel",
+    "difficulty": "beginner",
+    "text": "A sandy path leads down to the sea.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-travel-v3-7",
+    "language": "en",
+    "title": "At the Station",
+    "category": "travel",
+    "difficulty": "beginner",
+    "text": "Which train goes north from this station?",
+    "wordCount": 7
+  },
+  {
+    "id": "en-travel-v3-8",
+    "language": "en",
+    "title": "Snowy Peaks",
+    "category": "travel",
+    "difficulty": "beginner",
+    "text": "Snow covers the tops of the distant mountains.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-travel-v3-9",
+    "language": "en",
+    "title": "The Harbor",
+    "category": "travel",
+    "difficulty": "beginner",
+    "text": "Fishing boats come back to the harbor at dawn.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-travel-v3-10",
+    "language": "en",
+    "title": "A Local Guide",
+    "category": "travel",
+    "difficulty": "beginner",
+    "text": "Our guide knows every path through the hills.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-travel-v3-11",
+    "language": "en",
+    "title": "Before We Leave",
+    "category": "travel",
+    "difficulty": "intermediate",
+    "text": "Check the departure board again before we leave the cafe. Our train sometimes stops at a different platform.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-travel-v3-12",
+    "language": "en",
+    "title": "At the Equator",
+    "category": "travel",
+    "difficulty": "intermediate",
+    "text": "The equator is an imaginary line around Earth, halfway between the North Pole and the South Pole.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-travel-v3-13",
+    "language": "en",
+    "title": "A River Delta",
+    "category": "travel",
+    "difficulty": "intermediate",
+    "text": "Near the coast, the river divides into several smaller channels that carry water through a broad delta.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-travel-v3-14",
+    "language": "en",
+    "title": "The Scenic Route",
+    "category": "travel",
+    "difficulty": "intermediate",
+    "text": "We took the slower road along the coast and stopped twice to watch the waves break against the cliffs.",
+    "wordCount": 19
+  },
+  {
+    "id": "en-travel-v3-15",
+    "language": "en",
+    "title": "High Above Town",
+    "category": "travel",
+    "difficulty": "intermediate",
+    "text": "From the cable car, the narrow streets below looked like pale ribbons winding between the red roofs.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-travel-v3-16",
+    "language": "en",
+    "title": "A Shared Border",
+    "category": "travel",
+    "difficulty": "intermediate",
+    "text": "For much of its length, the river forms a natural boundary between the two regions.",
+    "wordCount": 15
+  },
+  {
+    "id": "en-travel-v3-17",
+    "language": "en",
+    "title": "A Useful Phrase",
+    "category": "travel",
+    "difficulty": "intermediate",
+    "text": "Learning how to ask for directions helped us find a little museum tucked away behind the market.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-travel-v3-18",
+    "language": "en",
+    "title": "Reading the Scale",
+    "category": "travel",
+    "difficulty": "intermediate",
+    "text": "On this map, one centimeter represents a kilometer, so the two villages are about six kilometers apart.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-travel-v3-19",
+    "language": "en",
+    "title": "A Day in Port",
+    "category": "travel",
+    "difficulty": "intermediate",
+    "text": "We had just enough time to walk around the harbor and buy fresh fruit before the ship sailed.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-travel-v3-20",
+    "language": "en",
+    "title": "Crossing the Plain",
+    "category": "travel",
+    "difficulty": "intermediate",
+    "text": "The road runs straight for miles across the plain before turning sharply toward a gap in the hills.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-travel-v3-21",
+    "language": "en",
+    "title": "A Mountain Pass",
+    "category": "travel",
+    "difficulty": "advanced",
+    "text": "The road climbs through a series of tight bends to reach the pass. Beyond the ridge, the land slopes gently toward a lake surrounded by small farms.",
+    "wordCount": 27
+  },
+  {
+    "id": "en-travel-v3-22",
+    "language": "en",
+    "title": "Mapping a Journey",
+    "category": "travel",
+    "difficulty": "advanced",
+    "text": "We traced our route on a paper map each evening. By the end of the trip, a thin red line connected seven towns, three islands, and a surprising number of bakeries.",
+    "wordCount": 31
+  },
+  {
+    "id": "en-travel-v3-23",
+    "language": "en",
+    "title": "A Changing Landscape",
+    "category": "travel",
+    "difficulty": "advanced",
+    "text": "At the foot of the mountain, orange trees lined the road. Higher up, the orchards gave way to pine forests and then to open slopes covered in short grass.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-travel-v3-24",
+    "language": "en",
+    "title": "The Shape of a Coast",
+    "category": "travel",
+    "difficulty": "advanced",
+    "text": "A sheltered bay can offer calm water even when waves strike the nearby headland. From the cliff path, we could see both conditions at the same time.",
+    "wordCount": 27
+  },
+  {
+    "id": "en-travel-v3-25",
+    "language": "en",
+    "title": "Two Ways Across",
+    "category": "travel",
+    "difficulty": "advanced",
+    "text": "The bridge adds several kilometers to the journey, while the ferry crosses the river in ten minutes. On a busy weekend, the queue for the ferry can change that calculation.",
+    "wordCount": 30
+  },
+  {
+    "id": "en-travel-v3-26",
+    "language": "en",
+    "title": "Time Zones",
+    "category": "travel",
+    "difficulty": "advanced",
+    "text": "Our flight left in the evening and landed early the next morning. To work out how long we had actually traveled, we first converted both times to the same time zone.",
+    "wordCount": 31
+  },
+  {
+    "id": "en-travel-v3-27",
+    "language": "en",
+    "title": "Lines of Height",
+    "category": "travel",
+    "difficulty": "advanced",
+    "text": "On a contour map, each line joins points at the same elevation. Closely spaced lines indicate a steep slope, which helped us choose a gentler route to the lookout.",
+    "wordCount": 29
+  },
+  {
+    "id": "en-travel-v3-28",
+    "language": "en",
+    "title": "A City in Layers",
+    "category": "travel",
+    "difficulty": "expert",
+    "text": "From the tower, we could trace the growth of the city. Narrow lanes curved around the old harbor, wider streets formed a grid beyond the former walls, and a railway cut across the newer districts. Our guide pointed out a strip of parkland where the walls once stood.",
+    "wordCount": 48
+  },
+  {
+    "id": "en-travel-v3-29",
+    "language": "en",
+    "title": "Finding the River's Source",
+    "category": "travel",
+    "difficulty": "expert",
+    "text": "The river beside our hotel was wide enough for cargo boats. Two days of travel upstream took us to a valley where we could cross it on a wooden footbridge. Higher still, several small streams met beneath a waterfall, and our map gave each stream a different name.",
+    "wordCount": 48
+  },
+  {
+    "id": "en-travel-v3-30",
+    "language": "en",
+    "title": "A Map for Walkers",
+    "category": "travel",
+    "difficulty": "expert",
+    "text": "The city map showed a short route between the station and our hotel, but it left out a staircase of nearly 100 steps. A map designed for pedestrians marked the stairs, a public lift, and a longer path beside the canal. With two heavy suitcases, we chose the path.",
+    "wordCount": 49
+  },
+  {
+    "id": "en-advanced-v3-1",
+    "language": "en",
+    "title": "Quick Check",
+    "category": "advanced",
+    "difficulty": "beginner",
+    "text": "Did Zoe pack the six blue boxes?",
+    "wordCount": 7
+  },
+  {
+    "id": "en-advanced-v3-2",
+    "language": "en",
+    "title": "Gate Number",
+    "category": "advanced",
+    "difficulty": "beginner",
+    "text": "Meet me at Gate 7 before noon.",
+    "wordCount": 7
+  },
+  {
+    "id": "en-advanced-v3-3",
+    "language": "en",
+    "title": "Exact Change",
+    "category": "advanced",
+    "difficulty": "beginner",
+    "text": "The ticket costs $5 for a return trip.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-advanced-v3-4",
+    "language": "en",
+    "title": "Double Letters",
+    "category": "advanced",
+    "difficulty": "beginner",
+    "text": "The little kitten fell asleep on a pillow.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-advanced-v3-5",
+    "language": "en",
+    "title": "Two Choices",
+    "category": "advanced",
+    "difficulty": "beginner",
+    "text": "Would you like juice, water, or tea?",
+    "wordCount": 7
+  },
+  {
+    "id": "en-advanced-v3-6",
+    "language": "en",
+    "title": "Short Reply",
+    "category": "advanced",
+    "difficulty": "beginner",
+    "text": "No, I can't join you at six.",
+    "wordCount": 7
+  },
+  {
+    "id": "en-advanced-v3-7",
+    "language": "en",
+    "title": "Jazz Night",
+    "category": "advanced",
+    "difficulty": "beginner",
+    "text": "Max plays jazz every Friday at the cafe.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-advanced-v3-8",
+    "language": "en",
+    "title": "The Red Label",
+    "category": "advanced",
+    "difficulty": "beginner",
+    "text": "Box 12 has a red label on top.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-advanced-v3-9",
+    "language": "en",
+    "title": "Clock Face",
+    "category": "advanced",
+    "difficulty": "beginner",
+    "text": "At 8:30, the bell rings twice for breakfast.",
+    "wordCount": 8
+  },
+  {
+    "id": "en-advanced-v3-10",
+    "language": "en",
+    "title": "A Quoted Word",
+    "category": "advanced",
+    "difficulty": "beginner",
+    "text": "The sign on the door says \"Quiet\" in green.",
+    "wordCount": 9
+  },
+  {
+    "id": "en-advanced-v3-11",
+    "language": "en",
+    "title": "Order Details",
+    "category": "advanced",
+    "difficulty": "intermediate",
+    "text": "Please deliver 3 large envelopes, 12 black pens, and a box of paper clips to Room 204.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-advanced-v3-12",
+    "language": "en",
+    "title": "Quick Quiz",
+    "category": "advanced",
+    "difficulty": "intermediate",
+    "text": "Which word starts with a B, contains three consecutive pairs of double letters, and describes someone who keeps financial records?",
+    "wordCount": 20
+  },
+  {
+    "id": "en-advanced-v3-13",
+    "language": "en",
+    "title": "A Tricky Address",
+    "category": "advanced",
+    "difficulty": "intermediate",
+    "text": "The parcel for 18 West Avenue went to 81 West Avenue, just beyond the railway crossing.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-advanced-v3-14",
+    "language": "en",
+    "title": "Final Score",
+    "category": "advanced",
+    "difficulty": "intermediate",
+    "text": "With 12 seconds left, Maya scored the final point and gave her team a narrow 67-66 victory.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-advanced-v3-15",
+    "language": "en",
+    "title": "The Editor's Note",
+    "category": "advanced",
+    "difficulty": "intermediate",
+    "text": "My editor circled the phrase \"very unique\" and asked whether the first word added anything useful.",
+    "wordCount": 16
+  },
+  {
+    "id": "en-advanced-v3-16",
+    "language": "en",
+    "title": "Two Measurements",
+    "category": "advanced",
+    "difficulty": "intermediate",
+    "text": "Cut a strip of paper 18.5 cm long and 4 cm wide, then fold it neatly in half.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-advanced-v3-17",
+    "language": "en",
+    "title": "Concert Schedule",
+    "category": "advanced",
+    "difficulty": "intermediate",
+    "text": "Doors open at 6:45 PM, the quartet begins at 7:15 PM, and the last bus leaves at 10.",
+    "wordCount": 18
+  },
+  {
+    "id": "en-advanced-v3-18",
+    "language": "en",
+    "title": "A Mixed List",
+    "category": "advanced",
+    "difficulty": "intermediate",
+    "text": "For tomorrow's trip, pack a raincoat, two T-shirts, a pocket-sized notebook, and your favorite pencil.",
+    "wordCount": 15
+  },
+  {
+    "id": "en-advanced-v3-19",
+    "language": "en",
+    "title": "A Spare Seat",
+    "category": "advanced",
+    "difficulty": "intermediate",
+    "text": "Is seat 16B free? My boarding pass says 16D, but I'd prefer to sit beside my sister.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-advanced-v3-20",
+    "language": "en",
+    "title": "The Book Title",
+    "category": "advanced",
+    "difficulty": "intermediate",
+    "text": "We named our exhibition \"Ink & Paper\" because every piece began with a sketch in a notebook.",
+    "wordCount": 17
+  },
+  {
+    "id": "en-advanced-v3-21",
+    "language": "en",
+    "title": "Three Similar Codes",
+    "category": "advanced",
+    "difficulty": "advanced",
+    "text": "The labels on the drawers read AX-104, AX-140, and XA-104. Before putting the parts away, compare the letters as carefully as you compare the numbers.",
+    "wordCount": 25
+  },
+  {
+    "id": "en-advanced-v3-22",
+    "language": "en",
+    "title": "Printing Instructions",
+    "category": "advanced",
+    "difficulty": "advanced",
+    "text": "The first proof looked sharp at 100% magnification, but the smallest captions were difficult to read on paper. Could you increase the type size from 9 to 11 points?",
+    "wordCount": 29
+  },
+  {
+    "id": "en-advanced-v3-23",
+    "language": "en",
+    "title": "A Question of Ownership",
+    "category": "advanced",
+    "difficulty": "advanced",
+    "text": "The sign outside the lounge used to say \"Driver's Room\" when the company had one driver. Now that six drivers share it, where should the apostrophe go?",
+    "wordCount": 27
+  },
+  {
+    "id": "en-advanced-v3-24",
+    "language": "en",
+    "title": "An Unexpected Discount",
+    "category": "advanced",
+    "difficulty": "advanced",
+    "text": "The jacket's original price was $80. A 25% discount brought it down to $60, and a gift card covered another $15. How much did the customer pay in cash?",
+    "wordCount": 29
+  },
+  {
+    "id": "en-advanced-v3-25",
+    "language": "en",
+    "title": "The Archive Index",
+    "category": "advanced",
+    "difficulty": "advanced",
+    "text": "Each folder follows a simple naming rule. Start with the date in year-month-day order, add a short description, and finish with a version number, as in 2025-03-08_notes_v2.",
+    "wordCount": 27
+  },
+  {
+    "id": "en-advanced-v3-26",
+    "language": "en",
+    "title": "A Careful Correction",
+    "category": "advanced",
+    "difficulty": "advanced",
+    "text": "The flyer promised a 30-minute walk from the station, which surprised the guide. After checking the route, she changed \"30 minutes\" to \"3 minutes\" and printed fresh copies.",
+    "wordCount": 28
+  },
+  {
+    "id": "en-advanced-v3-27",
+    "language": "en",
+    "title": "One More Rehearsal",
+    "category": "advanced",
+    "difficulty": "advanced",
+    "text": "When the director shouted \"Freeze!\" every actor stood perfectly still except the one playing a clock. His left arm kept ticking toward the number 12.",
+    "wordCount": 25
+  },
+  {
+    "id": "en-advanced-v3-28",
+    "language": "en",
+    "title": "A Precise Timetable",
+    "category": "advanced",
+    "difficulty": "expert",
+    "text": "Our itinerary lists 3 stops before lunch. The first, a 20-minute visit to the old mill, begins at 9:05 AM. The second includes a 1.5 km walk beside the river. If we reach the third stop by 11:40 AM, we'll have time to explore the market before it closes.",
+    "wordCount": 49
+  },
+  {
+    "id": "en-advanced-v3-29",
+    "language": "en",
+    "title": "The Revised Invoice",
+    "category": "advanced",
+    "difficulty": "expert",
+    "text": "Invoice KT-208 lists 24 notebooks at $2.50 each, plus $8 for delivery. The original order was for 30 notebooks, so the customer asked about the difference. \"Six are still on the way,\" the supplier explained. A second invoice will cover the remaining books without adding another delivery charge.",
+    "wordCount": 48
+  },
+  {
+    "id": "en-advanced-v3-30",
+    "language": "en",
+    "title": "A Typist's Challenge",
+    "category": "advanced",
+    "difficulty": "expert",
+    "text": "Set a timer for 60 seconds and copy this line exactly once. \"At 7:42, Quinn exchanged 5 blue tickets for 3 green ones.\" When you finish, check the capital letters, the comma after the time, and the final period inside the quotation marks. Which detail was easiest to miss?",
+    "wordCount": 49
+  }
+]
