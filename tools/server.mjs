@@ -1,5 +1,6 @@
 import { once } from "node:events";
 import { headers } from "./headers.mjs";
+import { gzipSync } from "node:zlib";
 import http from "node:http";
 import { readFileSync, readdirSync } from "node:fs";
 import { extname, join } from "node:path";
@@ -21,6 +22,7 @@ export function serve(port = 0, root = "dist") {
     if (!type) continue;
     const path = "/" + file.replaceAll("\\", "/");
     const resource = { type, body: readFileSync(join(root, file)) };
+    if (type !== "image/png" && resource.body.length > 1024) resource.gzip = gzipSync(resource.body);
     files.set(path, resource);
     if (path.endsWith("/index.html")) files.set(path.slice(0, -10), resource);
   }
@@ -34,12 +36,21 @@ export function serve(port = 0, root = "dist") {
       }
       const resource = files.get(path) || files.get("/404.html");
       if (!resource) return res.writeHead(404, headers).end();
+      const gzip =
+        resource.gzip &&
+        (req.headers["accept-encoding"] || "").split(",").some((entry) => {
+          const [name, quality] = entry.trim().split(/\s*;\s*q=/i);
+          return name.toLowerCase() === "gzip" && (quality === undefined || Number(quality) > 0);
+        });
+      const body = gzip ? resource.gzip : resource.body;
       res.writeHead(files.has(path) ? 200 : 404, {
         ...headers,
         "Content-Type": resource.type + (resource.type.startsWith("text/") ? "; charset=utf-8" : ""),
-        "Content-Length": resource.body.length,
+        Vary: "Accept-Encoding",
+        ...(gzip ? { "Content-Encoding": "gzip" } : {}),
+        "Content-Length": body.length,
       });
-      res.end(resource.body);
+      res.end(body);
     })
     .listen(port, "127.0.0.1");
 }

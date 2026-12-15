@@ -18,6 +18,7 @@ test("all sitemap routes, robots, libraries and social image over loopback", asy
     "library/ar.json",
     "share.png",
     "script.js",
+    "settings.js",
     "core.js",
     "style.css",
     "reader.css",
@@ -36,5 +37,13 @@ test("protected preview headers, correct relative links and missing pages", asyn
   const home = await request.head("/");
   expect(home.headers()["content-security-policy"]).toContain("script-src 'self'");
   expect(home.headers()["x-frame-options"]).toBe("DENY");
+  const compressed = await request.get("/script.js", { headers: { "Accept-Encoding": "gzip" } });
+  const plain = await request.get("/script.js", { headers: { "Accept-Encoding": "gzip;q=0, identity" } });
+  expect(compressed.headers()["content-encoding"]).toBe("gzip");
+  expect(plain.headers()["content-encoding"]).toBeUndefined();
+  expect(await compressed.text()).toEqual(await plain.text());
+  expect(Number(compressed.headers()["content-length"])).toBeLessThan(
+    Number(plain.headers()["content-length"]),
+  );
   expect((await request.post("/")).status()).toBe(405);
 });

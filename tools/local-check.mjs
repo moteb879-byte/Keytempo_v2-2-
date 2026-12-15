@@ -143,7 +143,7 @@ try {
     )
       continue;
     const scores = categories.map((k) => Math.round(data.scores[k] * 100));
-    report.pages.push({ route, scores, html: file + ".html" });
+    report.pages.push({ route, scores, metrics: data.metrics, html: file + ".html" });
   }
   report.lighthouse = report.pages.some((p) => p.scores.some((n) => n < 95))
     ? "FAIL"
@@ -157,6 +157,34 @@ try {
 }
 report.finished = new Date().toISOString();
 const ok = !report.error && [report.preview, report.playwright, report.lighthouse].every((v) => v === "PASS");
+const baseline = JSON.parse(readFileSync("docs/lighthouse-before.json", "utf8"));
+const home = report.pages.find((p) => p.route === "/");
+const metrics = {
+  "first-contentful-paint": "FCP (ms)",
+  "largest-contentful-paint": "LCP (ms)",
+  "speed-index": "Speed Index (ms)",
+  "total-blocking-time": "TBT (ms)",
+  "cumulative-layout-shift": "CLS",
+};
+const compare = (name, before, after) => {
+  const format = (value) => (Number.isFinite(value) ? Number(value.toFixed(3)) : "—");
+  return ["", name, format(before), format(after), format(after - before), ""].join(" | ");
+};
+const comparison = [
+  "",
+  "## مقارنة الرئيسية مع الجولة المحلية السابقة",
+  "",
+  "| المؤشر | قبل | بعد | الفرق |",
+  "|---|---|---|---|",
+  ...["Performance", "Accessibility", "Best Practices", "SEO"].map((name, i) =>
+    compare(name, baseline.pages[0].scores[i], home?.scores[i]),
+  ),
+  ...Object.entries(metrics).map(([key, name]) =>
+    compare(name, baseline.pages[0].metrics[key], home?.metrics?.[key]),
+  ),
+  "",
+  "تشير الشرطة إلى قياس غير متاح. القيم الزمنية بالمللي ثانية، وCLS بلا وحدة.",
+];
 const lines = [
   "# Keytempo V3.0 · التحقق المحلي",
   "",
@@ -175,6 +203,7 @@ const lines = [
   ...report.pages.map((p) => "| " + p.route + " | " + p.scores.join(" | ") + " |"),
   "",
   report.pages.length < 3 ? "لم تكتمل القياسات الثلاثة. راجع lighthouse.log." : "",
+  ...comparison,
   report.error || "",
   ok
     ? "اجتازت هذه النسخة اختبارات المتصفح المحلية. لا يشمل ذلك اعتماد النطاق أو النشر."
@@ -184,8 +213,9 @@ const lines = [
   "",
 ].join("\n");
 write("summary.json", report);
-writeFileSync(join(dir, "REPORT.md"), lines);
-writeFileSync(join(parent, "LATEST.md"), lines);
+// Windows PowerShell 5.1 detects UTF-8 automatically when the file has a BOM.
+writeFileSync(join(dir, "REPORT.md"), "\uFEFF" + lines);
+writeFileSync(join(parent, "LATEST.md"), "\uFEFF" + lines);
 console.log(
   "Playwright " + report.playwright + " | Lighthouse " + report.lighthouse + " | Preview " + report.preview,
 );

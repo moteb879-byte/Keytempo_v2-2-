@@ -37,7 +37,21 @@ const write = (path, body) => {
 const pages = JSON.parse(read("content/pages.json"));
 
 const urls = [];
-const index = read("index.html");
+// The two starting prompts are generated from the canonical rows, never a duplicate source.
+const starters = Object.fromEntries(
+  ["en", "ar"].map((lang) => {
+    const [row] = JSON.parse(read("library/" + lang + ".json"));
+    if (row.id !== lang + "-market") throw Error("Review the default passage");
+    return [lang, row];
+  }),
+);
+const index = read("index.html").replace(
+  "</head>",
+  () =>
+    '<script type="application/json" id="starter-passages">' +
+    JSON.stringify(starters).replaceAll("<", "\\u003c") +
+    "</script>\n  </head>",
+);
 const brand = index.match(/<div class="brand"[^>]*>([\s\S]+?)<\/div>/)[1];
 const icon = index.match(/<link\s+rel="icon"[^>]+>/)[0];
 
@@ -117,6 +131,7 @@ for (const file of [
   "reader.css",
   "core.js",
   "script.js",
+  "settings.js",
   "share.png",
   "manifest.webmanifest",
   "icon-192.png",
@@ -125,7 +140,20 @@ for (const file of [
   "library/ar.json",
 ])
   if (file.endsWith(".json")) write(file, JSON.stringify(JSON.parse(read(file))));
-  else {
+  else if (file.endsWith(".css")) {
+    const css = read(file)
+      .replace(/\/\*[\s\S]*?\*\//g, " ")
+      .replace(/\s*\n\s*/g, " ")
+      .replace(/\s*([{};,])\s*/g, "$1");
+    write(file, css);
+  } else if (file.endsWith(".js")) {
+    // Keep line numbers for diagnostics. Preserve indentation for multiline strings.
+    const js = read(file);
+    write(
+      file,
+      js.includes(String.fromCharCode(96)) || /\\\r?\n/.test(js) ? js : js.replace(/^[ \t]+/gm, ""),
+    );
+  } else {
     generated.add(file);
     copyFileSync(file, "dist/" + file);
   }

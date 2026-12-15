@@ -1,0 +1,127 @@
+{
+  "run": "2026-12-14T16-10-50-924Z-19560",
+  "source": "a58d80c",
+  "version": "13.8.0",
+  "pages": [
+    {
+      "route": "/",
+      "scores": [
+        72,
+        100,
+        88,
+        100
+      ],
+      "metrics": {
+        "first-contentful-paint": 1056.998,
+        "largest-contentful-paint": 2605.4970000000003,
+        "speed-index": 1714.8085853346397,
+        "total-blocking-time": 1252.5000000000005,
+        "cumulative-layout-shift": 0
+      }
+    },
+    {
+      "route": "/ar/library/",
+      "scores": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "metrics": {
+        "first-contentful-paint": 1201.218,
+        "largest-contentful-paint": 1201.218,
+        "speed-index": 1201.218,
+        "total-blocking-time": 0,
+        "cumulative-layout-shift": 0
+      }
+    },
+    {
+      "route": "/en/accuracy/",
+      "scores": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "metrics": {
+        "first-contentful-paint": 1201.4367,
+        "largest-contentful-paint": 1201.4367,
+        "speed-index": 1201.4367,
+        "total-blocking-time": 0,
+        "cumulative-layout-shift": 0
+      }
+    }
+  ],
+  "mainThread": [
+    {
+      "group": "styleLayout",
+      "groupLabel": "Style & Layout",
+      "duration": 1652.556
+    },
+    {
+      "group": "other",
+      "groupLabel": "Other",
+      "duration": 809.0159999999987
+    },
+    {
+      "group": "scriptEvaluation",
+      "groupLabel": "Script Evaluation",
+      "duration": 455.3
+    },
+    {
+      "group": "paintCompositeRender",
+      "groupLabel": "Rendering",
+      "duration": 222.00400000000002
+    },
+    {
+      "group": "parseHTML",
+      "groupLabel": "Parse HTML & CSS",
+      "duration": 48.564
+    },
+    {
+      "group": "scriptParseCompile",
+      "groupLabel": "Script Parsing & Compilation",
+      "duration": 39.07600000000001
+    }
+  ],
+  "forcedLayout": [
+    {
+      "line": 315,
+      "duration": 14.414
+    },
+    {
+      "line": 813,
+      "duration": 182.141
+    }
+  ],
+  "failedBestPractices": [
+    "paste-preventing-inputs"
+  ],
+  "resources": [
+    {
+      "path": "/",
+      "bytes": 21200,
+      "transfer": 21791
+    },
+    {
+      "path": "/style.css",
+      "bytes": 46764,
+      "transfer": 47354
+    },
+    {
+      "path": "/core.js",
+      "bytes": 7061,
+      "transfer": 7657
+    },
+    {
+      "path": "/script.js",
+      "bytes": 114728,
+      "transfer": 115326
+    },
+    {
+      "path": "/library/en.json",
+      "bytes": 83936,
+      "transfer": 84519
+    }
+  ]
+}

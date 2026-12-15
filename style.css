@@ -517,7 +517,8 @@ body[data-phase="done"] .status-dot {
   text-decoration: underline;
   text-decoration-thickness: 1px;
 }
-.caret {
+.caret,
+body[data-phase="ready"] .word-track > .word:first-child::before {
   pointer-events: none;
   position: absolute;
   top: 0;
@@ -529,6 +530,16 @@ body[data-phase="done"] .status-dot {
   box-shadow: 0 0 8px var(--halo, #f59e0b25);
   transition: transform 74ms cubic-bezier(0.2, 0.7, 0.25, 1);
   animation: caret-blink 1.15s steps(1, end) infinite;
+}
+body[data-phase="ready"] #caret {
+  visibility: hidden;
+}
+body[data-phase="ready"] .word-track > .word:first-child::before {
+  content: "";
+  left: auto;
+  inset-inline-start: -1.25px;
+  top: calc((var(--line-height) - 1.07em) / 2);
+  transition: none;
 }
 .caret.moving {
   animation: none;

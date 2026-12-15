@@ -41,10 +41,14 @@ try {
     const scores = Object.fromEntries(categories.map((k) => [k, lhr.categories[k].score]));
     if (!Object.values(scores).every(Number.isFinite)) throw Error("Missing scores");
     const metrics = Object.fromEntries(
-      ["largest-contentful-paint", "cumulative-layout-shift", "total-blocking-time"].map((k) => [
-        k,
-        lhr.audits[k].numericValue,
-      ]),
+      [
+        "first-contentful-paint",
+        "largest-contentful-paint",
+        "speed-index",
+        "cumulative-layout-shift",
+        "total-blocking-time",
+        "mainthread-work-breakdown",
+      ].map((k) => [k, lhr.audits[k].numericValue]),
     );
     const issues = Object.values(lhr.audits)
       .filter((a) => a.score !== null && a.score < 1)

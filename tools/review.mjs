@@ -49,6 +49,10 @@ try {
     const rows = JSON.parse(readFileSync("library/" + lang + ".json", "utf8"));
     await page.goto(root + "/?lang=" + lang + "&mode=readyTexts");
     await page.waitForSelector(".word");
+    // The full catalog and picker code are loaded on first use.
+    await page.click("#library");
+    await page.waitForSelector("#passage-choice");
+    await page.keyboard.press("Escape");
     let verified = 0;
     for (let i = 0; i < rows.length; i += 20) {
       verified += await page.evaluate(

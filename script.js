@@ -177,6 +177,7 @@
     const normalized = text
       .replace(/[\uFB50-\uFDFF\uFE70-\uFEFC]/gu, (c) => c.normalize("NFKC"))
       .normalize("NFC");
+    if (/^[\x20-\x7e]+$/.test(normalized)) return normalized.split("");
     if (segmenter) return Array.from(segmenter.segment(normalized), (part) => part.segment);
     const result = [];
     for (const ch of normalized) {
@@ -311,9 +312,12 @@
     $("sound-control").disabled = !WebAudio;
     $("sound-control").title = copy[language][WebAudio ? "keySound" : "soundUnavailable"];
     $("sound-symbol").setAttribute("href", settings.sound ? "#i-volume" : "#i-mute");
-    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement)
-      .getPropertyValue("--page")
-      .trim();
+    // Mirror the three --page tokens without forcing style calculation mid-render.
+    document.querySelector('meta[name="theme-color"]').content = {
+      slate: "#151622",
+      paper: "#f5f1e8",
+      terminal: "#000000",
+    }[settings.theme];
   }
   function saveSettings() {
     displaySettings();
@@ -426,7 +430,13 @@
     return lastDrawnWord;
   }
 
+  let keyboardLanguage;
   function buildKeyboard() {
+    if (keyboardLanguage === language) {
+      for (const key of keyEls.values()) key.classList.remove("pressed", "bad");
+      return;
+    }
+    keyboardLanguage = language;
     keyEls.clear();
     keyForCharacter.clear();
     nextKeys = [];
@@ -480,7 +490,13 @@
     );
   }
 
+  let localized;
   function localize() {
+    if (localized === language) {
+      displaySettings();
+      return;
+    }
+    localized = language;
     const strings = copy[language];
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
@@ -543,10 +559,7 @@
       const base = document.createElement("span");
       const node = document.createTextNode(text);
       base.append(node);
-      const prefix = document.createElement("span");
-      const suffix = document.createElement("span");
-      prefix.className = suffix.className = "suffix";
-      element.append(prefix, base, suffix);
+      element.append(base);
       if (passageStream && words.length) {
         // A visual paragraph break takes one ordinary Space, just like any word boundary.
         fragment.append(startsParagraph ? document.createElement("br") : document.createTextNode(" "));
@@ -561,8 +574,8 @@
         element,
         base,
         node,
-        prefix,
-        suffix,
+        prefix: null,
+        suffix: null,
         runs: [{ node, end: text.length, start: 0 }],
         ranges: [],
         stamp: "",
@@ -694,11 +707,19 @@
       letters.length || stray || submitted ? Number(submitted) + "|" + stray + "|" + letters.join("") : "";
     if (word.stamp === stamp) return;
     word.stamp = stamp;
-    word.prefix.textContent = "·".repeat(Math.min(3, stray));
+    if (stray && !word.prefix) {
+      word.prefix = element("span", "suffix");
+      word.element.prepend(word.prefix);
+    }
+    if (word.prefix) word.prefix.textContent = "·".repeat(Math.min(3, stray));
     const extra = letters.slice(word.glyphs.length);
     // Bound the visible overrun so one long typo cannot push the caret off a phone screen.
     const visibleExtra = extra.length > 5 ? ["…", ...extra.slice(-4)] : extra;
-    word.suffix.textContent = visibleExtra.join("");
+    if (visibleExtra.length && !word.suffix) {
+      word.suffix = element("span", "suffix");
+      word.element.append(word.suffix);
+    }
+    if (word.suffix) word.suffix.textContent = visibleExtra.join("");
     word.extraStops = [0];
     for (const g of visibleExtra) word.extraStops.push(word.extraStops.at(-1) + g.length);
 
@@ -741,6 +762,7 @@
   }
 
   function cursorLocation() {
+    if (state.phase === "ready") return { index: 0, offset: 0 };
     const end = capture.selectionDirection === "backward" ? capture.selectionStart : capture.selectionEnd;
     if (end === capture.value.length || composing) {
       const index = state.records.length - 1;
@@ -810,6 +832,12 @@
     const combo = pending ? "" : word.glyphs.slice(offset, offset + 2).join("");
     showNextKey(keyForCharacter.has(combo) ? combo : nextGlyph || " ");
 
+    // At rest the caret is anchored by CSS to the first word, including RTL.
+    // Measure ranges only when the input actually moves.
+    if (state.phase === "ready") {
+      paintAids(index, offset, 0);
+      return;
+    }
     const line = word.element.getBoundingClientRect();
     const rowTop = line.top - track.getBoundingClientRect().top;
     let cursorTop = rowTop;
@@ -914,9 +942,15 @@
       state.restStart !== null
         ? tr("rest") + " " + digits(Math.max(0, Math.ceil((2000 - now + state.restStart) / 1000)))
         : durationText(state.timed ? Math.ceil(remaining) : Math.floor(elapsed));
-    $("meter").hidden = !state.timed;
-    $("clock").parentElement.setAttribute("aria-label", tr(state.timed ? "timeLeft" : "elapsed"));
-    $("keyboard").closest("section").hidden = prefs.hideAt > 0 && elapsed >= 1 && wpm(elapsed) > prefs.hideAt;
+    if (state.lit === -1) {
+      $("meter").hidden = !state.timed;
+      $("clock").parentElement.setAttribute("aria-label", tr(state.timed ? "timeLeft" : "elapsed"));
+    }
+    const hideKeyboard = prefs.hideAt > 0 && elapsed >= 1 && wpm(elapsed) > prefs.hideAt;
+    if (state.keyboardHidden !== hideKeyboard) {
+      $("keyboard").closest("section").hidden = hideKeyboard;
+      state.keyboardHidden = hideKeyboard;
+    }
     if (state.phase === "running" && state.restStart === null) pace(now, elapsed);
     if (prefs.format === "burst" && state.phase !== "done")
       $("description").textContent = tr("round") + " " + digits(state.round) + " / " + digits(5);
@@ -1062,8 +1096,9 @@
   }
 
   function reset(focus = true) {
-    if (!library.has(language)) return;
-    if (["custom", "targeted"].includes(prefs.format) || !localVoice()) prefs.dict = false;
+    if (!library.has(language) && !starters[language]) return;
+    pasteSelection = null;
+    if (prefs.dict && (["custom", "targeted"].includes(prefs.format) || !localVoice())) prefs.dict = false;
     $("notice").textContent = "";
     $("history-content").replaceChildren();
     $("diagnostics").replaceChildren();
@@ -1167,7 +1202,11 @@
         (language === "ar" && selected.wordCount <= 10 ? "كلمات" : tr("wordUnit"));
       $("passage-progress").max = graphemes(selected.text).length;
       $("passage-progress").value = 0;
-      if (Tempo.filter(library.get(language), filters[language]).length <= 1) $("next-text").hidden = true;
+      if (
+        Object.keys(filters[language]).length &&
+        Tempo.filter(library.get(language), filters[language]).length <= 1
+      )
+        $("next-text").hidden = true;
     }
     $("try-again").querySelector("span").textContent = tr(
       state.passageWords && !$("next-text").hidden ? "nextText" : "tryAgain",
@@ -1175,8 +1214,8 @@
     ensureWords(state.passageWords?.length ?? 64);
     updateReadouts();
     jumpCaret = true;
-    if (focus) capture.focus({ preventScroll: true });
     paint();
+    if (focus) capture.focus({ preventScroll: true });
   }
 
   const finePointer = () => matchMedia("(pointer: fine)").matches;
@@ -1287,7 +1326,19 @@
   capture.addEventListener("blur", () => {
     physicalDelete = false;
   });
+  // Pasting supplies a new practice prompt. It never counts as timed keystrokes.
+  let pasteSelection;
+  capture.addEventListener("paste", () => {
+    pasteSelection = [capture.selectionStart, capture.selectionEnd];
+    setTimeout(() => {
+      pasteSelection = null;
+    }, 0);
+  });
   capture.addEventListener("beforeinput", (event) => {
+    if (event.inputType.startsWith("insertFromPaste")) {
+      pasteSelection = [capture.selectionStart, capture.selectionEnd];
+      return;
+    }
     if (
       state.restStart !== null ||
       (prefs.lockDelete && event.inputType.startsWith("delete")) ||
@@ -1297,7 +1348,7 @@
             capture.selectionEnd === capture.selectionStart &&
             event.inputType.endsWith("Backward")))) ||
       timeIsUp() ||
-      /^(insertFromPaste|insertFromDrop|insertFromYank|insertLineBreak|insertParagraph)/.test(event.inputType)
+      /^(insertFromDrop|insertFromYank|insertLineBreak|insertParagraph)/.test(event.inputType)
     ) {
       event.preventDefault();
       return;
@@ -1329,6 +1380,19 @@
     }
   });
   capture.addEventListener("input", (event) => {
+    if (event.inputType?.startsWith("insertFromPaste") || pasteSelection) {
+      const [from, to] = pasteSelection || [0, state.raw.length];
+      const text = event.data ?? capture.value.slice(from, capture.value.length - (state.raw.length - to));
+      pasteSelection = null;
+      capture.value = state.raw;
+      capture.setSelectionRange(from, to);
+      editHint = null;
+      if (text.trim() && !timeIsUp()) {
+        revealControls();
+        showSettings(false, text.slice(0, 5000));
+      }
+      return;
+    }
     if (!event.isComposing) consumeInput();
   });
   capture.addEventListener("compositionstart", () => {
@@ -1341,7 +1405,7 @@
     composing = false;
     consumeInput();
   });
-  for (const type of ["paste", "drop"]) capture.addEventListener(type, (event) => event.preventDefault());
+  capture.addEventListener("drop", (event) => event.preventDefault());
   capture.addEventListener("select", () => queuePaint());
   capture.addEventListener("keyup", () => queuePaint());
   capture.addEventListener("pointerup", () => {
@@ -1595,8 +1659,10 @@
   try {
     if (JSON.parse(localStorage.getItem("keytempo.language")) === "ar") preferred = "ar";
   } catch {}
+  const starters = JSON.parse($("starter-passages")?.textContent || "{}");
   const selectedPassage = (values) => {
     const rows = library.get(language);
+    if (!rows) return starters[language];
     const id = values[language + "Passage"];
     return rows.find((p) => p.id === id || p.id === language + "-" + id) || rows[0];
   };
@@ -1609,6 +1675,31 @@
       library.set(lang, rows);
     }
   }
+  // Keep normal actions synchronous once loaded. Ignore superseded requests.
+  async function withLibrary(action, includeSettings = false) {
+    const current = ++lastRequest;
+    const message = $("load-message");
+    const lang = language;
+    message.textContent = copy[lang].loading;
+    message.hidden = false;
+    $("retry").hidden = true;
+    try {
+      await Promise.all([
+        ensureLibrary(lang),
+        includeSettings && !window.keytempoSettings ? loadSettings() : null,
+      ]);
+    } catch {
+      if (current !== lastRequest) return;
+      message.textContent = copy[lang].loadError;
+      $("retry").hidden = false;
+      $("retry").onclick = () => withLibrary(action, includeSettings);
+      return;
+    }
+    if (current !== lastRequest) return;
+    $("retry").onclick = null;
+    message.hidden = true;
+    action();
+  }
   async function loadLanguage(lang) {
     const request = ++lastRequest;
     const message = $("load-message");
@@ -1617,7 +1708,15 @@
     $("retry").hidden = true;
     $("workspace").inert = true;
     try {
-      if (!library.has(lang)) await ensureLibrary(lang);
+      const requested = (initial && params.get("id")) || prefs[lang + "Passage"];
+      const starter = starters[lang];
+      const canStart =
+        starter &&
+        (requested === starter.id || lang + "-" + requested === starter.id) &&
+        ((initial && params.get("mode")) || prefs.format) === "readyTexts" &&
+        !(initial && params.get("picker") === "1") &&
+        !Object.keys(filters[lang]).length;
+      if (!library.has(lang) && !canStart) await ensureLibrary(lang);
     } catch {
       if (request !== lastRequest) return;
       message.textContent = copy[lang].loadError;
@@ -1653,74 +1752,6 @@
       clean.search = "";
       history.replaceState(null, "", clean.href);
     }
-  }
-  function showPassagePicker(group, draft, selection) {
-    const grid = element("div", "filters");
-    group.append(grid);
-    const select = element("select");
-    select.id = "passage-choice";
-    select.required = true;
-    const label = element("label", "field stacked", tr("passageTitle"));
-    label.append(select);
-    const summary = element("p", "summary");
-    summary.setAttribute("role", "status");
-    const preview = element("p", "passage-preview");
-    preview.id = "passage-preview";
-    select.setAttribute("aria-describedby", preview.id);
-    group.append(label, summary, preview);
-    let matches = [];
-    function show() {
-      const passage = matches.find((p) => p.id === select.value);
-      draft[language + "Passage"] = select.value;
-      preview.textContent = passage?.text || "";
-      const wordUnit = language === "ar" && passage?.wordCount <= 10 ? "كلمات" : tr("wordUnit");
-      summary.textContent = passage
-        ? [
-            digits(matches.length) + " " + tr("matches"),
-            tr(passage.category === "advanced" ? "advancedTyping" : passage.category),
-            tr(passage.difficulty),
-            digits(passage.wordCount) + " " + wordUnit,
-          ].join(" · ")
-        : tr("nothing");
-      select.setCustomValidity(passage ? "" : tr("nothing"));
-    }
-    function update() {
-      matches = Tempo.filter(library.get(language), selection);
-      const id = selectedPassage(draft).id;
-      const options = matches.map((p) => new Option(p.title, p.id, false, id === p.id));
-      select.replaceChildren(...options);
-      show();
-    }
-    for (const [key, values] of Object.entries({
-      query: null,
-      category: Tempo.categories,
-      level: Tempo.levels,
-      length: ["short", "medium", "long"],
-    })) {
-      const field = element("label", "stacked", tr(key));
-      const control = element(values ? "select" : "input");
-      control.id = "filter-" + key;
-      if (values) {
-        control.add(new Option(tr("all"), ""));
-        for (const value of values)
-          control.add(
-            new Option(tr(key === "category" && value === "advanced" ? "advancedTyping" : value), value),
-          );
-      } else {
-        control.type = "search";
-        control.maxLength = 80;
-        control.autocomplete = "off";
-      }
-      control.value = selection[key] || "";
-      control.oninput = () => {
-        selection[key] = control.value;
-        update();
-      };
-      field.append(control);
-      grid.append(field);
-    }
-    select.onchange = show;
-    update();
   }
   const defaults = {
     goalWpm: 0,
@@ -1760,13 +1791,15 @@
     const saved = JSON.parse(localStorage.getItem("keytempo.training.v3"));
     Object.assign(prefs, Tempo.preferences(defaults, saved));
   } catch {}
+  let speaking = false;
   let allowedSpeech = false;
   try {
-    allowedSpeech = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+    allowedSpeech = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
   } catch {}
   function stopDictation() {
-    if (allowedSpeech)
+    if (speaking)
       try {
+        speaking = false;
         window.speechSynthesis.cancel();
       } catch {}
   }
@@ -1794,143 +1827,63 @@
   }
   const drawer = $("training-dialog"),
     historyDialog = $("history-dialog");
-  function showSettings(openLibrary = false) {
+  drawer.addEventListener("close", () => {
+    if (drawer.open) return;
     const form = $("training-form");
+    form.onsubmit = null;
     form.replaceChildren();
-    const draft = { ...prefs };
-    let draftText = customText;
-    if (openLibrary === true) draft.format = "readyTexts";
-    const selection = { ...filters[language] };
-    function render() {
-      form.replaceChildren();
-      let group;
-      function section(k) {
-        group = element("fieldset");
-        group.append(element("legend", "", tr(k)));
-        form.append(group);
-      }
-      function field(k, options, label = k, limits) {
-        const wrap = element("label", "field"),
-          caption = element("span", "", tr(label));
-        let input;
-        if (options) {
-          input = element("select");
-          for (const v of options) input.add(new Option(tr(v) ?? digits(Number(v)), v));
-          input.value = draft[k];
-        } else {
-          input = element("input");
-          input.type = limits ? "number" : "checkbox";
-          if (limits) {
-            [input.min, input.max] = limits;
-            input.value = draft[k];
-          } else input.checked = draft[k];
-        }
-        input.id = "opt-" + k;
-        wrap.append(caption, input);
-        group.append(wrap);
-        if (k === "dict" && (!localVoice() || ["custom", "targeted"].includes(draft.format))) {
-          input.disabled = true;
-          input.checked = false;
-          draft.dict = false;
-          wrap.append(element("small", "", tr("localOnly")));
-        }
-        if (k === "metro" && !WebAudio) input.disabled = true;
-        input.onchange = () => {
-          draft[k] = options
-            ? input.value
-            : limits
-              ? Math.min(+input.max, Math.max(+input.min, Number(input.value) || +input.min))
-              : input.checked;
-          if (["format", "metro", "ghost", "code"].includes(k)) {
-            render();
-            $("opt-" + k)?.focus();
-          }
+  });
+  let settingsRequest;
+  function loadSettings() {
+    if (!settingsRequest)
+      settingsRequest = new Promise((resolve, reject) => {
+        const script = element("script");
+        script.src = "settings.js";
+        script.onload = resolve;
+        script.onerror = () => {
+          settingsRequest = null;
+          script.remove();
+          reject(Error("settings"));
         };
-      }
-      section("format");
-      field("format", [
-        "readyTexts",
-        "timed",
-        "count",
-        "custom",
-        "dailyWarm",
-        "burst",
-        "row",
-        "hand",
-        ...(targets.length ? ["targeted"] : []),
-      ]);
-      if (draft.format === "readyTexts") showPassagePicker(group, draft, selection);
-      if (draft.format === "timed") field("durationChoice", ["15", "30", "60", "180", "300", "600"]);
-      if (draft.format === "count") field("countChoice", ["25", "50", "100"]);
-      if (draft.format === "row") field("row", ["home", "top", "bottom", "symbols"], "rangeChoice");
-      if (draft.format === "hand") field("hand", ["left", "right", "outer"], "rangeChoice");
-      if (draft.format === "custom") {
-        const label = element("label", "field stacked", tr("paste"));
-        const box = element("textarea");
-        box.maxLength = 5000;
-        box.spellcheck = false;
-        box.autocomplete = "off";
-        box.value = draftText;
-        box.required = true;
-        box.dir = "auto";
-        box.oninput = () => {
-          draftText = box.value;
-          box.setCustomValidity("");
-        };
-        label.append(box);
-        group.append(label);
-      }
-      if (["timed", "burst", "count"].includes(draft.format)) {
-        section("source");
-        const topics = ["mixed", "words", "daily", "science", "nature", "reading"];
-        if (language === "en") {
-          field("code");
-          if (!draft.code) {
-            field("enSource", topics, "source");
-            for (const k of ["caps", "punct", "nums"]) field(k);
-          }
-        } else {
-          field("arSource", [...topics, "bilingual", "shift", "similar"], "source");
-          field("marks", ["none", "partial", "full"]);
-        }
-      }
-      section("goals");
-      field("goalWpm", null, "goalWpm", [0, 300]);
-      field("goalAccuracy", null, "goalAccuracy", [0, 100]);
-      section("discipline");
-      if (language === "ar") field("strict");
-      for (const k of ["stop", "lockDelete", "vanish", "ahead", "dict"]) field(k);
-      section("aids");
-      field("metro");
-      if (draft.metro) {
-        field("bpm", null, "bpm", [20, 240]);
-        field("ramp");
-      }
-      field("ghost", ["off", "goal", "best"]);
-      if (draft.ghost !== "off") field("target", null, "target", [1, 250]);
-      field("zones");
-      field("hideAt", null, "hideAt", [0, 300]);
-      field("hideStats");
-      field("size", ["small", "medium", "large"]);
+        document.head.append(script);
+      });
+    return settingsRequest;
+  }
+
+  function showSettings(openLibrary = false, pasted) {
+    if (drawer.open || historyDialog.open) return;
+    if (!window.keytempoSettings || !library.has(language)) {
+      return withLibrary(() => showSettings(openLibrary, pasted), true);
     }
-    render();
-    form.onsubmit = (e) => {
-      e.preventDefault();
-      if (draft.format === "custom" && !draftText.trim()) {
-        const box = form.querySelector("textarea");
-        box.setCustomValidity(tr("paste"));
-        box.reportValidity();
-        return;
-      }
-      Object.assign(prefs, draft);
-      if (draft.format === "readyTexts") filters[language] = selection;
-      customText = draft.format === "custom" ? draftText.trim().replace(/\s+/gu, " ").normalize("NFC") : "";
-      persistTraining();
-      drawer.close();
-      reset(true);
-      if (prefs.dict) sayWord();
-    };
-    drawer.showModal();
+    window.keytempoSettings(
+      {
+        $,
+        tr,
+        language,
+        digits,
+        element,
+        rows: library.get(language),
+        selectedPassage,
+        filters,
+        prefs,
+        localVoice,
+        WebAudio,
+        targets,
+        drawer,
+        customText,
+        apply(draft, selection, draftText) {
+          Object.assign(prefs, draft);
+          if (draft.format === "readyTexts") filters[language] = selection;
+          customText =
+            draft.format === "custom" ? draftText.trim().replace(/\s+/gu, " ").normalize("NFC") : "";
+          persistTraining();
+          reset(true);
+          if (prefs.dict) sayWord();
+        },
+      },
+      openLibrary,
+      pasted,
+    );
   }
   function persistTraining() {
     try {
@@ -2177,7 +2130,8 @@
       const next = Tempo.levels[Tempo.levels.indexOf(passage.difficulty) + 1];
       if (next)
         tools.append(
-          action("levelUp", () => {
+          action("levelUp", function progressLevel() {
+            if (!library.has(language)) return withLibrary(progressLevel);
             const pool = library
               .get(language)
               .filter((p) => p.category === passage.category && p.difficulty === next);
@@ -2201,6 +2155,7 @@
 
   let warmupOffset = 0;
   function nextText() {
+    if (!library.has(language)) return withLibrary(nextText);
     if (prefs.format === "dailyWarm") warmupOffset++;
     else advancePassage();
     reset(true);
@@ -2719,6 +2674,7 @@
       };
       speechSynthesis.cancel();
       speechSynthesis.speak(u);
+      speaking = true;
     } catch {
       prefs.dict = false;
       document.body.classList.remove("dictating");
@@ -2821,12 +2777,13 @@
     }, 2000);
   }
 
-  $("quick-test").onclick = () => {
+  $("quick-test").onclick = function quickTest() {
+    if (!library.has(language)) return withLibrary(quickTest);
     prefs.format = "timed";
     reset(true);
   };
   $("next-text").onclick = nextText;
-  $("open-training").onclick = showSettings;
+  $("open-training").onclick = () => showSettings();
   $("open-history").onclick = openHistory;
   $("listen").onclick = () => {
     sayWord();
@@ -2834,7 +2791,8 @@
   };
   for (const d of [drawer, historyDialog]) d.querySelector(".close").onclick = () => d.close();
   $("library").onclick = () => showSettings(true);
-  $("daily").onclick = () => {
+  $("daily").onclick = function daily() {
+    if (!library.has(language)) return withLibrary(daily);
     warmupOffset = 0;
     prefs.format = "dailyWarm";
     reset(true);

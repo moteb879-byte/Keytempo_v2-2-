@@ -8,8 +8,8 @@ const json = (file) => JSON.parse(read(file));
 const wait = () => new Promise((r) => setTimeout(r, 10));
 const training = "keytempo.training.v3",
   history = "keytempo.history.v3";
-function setup(t, prefs = {}, search = "", fail = false) {
-  const { window: w } = new JSDOM(read("index.html"), {
+function setup(t, prefs = {}, search = "", fail = false, built = false) {
+  const { window: w } = new JSDOM(read(built ? "dist/index.html" : "index.html"), {
     url: "http://localhost/" + search,
     runScripts: "outside-only",
     pretendToBeVisual: true,
@@ -65,7 +65,7 @@ function setup(t, prefs = {}, search = "", fail = false) {
   let now = 0;
   w.performance.now = () => now;
   w.localStorage.setItem(training, JSON.stringify(prefs));
-  w.eval(read("core.js") + "\n" + read("script.js"));
+  w.eval(read("core.js") + "\n" + read("settings.js") + "\n" + read("script.js"));
   return {
     w,
     el,
@@ -397,7 +397,15 @@ test("blocked storage, native composition and pasted prompts", async (t) => {
   custom(app, "abc");
   const paste = new w.Event("paste", { cancelable: true });
   el("capture").dispatchEvent(paste);
-  assert.ok(paste.defaultPrevented);
+  assert.equal(paste.defaultPrevented, false);
+  const pasted = "synthetic private text";
+  el("capture").value = pasted;
+  el("capture").dispatchEvent(new w.InputEvent("input", { inputType: "insertFromPaste", data: pasted }));
+  assert.equal(el("capture").value, "");
+  assert.equal(app.phase(), "ready");
+  assert.equal(el("training-dialog").open, true);
+  assert.equal(el("training-form").querySelector("textarea").value, pasted);
+  el("training-dialog").close();
   el("capture").dispatchEvent(new w.Event("compositionstart"));
   input("x");
   input("ab");
@@ -514,4 +522,55 @@ test("passage progress follows corrections and malformed history is preserved", 
   assert.equal(app.w.localStorage.getItem(history), "{broken");
   app.click("open-history");
   assert.equal(app.w.document.querySelectorAll(".history-list li").length, 1);
+});
+test("built starter is exact in both languages and opens the full catalog only on demand", async (t) => {
+  for (const lang of ["en", "ar"]) {
+    const { el, requests, click } = setup(t, {}, "?lang=" + lang, false, true);
+    const rows = json("library/" + lang + ".json");
+    assert.equal(el("word-track").textContent, rows[0].text);
+    assert.equal(el("mode-name").textContent, rows[0].title);
+    assert.deepEqual(requests, []);
+    const firstKey = el("keyboard").querySelector(".keycap");
+    click("restart");
+    assert.equal(el("keyboard").querySelector(".keycap"), firstKey);
+    click("next-text");
+    await wait();
+    assert.equal(el("word-track").textContent, rows[1].text);
+    click("library");
+    assert.equal(el("passage-choice").options.length, rows.length);
+    assert.deepEqual(requests, ["library/" + lang + ".json"]);
+  }
+});
+test("a failed catalog request leaves the starter usable and retries the requested action", async (t) => {
+  const { el, w, click, requests } = setup(t, {}, "", true, true);
+  click("next-text");
+  await wait();
+  assert.equal(el("retry").hidden, false);
+  assert.equal(el("capture").disabled, false);
+  assert.equal(requests.length, 1);
+  w.fetch = async (url) => ({ ok: true, json: async () => json(url) });
+  click("retry");
+  await wait();
+  assert.equal(el("word-track").textContent, json("library/en.json")[1].text);
+  assert.equal(el("retry").hidden, true);
+});
+test("native pasted text becomes a private draft without a score or a history write", async (t) => {
+  const { w, el, submit, rows, phase } = setup(t, {}, "", false, true);
+  const field = el("capture");
+  const data = "one two three";
+  const before = new w.InputEvent("beforeinput", { inputType: "insertFromPaste", data, cancelable: true });
+  field.dispatchEvent(before);
+  assert.ok(!before.defaultPrevented);
+  field.value = data;
+  field.dispatchEvent(new w.InputEvent("input", { inputType: "insertFromPaste", data }));
+  await wait();
+  assert.equal(phase(), "ready");
+  assert.equal(field.value, "");
+  assert.equal(el("training-form").querySelector("textarea").value, data);
+  assert.equal(rows(), null);
+  submit();
+  assert.equal(phase(), "ready");
+  assert.equal(el("word-track").textContent, data);
+  assert.equal(el("passage-progress").parentElement.hidden, true);
+  assert.ok(!JSON.stringify(w.localStorage).includes(data));
 });

@@ -44,6 +44,7 @@ try {
     await page.selectOption("#theme-select", "slate");
     for (const name of ["library", "open-history", "help"]) {
       await page.click("#" + name);
+      await page.waitForSelector("dialog[open]");
       await audit(page, lang + "-" + name);
       await page.keyboard.press("Escape");
     }

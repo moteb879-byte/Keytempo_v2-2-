@@ -1,0 +1,84 @@
+{
+  "before": {
+    "assets": {
+      "index.html": {
+        "bytes": 21200,
+        "gzip": 5539
+      },
+      "manifest.webmanifest": {
+        "bytes": 398,
+        "gzip": 212
+      },
+      "style.css": {
+        "bytes": 46764,
+        "gzip": 11121
+      },
+      "core.js": {
+        "bytes": 7061,
+        "gzip": 2545
+      },
+      "script.js": {
+        "bytes": 114728,
+        "gzip": 35579
+      },
+      "library/en.json": {
+        "bytes": 83936,
+        "gzip": 23026
+      }
+    },
+    "bytes": 274087,
+    "gzip": 78022,
+    "layoutCalls": 3,
+    "nodes": 128,
+    "keyboard": 61,
+    "samples": [
+      100,
+      110,
+      115,
+      104,
+      132,
+      108,
+      127
+    ],
+    "medianMs": 110
+  },
+  "after": {
+    "assets": {
+      "index.html": {
+        "bytes": 22001,
+        "gzip": 5968
+      },
+      "manifest.webmanifest": {
+        "bytes": 398,
+        "gzip": 212
+      },
+      "style.css": {
+        "bytes": 39370,
+        "gzip": 10021
+      },
+      "core.js": {
+        "bytes": 6008,
+        "gzip": 2429
+      },
+      "script.js": {
+        "bytes": 98159,
+        "gzip": 33438
+      }
+    },
+    "bytes": 165936,
+    "gzip": 52068,
+    "layoutCalls": 0,
+    "nodes": 64,
+    "keyboard": 61,
+    "samples": [
+      30,
+      35,
+      35,
+      29,
+      34,
+      41,
+      35
+    ],
+    "medianMs": 35
+  }
+}

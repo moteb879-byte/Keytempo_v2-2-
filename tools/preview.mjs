@@ -25,7 +25,7 @@ if (
   !trainer.includes(rows.ar[0].id)
 )
   throw Error("Check the offline trainer adapter");
-for (const asset of ["style.css", "reader.css", "core.js"]) write(asset, read(asset));
+for (const asset of ["style.css", "reader.css", "core.js", "settings.js"]) write(asset, read(asset));
 write("script.js", trainer);
 const paths = [...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 for (const path of paths) {
