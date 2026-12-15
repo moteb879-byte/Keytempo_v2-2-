@@ -1,0 +1,120 @@
+{
+  "run": "2026-12-15T08-00-00-862Z-14600",
+  "source": "4ac6863",
+  "buildSHA256": "45afed65f747cd9128de8b36104cdd80a29ae84fdebc2fec8a2bd4a9a1d64eb4",
+  "version": "13.8.0",
+  "pages": [
+    {
+      "route": "/",
+      "scores": [
+        93,
+        100,
+        100,
+        100
+      ],
+      "metrics": {
+        "first-contentful-paint": 752.973,
+        "largest-contentful-paint": 1444.973,
+        "speed-index": 759.4488113635718,
+        "cumulative-layout-shift": 0.06325886065901605,
+        "total-blocking-time": 298.5135,
+        "mainthread-work-breakdown": 1119.7800000000002
+      }
+    },
+    {
+      "route": "/ar/library/",
+      "scores": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "metrics": {
+        "first-contentful-paint": 901.5459000000001,
+        "largest-contentful-paint": 901.5459000000001,
+        "speed-index": 901.5459000000001,
+        "cumulative-layout-shift": 0,
+        "total-blocking-time": 0,
+        "mainthread-work-breakdown": 287.12000000000006
+      }
+    },
+    {
+      "route": "/en/accuracy/",
+      "scores": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "metrics": {
+        "first-contentful-paint": 902.8506,
+        "largest-contentful-paint": 902.8506,
+        "speed-index": 902.8506,
+        "cumulative-layout-shift": 0,
+        "total-blocking-time": 0,
+        "mainthread-work-breakdown": 320.16400000000004
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "path": "/",
+      "duration": 183,
+      "startTime": 662.4865
+    },
+    {
+      "path": "/script.js",
+      "duration": 182,
+      "startTime": 1262.973
+    },
+    {
+      "path": "/",
+      "duration": 164,
+      "startTime": 845.4865
+    },
+    {
+      "path": "/script.js",
+      "duration": 70,
+      "startTime": 1444.973
+    },
+    {
+      "path": "Unattributable",
+      "duration": 53,
+      "startTime": 608.4865
+    }
+  ],
+  "mainThread": [
+    {
+      "group": "styleLayout",
+      "groupLabel": "Style & Layout",
+      "duration": 607.124
+    },
+    {
+      "group": "scriptEvaluation",
+      "groupLabel": "Script Evaluation",
+      "duration": 270.548
+    },
+    {
+      "group": "other",
+      "groupLabel": "Other",
+      "duration": 185.78800000000032
+    },
+    {
+      "group": "paintCompositeRender",
+      "groupLabel": "Rendering",
+      "duration": 23.53999999999997
+    },
+    {
+      "group": "scriptParseCompile",
+      "groupLabel": "Script Parsing & Compilation",
+      "duration": 18.927999999999997
+    },
+    {
+      "group": "parseHTML",
+      "groupLabel": "Parse HTML & CSS",
+      "duration": 13.852
+    }
+  ],
+  "shift": "body > main#workspace > div#practice",
+  "lcp": "section.test-card > div#surface > div#viewport > div#word-track"
+}

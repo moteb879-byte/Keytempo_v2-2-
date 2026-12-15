@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.0 · 2026-12-15 · Stable trainer and isolated preview
+
+- Generated the initial title, level, count and prompt from the same passage. Reused its word nodes and reserved all five keyboard rows before setup.
+- Deferred timer ticks and language formatters until needed. Kept both language libraries intact.
+- Bound the server to the project's own dist directory. Verified pages against local files, isolated Playwright workers on ephemeral ports and checked Lighthouse's final URL and title.
+- Recorded the second local Lighthouse audit (93/100/100/100 on the home page). Future local reports compare against this run.
+
 ## 3.0.0 · 2026-12-15 · Startup and audit fixes
 
 - Embedded the default prompts from the bilingual source files. Load the full catalog and settings code when needed.

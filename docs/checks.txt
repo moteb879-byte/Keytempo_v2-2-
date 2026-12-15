@@ -1,9 +1,25 @@
+Keytempo 3.0.0 | 2026-12-15 | Windows | 7a81dbd
+Desktop run 2026-12-15T08-00-00-862Z-14600 | 4ac6863 | digest 45afed65…
+Build + preview 4178 PASS | Chromium 14/14 PASS | Lighthouse on 53306 FAIL
+Home 93 100 100 100 | ar/library and en/accuracy 100 in each category
+See lighthouse-interim.json for the measured layout shift and long tasks.
+New build SHA256 97da099f3abc55f1a320c5fb8b332360e85cf07b167de035cc93347a73f7c6f5
+npm run check PASS | 25/25 Node PASS including wrong site refusal, port fallback and starter reuse
+Playwright WebKit 14/14 PASS in 11.6s | 4 server identities confirmed by project fixtures
+axe 30 screens 0 confirmed issues | reflow 170 with no overflow | 344 ar + 328 en exact matches
+WebKit starter layout comparison at 360/412/768/1280: see layout-check.json
+Offline preview Arabic starter + 344 options and English starter PASS
+Browser tab corrected from 4186 to 43178, Arabic Keytempo studio visible.
+Production 48 files exact, all 47 public resources matched live HTTP responses, missing route 404.
+Managed Chromium protected launch exit 2147483651. New desktop measurement pending.
+
+Earlier checks
 Keytempo 3.0.0 | 2026-12-15 | Windows | optimized application 7681547
 Latest local owner audit before optimization: 2026-12-14T16-10-50-924Z-19560
 Preview PASS | Playwright Chromium PASS 14/14 | Lighthouse FAIL before optimization
 /: 72 100 88 100 | /ar/library/ and /en/accuracy/: 100 100 100 100
 See lighthouse-before.json for the five metrics and forced layout attribution.
-Optimized application: no post-change owner Chromium or Lighthouse report yet.
+The later owner measurement is recorded above.
 Protected Codex Chromium launch closed before page navigation with exitCode=2147483651.
 Node 26.13.1 | ESLint + checkJs core.js exit 0 | portable preview and lazy settings opened in WebKit.
 UTF-8 BOM on LATEST.md verified by Windows PowerShell with default file encoding.

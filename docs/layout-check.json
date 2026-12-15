@@ -1,0 +1,168 @@
+{
+  "engine": "Playwright WebKit",
+  "method": "Hold script.js until the static document has layout, then compare the ready view. Y is the viewport-relative top of #practice in CSS pixels. Mutations count childList records under body. Not Lighthouse or a CLS measurement.",
+  "sizes": {
+    "../Keytempo-production-optimized": {
+      "bytes": 165936,
+      "gzip": 52068
+    },
+    "dist": {
+      "bytes": 169095,
+      "gzip": 52700
+    }
+  },
+  "rows": [
+    {
+      "root": "../Keytempo-production-optimized",
+      "width": 360,
+      "before": {
+        "y": 416.046875,
+        "keysH": 14.796875,
+        "words": 0,
+        "keys": 0
+      },
+      "after": {
+        "y": 445.84375,
+        "keysH": 114.75,
+        "words": 32,
+        "keys": 61
+      },
+      "deltaY": 29.796875,
+      "reuse": false,
+      "mutations": 83
+    },
+    {
+      "root": "../Keytempo-production-optimized",
+      "width": 412,
+      "before": {
+        "y": 416.046875,
+        "keysH": 14.796875,
+        "words": 0,
+        "keys": 0
+      },
+      "after": {
+        "y": 419.25,
+        "keysH": 125.765625,
+        "words": 32,
+        "keys": 61
+      },
+      "deltaY": 3.203125,
+      "reuse": false,
+      "mutations": 83
+    },
+    {
+      "root": "../Keytempo-production-optimized",
+      "width": 768,
+      "before": {
+        "y": 295.953125,
+        "keysH": 21.34375,
+        "words": 0,
+        "keys": 0
+      },
+      "after": {
+        "y": 299.15625,
+        "keysH": 148.90625,
+        "words": 32,
+        "keys": 61
+      },
+      "deltaY": 3.203125,
+      "reuse": false,
+      "mutations": 83
+    },
+    {
+      "root": "../Keytempo-production-optimized",
+      "width": 1280,
+      "before": {
+        "y": 246.96875,
+        "keysH": 21.34375,
+        "words": 0,
+        "keys": 0
+      },
+      "after": {
+        "y": 250.171875,
+        "keysH": 182.8125,
+        "words": 32,
+        "keys": 61
+      },
+      "deltaY": 3.203125,
+      "reuse": false,
+      "mutations": 83
+    },
+    {
+      "root": "dist",
+      "width": 360,
+      "before": {
+        "y": 445.84375,
+        "keysH": 114.796875,
+        "words": 32,
+        "keys": 0
+      },
+      "after": {
+        "y": 445.84375,
+        "keysH": 114.796875,
+        "words": 32,
+        "keys": 61
+      },
+      "deltaY": 0,
+      "reuse": true,
+      "mutations": 20
+    },
+    {
+      "root": "dist",
+      "width": 412,
+      "before": {
+        "y": 419.25,
+        "keysH": 125.796875,
+        "words": 32,
+        "keys": 0
+      },
+      "after": {
+        "y": 419.25,
+        "keysH": 125.796875,
+        "words": 32,
+        "keys": 61
+      },
+      "deltaY": 0,
+      "reuse": true,
+      "mutations": 20
+    },
+    {
+      "root": "dist",
+      "width": 768,
+      "before": {
+        "y": 299.15625,
+        "keysH": 149.015625,
+        "words": 32,
+        "keys": 0
+      },
+      "after": {
+        "y": 299.15625,
+        "keysH": 149.015625,
+        "words": 32,
+        "keys": 61
+      },
+      "deltaY": 0,
+      "reuse": true,
+      "mutations": 20
+    },
+    {
+      "root": "dist",
+      "width": 1280,
+      "before": {
+        "y": 250.171875,
+        "keysH": 182.875,
+        "words": 32,
+        "keys": 0
+      },
+      "after": {
+        "y": 250.171875,
+        "keysH": 182.875,
+        "words": 32,
+        "keys": 61
+      },
+      "deltaY": 0,
+      "reuse": true,
+      "mutations": 20
+    }
+  ]
+}
