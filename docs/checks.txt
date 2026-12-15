@@ -1,3 +1,11 @@
+Final local release | 2026-12-15 | 2026-12-15T08-28-45-641Z-10648
+Tested HEAD 9cc9bfe | application 7a81dbd | SHA-256 97da099f3abc55f1a320c5fb8b332360e85cf07b167de035cc93347a73f7c6f5
+Build PASS | Preview 6/6 PASS | Chromium Playwright 14/14 PASS | skipped 0, unexpected 0, flaky 0
+Lighthouse 13.8.0 PASS | /, /ar/library/, /en/accuracy/ = 100/100/100/100 each
+HTML reports and per-route JSON match the summary and docs/lighthouse-final.json.
+Home LCP 751.283 ms | TBT 5 ms | CLS 0 | FCP 751.283 ms | Speed Index 751.283 ms
+
+Earlier development evidence
 Keytempo 3.0.0 | 2026-12-15 | Windows | 7a81dbd
 Desktop run 2026-12-15T08-00-00-862Z-14600 | 4ac6863 | digest 45afed65…
 Build + preview 4178 PASS | Chromium 14/14 PASS | Lighthouse on 53306 FAIL
@@ -11,7 +19,7 @@ WebKit starter layout comparison at 360/412/768/1280: see layout-check.json
 Offline preview Arabic starter + 344 options and English starter PASS
 Browser tab corrected from 4186 to 43178, Arabic Keytempo studio visible.
 Production 48 files exact, all 47 public resources matched live HTTP responses, missing route 404.
-Managed Chromium protected launch exit 2147483651. New desktop measurement pending.
+Managed Chromium protected launch exit 2147483651. Subsequent desktop measurement passed.
 
 Earlier checks
 Keytempo 3.0.0 | 2026-12-15 | Windows | optimized application 7681547
@@ -164,7 +172,7 @@ Windows local runner verification from managed PowerShell 7.7
 - Node 26.13.1 and matching Chromium Headless Shell 1259 found.
 - Preview returned HTTP 200 for /, script.js, ar/library/, en/library/, library/ar.json and library/en.json.
 - Cross-session ETIMEDOUT before network permission. HTTP 200 and Arabic trainer in the in-app browser after a permitted loopback restart on 4186. Port conflict fallback verified with a second WebKit client.
-- Playwright Chromium 2 HTTP cases passed and 12 launch failures. Lighthouse TargetCloseError before measurement. Current state BLOCKED.
+- Playwright Chromium 2 HTTP cases passed and 12 launch failures. Lighthouse TargetCloseError before measurement. That run was BLOCKED.
 - WebKit report integration passed on a selected mobile journey, producing JSON, HTML and two screenshots.
 - Dedicated library test PASS. Pairwise comparison of 112624 same-language pairs and source/distribution data equality PASS.
 - ESLint and checkJs PASS on revised tooling and core.

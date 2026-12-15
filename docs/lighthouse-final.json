@@ -1,0 +1,112 @@
+{
+  "run": "2026-12-15T08-28-45-641Z-10648",
+  "source": "7a81dbd",
+  "testedHead": "9cc9bfe",
+  "buildSHA256": "97da099f3abc55f1a320c5fb8b332360e85cf07b167de035cc93347a73f7c6f5",
+  "version": "13.8.0",
+  "preview": "PASS",
+  "playwright": {
+    "engine": "Chromium",
+    "status": "PASS",
+    "startTime": "2026-12-15T08:28:46.247Z",
+    "duration": 10652.717,
+    "expected": 14,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "categories": [
+    "performance",
+    "accessibility",
+    "best-practices",
+    "seo"
+  ],
+  "pages": [
+    {
+      "route": "/",
+      "title": "Typing practice and speed test | Keytempo",
+      "scores": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "metrics": {
+        "first-contentful-paint": 751.2829999999999,
+        "largest-contentful-paint": 751.2829999999999,
+        "speed-index": 751.2829999999999,
+        "cumulative-layout-shift": 0,
+        "total-blocking-time": 5,
+        "mainthread-work-breakdown": 556.1039999999999
+      }
+    },
+    {
+      "route": "/ar/library/",
+      "title": "مكتبة نصوص للتدريب على الكتابة بالعربية والإنجليزية | Keytempo",
+      "scores": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "metrics": {
+        "first-contentful-paint": 901.511,
+        "largest-contentful-paint": 901.511,
+        "speed-index": 901.511,
+        "cumulative-layout-shift": 0,
+        "total-blocking-time": 0,
+        "mainthread-work-breakdown": 253.4240000000001
+      }
+    },
+    {
+      "route": "/en/accuracy/",
+      "title": "How to improve typing accuracy one transition at a time | Keytempo",
+      "scores": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "metrics": {
+        "first-contentful-paint": 901.2835,
+        "largest-contentful-paint": 901.2835,
+        "speed-index": 901.2835,
+        "cumulative-layout-shift": 0,
+        "total-blocking-time": 0,
+        "mainthread-work-breakdown": 193.0760000000001
+      }
+    }
+  ],
+  "mainThread": [
+    {
+      "group": "other",
+      "groupLabel": "Other",
+      "duration": 220.77599999999995
+    },
+    {
+      "group": "styleLayout",
+      "groupLabel": "Style & Layout",
+      "duration": 215.568
+    },
+    {
+      "group": "scriptEvaluation",
+      "groupLabel": "Script Evaluation",
+      "duration": 81.28800000000003
+    },
+    {
+      "group": "paintCompositeRender",
+      "groupLabel": "Rendering",
+      "duration": 20.675999999999988
+    },
+    {
+      "group": "parseHTML",
+      "groupLabel": "Parse HTML & CSS",
+      "duration": 11.935999999999998
+    },
+    {
+      "group": "scriptParseCompile",
+      "groupLabel": "Script Parsing & Compilation",
+      "duration": 5.859999999999999
+    }
+  ]
+}

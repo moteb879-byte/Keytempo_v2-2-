@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.0 · 2026-12-15 · Final local verification
+
+- Verified all 14 Playwright Chromium tests on the first attempt. All three Lighthouse routes scored 100 in each category.
+- Verified the distribution digest against the desktop run and recorded the results in docs/lighthouse-final.json. The tested application files are unchanged.
+
 ## 3.0.0 · 2026-12-15 · Stable trainer and isolated preview
 
 - Generated the initial title, level, count and prompt from the same passage. Reused its word nodes and reserved all five keyboard rows before setup.
