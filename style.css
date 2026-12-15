@@ -653,6 +653,10 @@ kbd {
   justify-self: end;
 }
 .keyboard {
+  /* Five rows have a fixed pitch. Adding keys must not resize the trainer. */
+  box-sizing: content-box;
+  height: calc(5 * var(--kh) + 4 * var(--kgap));
+  contain: layout;
   --kgap: clamp(2px, 0.38vw, 5px);
   --kh: clamp(1.45rem, 2.22vw, 1.9rem);
   display: grid;
@@ -676,8 +680,9 @@ kbd {
   flex: var(--units, 1) 1 0;
   min-width: 0;
   position: relative;
-  display: grid;
-  place-items: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   height: var(--kh);
   border: 1px solid var(--cap-line, #535265);
   border-bottom: 3px solid var(--cap-side, #272736);
@@ -693,6 +698,9 @@ kbd {
     background 0.1s,
     color 0.1s,
     transform 0.08s;
+}
+.keycap[data-code="Backspace"], .keycap[data-code^="Meta"] {
+  font-family: "Segoe UI Symbol", var(--mono);
 }
 .keycap.mod {
   background: var(--cap-mod, #333345);
@@ -1926,7 +1934,7 @@ nav a:hover {
   padding: 1rem;
   color: var(--accent);
 }
-#workspace[inert] {
+.load:has(#load-message:not([hidden])) ~ #workspace[inert] {
   opacity: 0.5;
 }
 .intro {

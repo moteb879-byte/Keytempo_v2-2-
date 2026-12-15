@@ -65,9 +65,11 @@ function setup(t, prefs = {}, search = "", fail = false, built = false) {
   let now = 0;
   w.performance.now = () => now;
   w.localStorage.setItem(training, JSON.stringify(prefs));
+  const firstWord = el("word-track").firstElementChild;
   w.eval(read("core.js") + "\n" + read("settings.js") + "\n" + read("script.js"));
   return {
     w,
+    firstWord,
     el,
     click,
     input,
@@ -525,7 +527,10 @@ test("passage progress follows corrections and malformed history is preserved", 
 });
 test("built starter is exact in both languages and opens the full catalog only on demand", async (t) => {
   for (const lang of ["en", "ar"]) {
-    const { el, requests, click } = setup(t, {}, "?lang=" + lang, false, true);
+    const { el, firstWord, requests, click } = setup(t, {}, "?lang=" + lang, false, true);
+    assert.ok(firstWord);
+    assert.equal(el("word-track").firstElementChild === firstWord, lang === "en");
+    assert.equal(el("meter").childElementCount, 0);
     const rows = json("library/" + lang + ".json");
     assert.equal(el("word-track").textContent, rows[0].text);
     assert.equal(el("mode-name").textContent, rows[0].title);

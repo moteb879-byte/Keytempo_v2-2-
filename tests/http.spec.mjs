@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./serve.mjs";
 test("all sitemap routes, robots, libraries and social image over loopback", async ({ request }) => {
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.ok()).toBe(true);
@@ -35,6 +35,7 @@ test("protected preview headers, correct relative links and missing pages", asyn
   expect(missing.status()).toBe(404);
   expect(await missing.text()).toContain("noindex");
   const home = await request.head("/");
+  expect(await (await request.get("/")).text()).toContain('id="starter-passages"');
   expect(home.headers()["content-security-policy"]).toContain("script-src 'self'");
   expect(home.headers()["x-frame-options"]).toBe("DENY");
   const compressed = await request.get("/script.js", { headers: { "Accept-Encoding": "gzip" } });

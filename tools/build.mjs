@@ -45,13 +45,43 @@ const starters = Object.fromEntries(
     return [lang, row];
   }),
 );
-const index = read("index.html").replace(
-  "</head>",
-  () =>
-    '<script type="application/json" id="starter-passages">' +
-    JSON.stringify(starters).replaceAll("<", "\\u003c") +
-    "</script>\n  </head>",
-);
+// Ship the default layout with the page. The trainer binds these same nodes on startup.
+const starter = starters.en;
+const initialWords = starter.text
+  .split(" ")
+  .map(
+    (word, index) =>
+      '<span dir="auto" class="word' +
+      (word.length > 12 ? " long-token" : "") +
+      (index === 0 ? " current" : "") +
+      '"><span>' +
+      html(word) +
+      "</span></span>",
+  )
+  .join(" ");
+const details =
+  starter.difficulty[0].toUpperCase() + starter.difficulty.slice(1) + " · " + starter.wordCount + " words";
+const index = read("index.html")
+  .replace(
+    '<strong id="mode-name"></strong>',
+    () => '<strong id="mode-name">' + html(starter.title) + "</strong>",
+  )
+  .replace(
+    '<span id="passage-info" hidden></span>',
+    () => '<span id="passage-info">' + html(details) + "</span>",
+  )
+  .replace('data-i18n="nextText" hidden></button>', 'data-i18n="nextText">Next text</button>')
+  .replace(
+    'id="word-track" class="word-track instant passage"></div>',
+    () => 'id="word-track" class="word-track instant passage" lang="en">' + initialWords + "</div>",
+  )
+  .replace(
+    "</head>",
+    () =>
+      '<script type="application/json" id="starter-passages">' +
+      JSON.stringify(starters).replaceAll("<", "\\u003c") +
+      "</script>\n  </head>",
+  );
 const brand = index.match(/<div class="brand"[^>]*>([\s\S]+?)<\/div>/)[1];
 const icon = index.match(/<link\s+rel="icon"[^>]+>/)[0];
 

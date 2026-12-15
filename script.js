@@ -170,15 +170,17 @@
     },
   };
 
-  const segmenter =
-    typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+  let segmenter;
   function graphemes(text) {
     // Arabic presentation-form ligatures compare as the underlying letters.
     const normalized = text
       .replace(/[\uFB50-\uFDFF\uFE70-\uFEFC]/gu, (c) => c.normalize("NFKC"))
       .normalize("NFC");
     if (/^[\x20-\x7e]+$/.test(normalized)) return normalized.split("");
-    if (segmenter) return Array.from(segmenter.segment(normalized), (part) => part.segment);
+    if (typeof Intl.Segmenter === "function") {
+      segmenter ??= new Intl.Segmenter(undefined, { granularity: "grapheme" });
+      return Array.from(segmenter.segment(normalized), (part) => part.segment);
+    }
     const result = [];
     for (const ch of normalized) {
       if (/\p{Mark}/u.test(ch) && result.length) result[result.length - 1] += ch;
@@ -254,7 +256,7 @@
     ],
   ];
 
-  const formatters = { en: new Intl.NumberFormat("en"), ar: new Intl.NumberFormat("ar-SA-u-nu-arab") };
+  const formatters = {};
   let language = "en";
   let seconds = 30;
   let state;
@@ -276,7 +278,11 @@
   const keyEls = new Map();
   const keyForCharacter = new Map();
   const flashTimers = new Map();
-  const digits = (n) => formatters[language].format(n);
+  const digits = (n) => {
+    if (language === "en" && Number.isInteger(n) && n >= 0 && n < 1000) return String(n);
+    formatters[language] ??= new Intl.NumberFormat(language === "en" ? "en" : "ar-SA-u-nu-arab");
+    return formatters[language].format(n);
+  };
   const percent = (n) => digits(n) + (language === "ar" ? "٪" : "%");
   const durationText = (n) =>
     n >= 60
@@ -498,8 +504,10 @@
     }
     localized = language;
     const strings = copy[language];
-    document.documentElement.lang = language;
-    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    if (document.documentElement.lang !== language) {
+      document.documentElement.lang = language;
+      document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    }
     document.title =
       language === "en"
         ? "Typing practice and speed test | Keytempo"
@@ -508,7 +516,7 @@
     capture.lang = language;
     capture.dir = document.documentElement.dir;
     document.querySelectorAll("[data-i18n]").forEach((el) => {
-      el.textContent = strings[el.dataset.i18n];
+      if (el.textContent !== strings[el.dataset.i18n]) el.textContent = strings[el.dataset.i18n];
     });
     document.querySelectorAll("[data-aria]").forEach((el) => {
       el.setAttribute("aria-label", strings[el.dataset.aria]);
@@ -544,7 +552,7 @@
     CSS.highlights.set("keytempo-error", highlights.error);
   }
 
-  function ensureWords(count) {
+  function ensureWords(count, existing = null) {
     if (words.length >= count) return;
     const fragment = document.createDocumentFragment();
     const wanted = Math.min(state.limit, Math.max(count, words.length + 48));
@@ -553,18 +561,20 @@
       const glyphs = graphemes(text);
       const stops = [0];
       for (const ch of glyphs) stops.push(stops[stops.length - 1] + ch.length);
-      const element = document.createElement("span");
-      element.className = glyphs.length > 12 ? "word long-token" : "word";
-      element.dir = "auto";
-      const base = document.createElement("span");
-      const node = document.createTextNode(text);
-      base.append(node);
-      element.append(base);
-      if (passageStream && words.length) {
-        // A visual paragraph break takes one ordinary Space, just like any word boundary.
-        fragment.append(startsParagraph ? document.createElement("br") : document.createTextNode(" "));
+      const element = existing?.[words.length] || document.createElement("span");
+      const base = element.firstElementChild || document.createElement("span");
+      const node = base.firstChild || document.createTextNode(text);
+      if (!existing) {
+        element.className = glyphs.length > 12 ? "word long-token" : "word";
+        element.dir = "auto";
+        base.append(node);
+        element.append(base);
+        if (passageStream && words.length) {
+          // A visual paragraph break takes one ordinary Space, just like any word boundary.
+          fragment.append(startsParagraph ? document.createElement("br") : document.createTextNode(" "));
+        }
+        fragment.append(element);
       }
-      fragment.append(element);
       const previousWord = words.at(-1);
       words.push({
         start: previousWord ? previousWord.start + previousWord.glyphs.length + 1 : 0,
@@ -582,7 +592,7 @@
         extraStops: [0],
       });
     }
-    track.append(fragment);
+    if (!existing) track.append(fragment);
   }
 
   function emptyRecord() {
@@ -928,12 +938,17 @@
     }
   }
 
-  const ticks = Array.from({ length: 16 }, () => {
-    const tick = document.createElement("span");
-    tick.className = "tick";
-    $("meter").append(tick);
-    return tick;
-  });
+  const ticks = [];
+  function createMeter() {
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < 16; i++) {
+      const tick = document.createElement("span");
+      tick.className = "tick";
+      ticks.push(tick);
+      fragment.append(tick);
+    }
+    $("meter").append(fragment);
+  }
 
   function updateReadouts(now = performance.now()) {
     const elapsed = elapsedAt(now),
@@ -943,6 +958,7 @@
         ? tr("rest") + " " + digits(Math.max(0, Math.ceil((2000 - now + state.restStart) / 1000)))
         : durationText(state.timed ? Math.ceil(remaining) : Math.floor(elapsed));
     if (state.lit === -1) {
+      if (state.timed && !ticks.length) createMeter();
       $("meter").hidden = !state.timed;
       $("clock").parentElement.setAttribute("aria-label", tr(state.timed ? "timeLeft" : "elapsed"));
     }
@@ -1150,7 +1166,16 @@
     nextWordHighlight = null;
     highlights?.correct.clear();
     highlights?.error.clear();
-    track.replaceChildren();
+    // Reuse only the untouched starter. Restarts must clear every previous highlight.
+    const existing =
+      initial &&
+      language === "en" &&
+      prefs.format === "readyTexts" &&
+      track.children.length &&
+      selectedPassage(prefs).text === track.textContent
+        ? Array.from(track.children)
+        : null;
+    if (!existing) track.replaceChildren();
     track.classList.add("instant");
     track.style.transform = "translateY(0px)";
     capture.disabled = false;
@@ -1179,7 +1204,7 @@
     document.body.classList.toggle("hide-stats", prefs.hideStats);
     document.body.classList.toggle("dictating", prefs.dict);
     $("listen").hidden = !prefs.dict;
-    $("mode-name").textContent = tr(prefs.format);
+    if (!state.passageWords) $("mode-name").textContent = tr(prefs.format);
     $("practice").classList.remove("exit-stage");
     $("practice").hidden = false;
     $("results").hidden = true;
@@ -1193,13 +1218,14 @@
     $("passage-progress").parentElement.hidden = !state.passageWords;
     if (state.passageWords) {
       const selected = selectedPassage(prefs);
-      $("mode-name").textContent = selected.title;
-      $("passage-info").textContent =
+      if ($("mode-name").textContent !== selected.title) $("mode-name").textContent = selected.title;
+      const details =
         tr(selected.difficulty) +
         " · " +
         digits(selected.wordCount) +
         " " +
         (language === "ar" && selected.wordCount <= 10 ? "كلمات" : tr("wordUnit"));
+      if ($("passage-info").textContent !== details) $("passage-info").textContent = details;
       $("passage-progress").max = graphemes(selected.text).length;
       $("passage-progress").value = 0;
       if (
@@ -1211,7 +1237,7 @@
     $("try-again").querySelector("span").textContent = tr(
       state.passageWords && !$("next-text").hidden ? "nextText" : "tryAgain",
     );
-    ensureWords(state.passageWords?.length ?? 64);
+    ensureWords(state.passageWords?.length ?? 64, existing);
     updateReadouts();
     jumpCaret = true;
     paint();
@@ -1703,7 +1729,6 @@
   async function loadLanguage(lang) {
     const request = ++lastRequest;
     const message = $("load-message");
-    message.hidden = false;
     message.textContent = copy[lang].loading;
     $("retry").hidden = true;
     $("workspace").inert = true;
@@ -1716,7 +1741,10 @@
         ((initial && params.get("mode")) || prefs.format) === "readyTexts" &&
         !(initial && params.get("picker") === "1") &&
         !Object.keys(filters[lang]).length;
-      if (!library.has(lang) && !canStart) await ensureLibrary(lang);
+      if (!library.has(lang) && !canStart) {
+        message.hidden = false;
+        await ensureLibrary(lang);
+      }
     } catch {
       if (request !== lastRequest) return;
       message.textContent = copy[lang].loadError;

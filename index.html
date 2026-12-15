@@ -167,14 +167,15 @@
     </header>
 
     <div class="load">
-      <span id="load-message" role="status">Loading passages…</span
+      <span id="load-message" hidden role="status">Loading passages…</span
       ><button class="studio-button" id="retry" hidden>Retry</button>
     </div>
+    <noscript>Enable JavaScript to start typing. فعّل جافاسكربت لبدء التدريب.</noscript>
     <main class="workspace" id="workspace" inert>
       <p role="status" id="notice"></p>
       <div class="intro">
         <div>
-          <h1 id="page-heading">Typing test</h1>
+          <h1 id="page-heading">Typing studio</h1>
           <p id="description">The timer starts with your first keystroke.</p>
         </div>
         <div class="round-tools">
@@ -214,8 +215,8 @@
           <div class="instrument-bar">
             <div class="timer" role="timer" aria-live="off" data-aria="timeLeft" aria-label="Time remaining">
               <svg class="icon" aria-hidden="true"><use href="#i-stopwatch" /></svg>
-              <span class="time-value" id="clock">30s</span>
-              <span class="time-meter" id="meter" aria-hidden="true"></span>
+              <span class="time-value" id="clock">0s</span>
+              <span class="time-meter" id="meter" hidden aria-hidden="true"></span>
             </div>
             <div class="live-stats" aria-live="off">
               <div class="live-stat" data-title="speedName" title="Words per minute">
@@ -231,7 +232,7 @@
           </div>
           <div class="writing-surface" id="surface">
             <div class="word-viewport" id="viewport" aria-hidden="true">
-              <div id="word-track" class="word-track"></div>
+              <div id="word-track" class="word-track instant passage"></div>
               <span id="ghost" class="caret" hidden></span><span id="caret" class="caret"></span>
             </div>
             <!-- A real input preserves native mobile keyboards, deletion, and IME composition. -->

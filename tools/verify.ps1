@@ -3,7 +3,7 @@
 param(
     [string]$BrowsersPath,
     [switch]$Preview,
-    [ValidateRange(0,65535)][int]$Port = 4178
+    [ValidateRange(0,65535)][int]$Port = 43178
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot

@@ -4,7 +4,9 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync, openSync, closeSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { preview } from "./server.mjs";
+import { preview, project } from "./server.mjs";
+
+process.chdir(project);
 
 const [, , browsers, port, keepOpen] = process.argv;
 if (!browsers || !/^\d+$/.test(port)) throw Error("Run tools/verify.ps1 from PowerShell.");
@@ -72,6 +74,7 @@ function write(name, data) {
 const report = {
   started,
   directory: dir,
+  project,
   node: process.version,
   preview: "BLOCKED",
   playwright: "BLOCKED",
@@ -87,7 +90,7 @@ try {
   try {
     live = await preview(Number(port));
     const { url, checks } = live;
-    write("preview.json", { url, checks });
+    write("preview.json", { project, url, checks });
     console.log("Preview verified  " + url);
     report.preview = "PASS";
     report.url = url;
@@ -103,6 +106,7 @@ try {
   const stats = pw?.stats;
   if (stats) {
     report.stats = stats;
+    report.playwrightRoot = pw.config.rootDir;
     const failed = [];
     function collect(suites) {
       for (const suite of suites) {
@@ -117,13 +121,15 @@ try {
     collect(pw.suites);
     report.playwright =
       report.playwrightExit === 0 &&
+      resolve(report.playwrightRoot) === resolve("tests") &&
       stats.expected === 14 &&
       !stats.unexpected &&
       !stats.skipped &&
       !stats.flaky &&
       pw.errors.length === 0
         ? "PASS"
-        : failed.some((message) => !message.includes("browserType.launch"))
+        : resolve(report.playwrightRoot) !== resolve("tests") ||
+            failed.some((message) => !message.includes("browserType.launch"))
           ? "FAIL"
           : "BLOCKED";
   }
@@ -143,7 +149,14 @@ try {
     )
       continue;
     const scores = categories.map((k) => Math.round(data.scores[k] * 100));
-    report.pages.push({ route, scores, metrics: data.metrics, html: file + ".html" });
+    report.pages.push({
+      route,
+      url: data.url,
+      title: data.title,
+      scores,
+      metrics: data.metrics,
+      html: file + ".html",
+    });
   }
   report.lighthouse = report.pages.some((p) => p.scores.some((n) => n < 95))
     ? "FAIL"
@@ -157,7 +170,7 @@ try {
 }
 report.finished = new Date().toISOString();
 const ok = !report.error && [report.preview, report.playwright, report.lighthouse].every((v) => v === "PASS");
-const baseline = JSON.parse(readFileSync("docs/lighthouse-before.json", "utf8"));
+const baseline = JSON.parse(readFileSync("docs/lighthouse-interim.json", "utf8"));
 const home = report.pages.find((p) => p.route === "/");
 const metrics = {
   "first-contentful-paint": "FCP (ms)",
@@ -172,7 +185,7 @@ const compare = (name, before, after) => {
 };
 const comparison = [
   "",
-  "## مقارنة الرئيسية مع الجولة المحلية السابقة",
+  "## مقارنة الرئيسية مع الجولة " + baseline.run,
   "",
   "| المؤشر | قبل | بعد | الفرق |",
   "|---|---|---|---|",
@@ -190,6 +203,7 @@ const lines = [
   "",
   started,
   "",
+  "مشروع Keytempo · `" + project + "`",
   "مجلد النتائج `" + dir + "`",
   "",
   "المعاينة " + report.preview + " " + (report.url || report.previewError || ""),
@@ -203,6 +217,9 @@ const lines = [
   ...report.pages.map((p) => "| " + p.route + " | " + p.scores.join(" | ") + " |"),
   "",
   report.pages.length < 3 ? "لم تكتمل القياسات الثلاثة. راجع lighthouse.log." : "",
+  "مسار اختبارات Playwright · `" + (report.playwrightRoot || "—") + "`",
+  "",
+  ...report.pages.map((p) => "- " + p.title + " · " + p.url),
   ...comparison,
   report.error || "",
   ok

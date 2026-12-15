@@ -4,8 +4,10 @@ import { gzipSync } from "node:zlib";
 import http from "node:http";
 import { readFileSync, readdirSync } from "node:fs";
 import { extname, join } from "node:path";
-import { pathToFileURL } from "node:url";
-export function serve(port = 0, root = "dist") {
+import { fileURLToPath, pathToFileURL } from "node:url";
+export const project = fileURLToPath(new URL("../", import.meta.url));
+const dist = join(project, "dist");
+export function serve(port = 0, root = dist) {
   const files = new Map();
   const types = {
     ".html": "text/html",
@@ -54,8 +56,32 @@ export function serve(port = 0, root = "dist") {
     })
     .listen(port, "127.0.0.1");
 }
+// Only accept an exact copy of this project's generated page on our loopback socket.
+export async function verifyPage(server, route) {
+  const address = server.address();
+  if (
+    address.address !== "127.0.0.1" ||
+    !["/", "/ar/library/", "/en/library/", "/en/accuracy/"].includes(route)
+  )
+    throw Error("Invalid local audit target");
+  const url = "http://127.0.0.1:" + address.port + route;
+  const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(6000) });
+  const body = await response.text();
+  const title = body.match(/<title>([^<]+)<\/title>/)?.[1];
+  if (
+    response.status !== 200 ||
+    !title?.endsWith("| Keytempo") ||
+    (route === "/" &&
+      !['id="capture"', 'id="word-track"', 'id="starter-passages"'].every((marker) =>
+        body.includes(marker),
+      )) ||
+    body !== readFileSync(join(dist, route.slice(1), "index.html"), "utf8")
+  )
+    throw Error("Unexpected Keytempo page at " + url);
+  return { url, title, status: response.status };
+}
 // Never report a URL until the actual trainer and both language files respond.
-export async function preview(port = 4178) {
+export async function preview(port = 43178) {
   let server = serve(port);
   try {
     await once(server, "listening");
@@ -75,9 +101,13 @@ export async function preview(port = 4178) {
       "library/ar.json",
       "library/en.json",
     ]) {
+      if (!path || path.endsWith("/")) {
+        checks["/" + path] = await verifyPage(server, "/" + path);
+        continue;
+      }
       const response = await fetch(base + path, { redirect: "error", signal: AbortSignal.timeout(6000) });
       const text = await response.text();
-      if (response.status !== 200 || !text || (!path && !text.includes('id="capture"')))
+      if (response.status !== 200 || !text || text !== readFileSync(join(dist, path), "utf8"))
         throw Error("Preview failed: " + path);
       const check = { status: response.status };
       if (path.endsWith(".json")) {
@@ -99,6 +129,7 @@ export async function preview(port = 4178) {
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { url } = await preview(Number(process.env.PORT || 4178));
+  const { url } = await preview(Number(process.env.PORT || 43178));
+  console.log("Keytempo · " + dist);
   console.log("Preview verified. Open " + url + " (Ctrl+C to stop)");
 }

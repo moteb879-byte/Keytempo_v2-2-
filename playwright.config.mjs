@@ -14,9 +14,7 @@ export default defineConfig({
   testMatch: "*.spec.mjs",
   forbidOnly: true,
   workers: 1,
-  globalSetup: "./tests/serve.mjs",
   use: {
-    baseURL: "http://127.0.0.1:4191",
     browserName: webkit ? "webkit" : "chromium",
     launchOptions: webkit ? {} : { chromiumSandbox: true },
     reducedMotion: "reduce",

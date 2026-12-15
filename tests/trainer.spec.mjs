@@ -1,13 +1,15 @@
-import { test, expect } from "@playwright/test";
-test("keyboard, mobile, language, exact passage, Zen, scores, progress and transfer", async ({ page }) => {
+import { test, expect } from "./serve.mjs";
+test("keyboard, mobile, language, exact passage, Zen, scores, progress and transfer", async ({ page, baseURL }) => {
   const outside = [],
     errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("request", (r) => {
-    if (!r.url().startsWith("http://127.0.0.1:4191/") && !/^(blob|data):/.test(r.url()))
+    if (!r.url().startsWith(baseURL) && !/^(blob|data):/.test(r.url()))
       outside.push(r.url());
   });
   await page.goto("/");
+  await expect(page).toHaveTitle(/Keytempo$/);
+  await expect(page.locator("#keyboard .keycap")).toHaveCount(61);
   const id = (k) => page.locator("#" + k);
   await expect(id("word-track")).not.toBeEmpty();
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
