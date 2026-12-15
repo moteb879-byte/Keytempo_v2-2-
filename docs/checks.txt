@@ -1,3 +1,66 @@
+Keytempo 3.0.0 | 2026-12-15 | Windows | optimized application 7681547
+Latest local owner audit before optimization: 2026-12-14T16-10-50-924Z-19560
+Preview PASS | Playwright Chromium PASS 14/14 | Lighthouse FAIL before optimization
+/: 72 100 88 100 | /ar/library/ and /en/accuracy/: 100 100 100 100
+See lighthouse-before.json for the five metrics and forced layout attribution.
+Optimized application: no post-change owner Chromium or Lighthouse report yet.
+Protected Codex Chromium launch closed before page navigation with exitCode=2147483651.
+Node 26.13.1 | ESLint + checkJs core.js exit 0 | portable preview and lazy settings opened in WebKit.
+UTF-8 BOM on LATEST.md verified by Windows PowerShell with default file encoding.
+See startup-check.json for a separate WebKit startup comparison. No Lighthouse score inferred.
+✔ sitemap, unique metadata, paired locales, crawlable links and articles (529.3352ms)
+✔ advertising disabled and isolated, explicit test consent can be withdrawn (18.5139ms)
+✔ article slot refuses running sessions, duplicates and late callbacks (17.5605ms)
+✔ all passages: IDs, difficulty, word counts, script, spacing, duplicate text and titles (8.1337ms)
+✔ scoring units, correction and elapsed time (0.1093ms)
+✔ English default, Arabic switch, preview, filtering and exact selection (268.9997ms)
+✔ timer starts on first key, strict deadline, correct WPM and history (72.9243ms)
+✔ custom text stays local and inert, errors remain after correction, goals and drill (74.1287ms)
+✔ Arabic relaxed hamza, RTL, scoring and typed output isolation (51.7709ms)
+✔ random words, hand, row, daily challenge and appearance controls (77.6523ms)
+✔ library failure offers retry (63.6724ms)
+✔ backup strips unknown fields and rejects invalid input, restores after quota error (3.6378ms)
+✔ final word early space, one-event result and strict hamza stop (219.3113ms)
+✔ real export object, legacy title, failed import during custom round and cross-language restore (291.4486ms)
+✔ blocked storage, native composition and pasted prompts (80.1024ms)
+✔ level advancement, clean best, batch vs incremental scoring and corrections (126.0727ms)
+✔ keyboard sound synthesis, persistence and muted operation with a synthetic audio sink (58.8099ms)
+✔ numeric goals, malformed settings and rejected backup size (49.3088ms)
+✔ status labels, focusable buttons, three themes, and all training choices render in both languages (279.9461ms)
+✔ speed links accept only preset durations and never start a timer on load (199.6039ms)
+✔ passage progress follows corrections and malformed history is preserved (56.3076ms)
+✔ built starter is exact in both languages and opens the full catalog only on demand (157.1866ms)
+✔ a failed catalog request leaves the starter usable and retries the requested action (72.4727ms)
+✔ native pasted text becomes a private draft without a score or a history write (47.9935ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3476.0779
+  ok  1 [http] › tests\http.spec.mjs:2:1 › all sitemap routes, robots, libraries and social image over loopback (137ms)
+  ok  2 [http] › tests\http.spec.mjs:30:1 › protected preview headers, correct relative links and missing pages (17ms)
+  ok  3 [width-360] › tests\trainer.spec.mjs:2:1 › keyboard, mobile, language, exact passage, Zen, scores, progress and transfer (1.4s)
+  ok  4 [width-360] › tests\trainer.spec.mjs:51:1 › timed test and local error review (808ms)
+  ok  5 [width-360] › tests\trainer.spec.mjs:68:1 › library deep links, article reflow, hidden slots and keyboard focus (895ms)
+  ok  6 [width-360] › tests\trainer.spec.mjs:95:1 › skip navigation, language state, progress and speed links (689ms)
+  ok  7 [width-768] › tests\trainer.spec.mjs:2:1 › keyboard, mobile, language, exact passage, Zen, scores, progress and transfer (1.3s)
+  ok  8 [width-768] › tests\trainer.spec.mjs:51:1 › timed test and local error review (602ms)
+  ok  9 [width-768] › tests\trainer.spec.mjs:68:1 › library deep links, article reflow, hidden slots and keyboard focus (772ms)
+  ok 10 [width-768] › tests\trainer.spec.mjs:95:1 › skip navigation, language state, progress and speed links (488ms)
+  ok 11 [width-1280] › tests\trainer.spec.mjs:2:1 › keyboard, mobile, language, exact passage, Zen, scores, progress and transfer (1.3s)
+  ok 12 [width-1280] › tests\trainer.spec.mjs:51:1 › timed test and local error review (658ms)
+  ok 13 [width-1280] › tests\trainer.spec.mjs:68:1 › library deep links, article reflow, hidden slots and keyboard focus (908ms)
+  ok 14 [width-1280] › tests\trainer.spec.mjs:95:1 › skip navigation, language state, progress and speed links (543ms)
+  14 passed (12.6s)
+30 screens, 0 with issues
+Reflow screens 170 errors []
+ar 344 preview and prompt matches
+en 328 preview and prompt matches
+
+Historical results below (superseded by dated checks above).
 Keytempo 3.0.0 | 2026-12-14 | Windows | implementation 767a61e
 Node 26.13.1 | Playwright 1.66.0 | axe-core 4.14.1 | Lighthouse 13.8.0
 npm run check | exit 0 | ESLint + checkJs core.js

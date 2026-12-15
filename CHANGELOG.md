@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0 · 2026-12-15 · Startup and audit fixes
+
+- Embedded the default prompts from the bilingual source files. Load the full catalog and settings code when needed.
+- Reused the keyboard across restarts, deferred error spans and speech setup, and used CSS to anchor the resting caret without synchronous geometry reads.
+- Routed pasted input to a private custom practice draft without scoring it. Preserved ordinary typing, corrections and composition.
+- Reduced distributed JS and CSS whitespace and added negotiated gzip to the local server.
+- Added UTF-8 BOM to PowerShell Markdown reports and included the five Lighthouse metrics and baseline comparison. Kept the 95-point threshold on each page and category.
+
 ## 3.0.0 · 2026-12-14 · Local development
 
 - Retained the existing typing engine, physical key map, history keys, appearance settings, timer modes, hand drills, burst training, metronome and pacing aids.

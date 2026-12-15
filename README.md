@@ -20,13 +20,14 @@
 
 ```text
 index.html + style.css + core.js + script.js
-    -> library/{ar,en}.json (active language only)
+    -> settings.js (on demand)
+    -> library/{ar,en}.json (active language only, on demand)
     -> localStorage (preferences, aggregate history, bests)
     -> user-requested JSON / PNG downloads
 content/pages.json + reader.css + tools/reader.mjs + site.config.mjs -> tools/build.mjs -> dist/
 ```
 
-تحتوي المكتبة على 600 نص جديد و72 نصا سابقا، بإجمالي 344 عربيًا و328 إنجليزيًا. الحقول هي `id, language, title, category, difficulty, text, wordCount`. استُبقي `source` لبعض المقاطع لدعم أوضاع النسخة السابقة. الطول القصير حتى 13 كلمة والمتوسط حتى 44 والطويل من 45. المستويات الأربعة تقديرية بحسب حدود 13 و24 و44 كلمة. يقرأ التطبيق تمرين اللغة النشطة مرة واحدة في كل زيارة. يعرض فشل التحميل زر إعادة محاولة ويعمل السجل في الذاكرة عند تعذر التخزين.
+تحتوي المكتبة على 600 نص جديد و72 نصا سابقا، بإجمالي 344 عربيًا و328 إنجليزيًا. الحقول هي `id, language, title, category, difficulty, text, wordCount`. استُبقي `source` لبعض المقاطع لدعم أوضاع النسخة السابقة. الطول القصير حتى 13 كلمة والمتوسط حتى 44 والطويل من 45. المستويات الأربعة تقديرية بحسب حدود 13 و24 و44 كلمة. يُضمّن البناء تمرين البداية لكل لغة من مصدره الأصلي. تُحمّل المكتبة الكاملة للغة المطلوبة عند الحاجة وتبقى في الذاكرة للزيارة. يُحمّل ملف `settings.js` عند فتح الإعدادات أو منتقي النصوص. إذا لصقت نصًا في حقل التدريب، يُعرض كمسودة للتدريب المخصص ولا يدخل ضمن السرعة أو الدقة. يعرض فشل التحميل زر إعادة محاولة ويعمل السجل في الذاكرة عند تعذر التخزين.
 
 أبقينا المحرك الأصلي ومعالجة العربية واللوحة والأصوات محليًا. يعالج `core.js` قواعد الدرجات وتنقية البيانات. يقبل الاستيراد نسخة Keytempo الإصدار 1 حتى 1 MiB. لم نضف قاعدة بيانات أو تحليلات أو إعلانات نشطة. جهزنا Web App Manifest وأيقونات، وأجّلنا Service Worker لتجنب تخزين نسخة قديمة أو محتوى خاص. لا يوجد وعد بالعمل دون اتصال.
 
@@ -68,6 +69,12 @@ npm run measure
 npm run a11y
 npm run review
 ```
+
+## مقارنة الأداء
+
+يسجل `tools/local-check.mjs` فرق درجات الصفحة الرئيسية وFCP وLCP وSpeed Index وTBT وCLS عن [جولة 14 ديسمبر](docs/lighthouse-before.json). يصدر التقرير بصيغة UTF-8 مع علامة BOM. بعد اكتمال الجولة اعرضه بالأمر `Get-Content -LiteralPath .\artifacts\local\LATEST.md -Encoding UTF8`. تحقّق من وقت التقرير وبصمة البناء. إذا توقف التشغيل قبل كتابة التقرير، فقد يشير الملف إلى جولة سابقة.
+
+راجع [قياس بدء التدريب في WebKit](docs/startup-check.json) و[حدود المقارنة](READINESS.md). يقيس فحص WebKit إنشاء عناصر النص فقط، وتُقاس مؤشرات Lighthouse في Chromium على الجهاز نفسه.
 
 ## التسليم
 
