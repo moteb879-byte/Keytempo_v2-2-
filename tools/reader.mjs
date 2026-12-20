@@ -157,7 +157,6 @@ export function renderReader({ lang, slug, local, rows, brand, icon, meta, html,
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 ${meta(path, title + " | Keytempo", description, lang, slug, article)}
 ${icon}
-<link rel="stylesheet" href="../../style.css">
 <link rel="stylesheet" href="../../reader.css">
 </head><body class="reader">
 <a class="skip" href="#main">${t("Skip to content", "انتقل إلى المحتوى")}</a>

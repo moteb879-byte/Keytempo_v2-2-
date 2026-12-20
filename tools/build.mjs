@@ -196,7 +196,7 @@ write(
 );
 write(
   "404.html",
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | Keytempo</title><link rel="stylesheet" href="${site.pathname}style.css"></head><body class="reader"><main><h1>404 · Keytempo</h1><p>Page not found. <a href="${site.pathname}?lang=en">Return to practice</a></p><p lang="ar" dir="rtl">الصفحة غير موجودة. <a href="${site.pathname}?lang=ar">العودة إلى التدريب</a></p></main></body></html>`,
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | Keytempo</title><link rel="stylesheet" href="${site.pathname}reader.css"></head><body class="reader"><main><h1>404 · Keytempo</h1><p>Page not found. <a href="${site.pathname}?lang=en">Return to practice</a></p><p lang="ar" dir="rtl">الصفحة غير موجودة. <a href="${site.pathname}?lang=ar">العودة إلى التدريب</a></p></main></body></html>`,
 );
 for (const entry of readdirSync("dist", { recursive: true, withFileTypes: true })) {
   if (entry.isDirectory()) continue;
