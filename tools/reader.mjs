@@ -68,6 +68,15 @@ export function renderReader({ lang, slug, local, rows, brand, icon, meta, html,
         ),
       )
       .join("");
+  if (["numbers", "accuracy", "practice", "keyboard"].includes(slug)) {
+    const [preset, name] = {
+      numbers: ["N2", t("Try 30 seconds of numbers", "تحدي الأرقام في ٣٠ ثانية")],
+      accuracy: ["S2", t("Try a spelling challenge", "جرّب تحدي الإملاء")],
+      practice: ["T1", t("Try a short passage", "تحدي النصوص القصيرة")],
+      keyboard: ["C1", t("Try a coding challenge", "جرّب تحدي البرمجة")],
+    }[slug];
+    controls += start(base + "&amp;challenge=" + (ar ? "A" : "E") + preset + "-30-0428", name, "secondary");
+  }
   if (slug === "contact")
     controls = '<a class="primary" href="' + repository + '" rel="noreferrer">Keytempo · GitHub</a>';
   if (["terms", "privacy", "articles", "faq"].includes(slug)) controls = "";

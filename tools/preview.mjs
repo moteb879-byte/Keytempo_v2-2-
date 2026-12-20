@@ -17,8 +17,7 @@ const trainer = read("script.js")
     () => "const rows = " + JSON.stringify(rows) + "[lang];",
   )
   .replace('a.dataset.page + "/"', 'a.dataset.page + "/index.html"')
-  .replace('let preferred = "en";', 'let preferred = "ar";')
-  .replace("if (location.search) {", 'if (location.protocol !== "file:" && location.search) {');
+  .replace('let preferred = "en";', 'let preferred = "ar";');
 if (
   trainer.includes('fetch("library/') ||
   !trainer.includes('a.dataset.page + "/index.html"') ||
@@ -37,3 +36,49 @@ for (const path of paths) {
   write(file, html);
 }
 console.log("Open offline-preview/index.html locally for review only.");
+
+// Portable review copy for phones. Keep all internal navigation within the current file.
+// Never copy the reviewer's file path or a temporary hosting URL into an invitation.
+const portablePages = [];
+for (const path of paths.slice(1)) {
+  const route = path.slice(paths[0].length, -1);
+  if (!/^(ar|en)\/[a-z-]+$/.test(route)) throw Error("Unexpected reader path");
+  const [lang] = route.split("/");
+  const source = readFileSync(join(dir, route, "index.html"), "utf8");
+  const body = source.match(/<body class="reader">([\s\S]*?)<\/body>/)?.[1];
+  if (!body) throw Error("Invalid reader page " + route);
+  const contents = body
+    .replaceAll('href="../../index.html?', 'href="?')
+    .replace(/href="\.\.\/\.\.\/(ar|en)\/([a-z-]+)\/index\.html"/g, 'href="?read=$1/$2"')
+    .replace(/href="\.\.\/([a-z-]+)\/index\.html"/g, 'href="?read=' + lang + '/$1"');
+  if (contents.includes('href="../')) throw Error("Unresolved link on " + route);
+  portablePages.push('<template id="reader-' + route + '">' + contents + "</template>");
+}
+const inline = trainer
+  .replace('language + "/" + a.dataset.page + "/index.html"', '"?read=" + language + "/" + a.dataset.page')
+  .replace("const value = local ? code : link.href;", "const value = code;");
+if (!inline.includes('"?read=" + language') || !inline.includes("const value = code;"))
+  throw Error("Review portable navigation and sharing");
+const runtime = [read("core.js"), read("settings.js"), inline].join("\n;\n");
+if (/<\/script/i.test(runtime)) throw Error("Unsafe inline script terminator");
+const entry = readFileSync(join(dir, "index.html"), "utf8")
+  .replace(/<script src="(?:core|script)\.js" defer><\/script>/g, "")
+  .replace(/<link rel="stylesheet" href="style.css"\s*\/>/,
+    () => "<style>" + read("style.css") + "\n" + read("reader.css") + "</style>")
+  .replace(/href="(ar|en)\/([a-z-]+)\/index\.html"/g, 'href="?read=$1/$2"');
+const boot = [
+  'const route = new URLSearchParams(location.search).get("read");',
+  'const page = document.getElementById("reader-" + route);',
+  'if (page instanceof HTMLTemplateElement) {',
+  '  document.documentElement.lang = route.split("/")[0];',
+  '  document.documentElement.dir = route.startsWith("ar/") ? "rtl" : "ltr";',
+  '  document.body.className = "reader";',
+  '  document.body.replaceChildren(page.content);',
+  '  document.title = document.querySelector("h1").textContent + " | Keytempo";',
+  '} else {',
+  runtime,
+  '}',
+].join("\n");
+write("Keytempo-Preview.html", entry.replace("</body>", () =>
+  portablePages.join("\n") + "\n<script>\n" + boot + "\n</script></body>"));
+console.log("Single-file review: offline-preview/Keytempo-Preview.html");

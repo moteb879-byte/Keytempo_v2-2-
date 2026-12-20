@@ -122,7 +122,7 @@ try {
     report.playwright =
       report.playwrightExit === 0 &&
       resolve(report.playwrightRoot) === resolve("tests") &&
-      stats.expected === 14 &&
+      stats.expected === 20 &&
       !stats.unexpected &&
       !stats.skipped &&
       !stats.flaky &&
@@ -208,7 +208,7 @@ const lines = [
   "",
   "المعاينة " + report.preview + " " + (report.url || report.previewError || ""),
   "",
-  "Playwright Chromium · " + report.playwright + " · " + (report.stats?.expected ?? 0) + "/14",
+  "Playwright Chromium · " + report.playwright + " · " + (report.stats?.expected ?? 0) + "/20",
   "",
   "Lighthouse · " + report.lighthouse + " · الحد الأدنى 95 في كل فئة لكل صفحة",
   "",
