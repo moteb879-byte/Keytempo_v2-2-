@@ -75,7 +75,7 @@
       ready: "Ready",
       running: "Typing",
       done: "Complete",
-      readyHint: "The timer starts with your first keystroke.",
+      readyHint: "Your first key starts the timer.",
       runningHint: "Press Space for the next word. Backspace to correct.",
       settings: "Test settings",
       language: "Language",
@@ -125,7 +125,7 @@
       ready: "جاهز",
       running: "جارٍ الاختبار",
       done: "اكتمل الاختبار",
-      readyHint: "يبدأ المؤقت عند كتابة أول حرف.",
+      readyHint: "يبدأ الوقت مع أول حرف.",
       runningHint: "اضغط المسافة للكلمة التالية، واستخدم الحذف للتصحيح.",
       settings: "إعدادات الاختبار",
       language: "اللغة",
@@ -410,6 +410,8 @@
     }
     const source = soundBank.context.createBufferSource();
     source.buffer = isError ? soundBank.thud : soundBank.click;
+    if (!isError && source.playbackRate)
+      source.playbackRate.value = { classicTone: 1, softTone: 0.68, crispTone: 1.55 }[prefs.keyTone];
     source.connect(soundBank.output);
     ringing.add(source);
     source.onended = () => {
@@ -438,11 +440,12 @@
 
   let keyboardLanguage;
   function buildKeyboard() {
-    if (keyboardLanguage === language) {
+    const layout = state.layout;
+    if (keyboardLanguage === layout) {
       for (const key of keyEls.values()) key.classList.remove("pressed", "bad");
       return;
     }
-    keyboardLanguage = language;
+    keyboardLanguage = layout;
     keyEls.clear();
     keyForCharacter.clear();
     nextKeys = [];
@@ -452,13 +455,13 @@
       rowEl.className = "key-row";
       for (const [code, en, ar, units = 1] of row) {
         const el = document.createElement("span");
-        const label = language === "ar" && ar ? ar : en;
+        const label = keyboardLanguage === "ar" && ar ? ar : en;
         el.className = "keycap";
         el.dataset.code = code;
         if (units !== 1) el.classList.add("mod");
         if (code === "Space") el.classList.add("space");
         if (code === "KeyF" || code === "KeyJ") el.classList.add("home");
-        if (language === "ar" && ar) el.classList.add("letter");
+        if (keyboardLanguage === "ar" && ar) el.classList.add("letter");
         el.style.setProperty("--units", units);
         el.textContent = label;
         rowEl.append(el);
@@ -496,6 +499,20 @@
     );
   }
 
+  function translateControls(root, strings) {
+    root.querySelectorAll("[data-i18n]").forEach((el) => {
+      if (el.textContent !== strings[el.dataset.i18n]) el.textContent = strings[el.dataset.i18n];
+    });
+    root.querySelectorAll("[data-aria]").forEach((el) => {
+      el.setAttribute("aria-label", strings[el.dataset.aria]);
+    });
+    root.querySelectorAll("[data-title]").forEach((el) => {
+      el.title = strings[el.dataset.title];
+    });
+    root.querySelectorAll("[data-lang]").forEach((el) => {
+      el.setAttribute("aria-pressed", String(el.dataset.lang === language));
+    });
+  }
   let localized;
   function localize() {
     if (localized === language) {
@@ -515,18 +532,7 @@
     document.querySelectorAll("[data-page]").forEach((a) => (a.href = language + "/" + a.dataset.page + "/"));
     capture.lang = language;
     capture.dir = document.documentElement.dir;
-    document.querySelectorAll("[data-i18n]").forEach((el) => {
-      if (el.textContent !== strings[el.dataset.i18n]) el.textContent = strings[el.dataset.i18n];
-    });
-    document.querySelectorAll("[data-aria]").forEach((el) => {
-      el.setAttribute("aria-label", strings[el.dataset.aria]);
-    });
-    document.querySelectorAll("[data-title]").forEach((el) => {
-      el.title = strings[el.dataset.title];
-    });
-    document.querySelectorAll("[data-lang]").forEach((el) => {
-      el.setAttribute("aria-pressed", String(el.dataset.lang === language));
-    });
+    translateControls(document, strings);
     displaySettings();
   }
 
@@ -535,8 +541,18 @@
     document.body.dataset.phase = phase;
     const strings = copy[language];
     $("status-text").textContent = strings[phase];
-    if (phase === "running") focusOnText();
-    else revealControls();
+    if (phase === "running") {
+      focusOnText();
+      if (!finePointer() && settings.zen)
+        requestAnimationFrame(() => {
+          if (document.body.classList.contains("zen-writing") && window.visualViewport) {
+            const area = window.visualViewport;
+            const box = viewport.getBoundingClientRect();
+            const delta = box.top - area.offsetTop - (area.height - box.height) / 2;
+            if (delta > 30) window.scrollBy(0, delta);
+          }
+        });
+    } else revealControls();
     $("page-heading").textContent = phase === "done" ? strings.resultTitle : strings.title;
 
     $("description").textContent =
@@ -824,8 +840,8 @@
       activeWord?.element.classList.remove("current");
       word.element.classList.add("current");
       activeWord = word;
-      if (state.phase === "running" && prefs.dict) sayWord();
-      $("spoken-prompt").textContent = prefs.dict
+      if (state.phase === "running" && state.dict) sayWord();
+      $("spoken-prompt").textContent = state.dict
         ? tr("speak")
         : words
             .slice(index, index + 8)
@@ -869,7 +885,7 @@
     const x =
       caretBoundary(word, index, offset) - viewport.getBoundingClientRect().left - caret.offsetWidth / 2;
     const y = cursorTop - scroll + (rowHeight - caret.offsetHeight) / 2;
-    track.classList.toggle("show-lookahead", prefs.ahead && !prefs.dict);
+    track.classList.toggle("show-lookahead", prefs.ahead && !state.dict);
     track.classList.toggle("instant", jumpCaret);
     caret.classList.toggle("instant", jumpCaret);
     track.style.transform = "translateY(" + -scroll + "px)";
@@ -953,6 +969,11 @@
   function updateReadouts(now = performance.now()) {
     const elapsed = elapsedAt(now),
       remaining = state.timed ? Math.max(0, seconds - elapsed) : elapsed;
+    if (state.timed) {
+      const progress = $("time-progress");
+      const value = Math.min(seconds, Math.floor(elapsed * 10) / 10);
+      if (progress.value !== value) progress.value = value;
+    }
     const stamp =
       state.restStart !== null
         ? tr("rest") + " " + digits(Math.max(0, Math.ceil((2000 - now + state.restStart) / 1000)))
@@ -1013,6 +1034,7 @@
     showWeakKeys();
     showDiagnostics(duration);
     $("description").textContent = tr(prefs.format) + " · " + durationText(Math.round(duration));
+    $("copy-race").hidden = true;
     $("announcement").textContent =
       copy[language].resultTitle +
       " · " +
@@ -1030,7 +1052,10 @@
         $("practice").classList.remove("exit-stage");
         $("results").hidden = false;
         $("results").classList.add("enter-stage");
-        $("try-again").focus({ preventScroll: true });
+        const target = state.race ? $("race-outcome").querySelector("button") : $("try-again");
+        target.focus({ preventScroll: true });
+        if (!finePointer() && $("results").getBoundingClientRect().top < 0)
+          $("results").scrollIntoView({ block: "start" });
       },
       matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 175,
     );
@@ -1114,7 +1139,9 @@
   function reset(focus = true) {
     if (!library.has(language) && !starters[language]) return;
     pasteSelection = null;
-    if (prefs.dict && (["custom", "targeted"].includes(prefs.format) || !localVoice())) prefs.dict = false;
+    const race = prefs.format === "race" ? activeRace : null;
+    if (!race && prefs.dict && (["custom", "targeted"].includes(prefs.format) || !localVoice()))
+      prefs.dict = false;
     $("notice").textContent = "";
     $("history-content").replaceChildren();
     $("diagnostics").replaceChildren();
@@ -1135,6 +1162,9 @@
     composing = false;
     editHint = null;
     state = {
+      race,
+      layout: race && ["N", "C"].includes(race.topic) ? "en" : language,
+      dict: !race && prefs.dict,
       phase: "ready",
       raw: "",
       glyphs: [],
@@ -1180,9 +1210,21 @@
     track.style.transform = "translateY(0px)";
     capture.disabled = false;
     capture.value = "";
-    track.lang = language;
-    seconds = prefs.format === "dailyWarm" ? 60 : Number(prefs.durationChoice);
-    state.timed = ["timed", "dailyWarm"].includes(prefs.format);
+    track.lang = state.layout;
+    track.dir = state.layout === "ar" ? "rtl" : "ltr";
+    seconds = race?.seconds ?? (prefs.format === "dailyWarm" ? 60 : Number(prefs.durationChoice));
+    state.timed = ["timed", "dailyWarm", "race"].includes(prefs.format);
+    $("time-progress").hidden = !state.timed;
+    $("time-progress").max = seconds;
+    $("time-progress").value = 0;
+    $("race-invite").hidden = true;
+    $("race-outcome").hidden = true;
+    if ($("race-outcome").contains($("race-invite"))) $("practice").before($("race-invite"));
+    $("invite-text").value = "";
+    if ($("race-outcome").childElementCount) $("race-outcome").replaceChildren();
+    $("copy-race").hidden = !race;
+    for (const button of document.querySelectorAll("[data-mode]"))
+      button.setAttribute("aria-pressed", String(prefs.format === button.dataset.mode));
     state.passageWords = prefs.format === "readyTexts" ? selectedPassage(prefs).text.split(" ") : null;
     state.limit =
       state.passageWords?.length ??
@@ -1195,15 +1237,18 @@
             : state.timed
               ? Infinity
               : 25);
-    state.pacer = prefs.ghost === "best" ? bestOf(readHistory()) || prefs.target : prefs.target;
+    state.pacer =
+      race?.goal || (prefs.ghost === "best" ? bestOf(readHistory()) || prefs.target : prefs.target);
     buildKeyboard();
     passageStream = trainingWords();
     track.classList.add("passage");
     document.body.dataset.font = prefs.size;
+    document.body.dataset.ink = prefs.hitColor;
+    document.body.classList.toggle("instant-motion", prefs.instantMotion);
     document.body.classList.toggle("zones", prefs.zones);
     document.body.classList.toggle("hide-stats", prefs.hideStats);
-    document.body.classList.toggle("dictating", prefs.dict);
-    $("listen").hidden = !prefs.dict;
+    document.body.classList.toggle("dictating", state.dict);
+    $("listen").hidden = !state.dict;
     if (!state.passageWords) $("mode-name").textContent = tr(prefs.format);
     $("practice").classList.remove("exit-stage");
     $("practice").hidden = false;
@@ -1213,8 +1258,17 @@
     caret.classList.remove("moving");
     setPhase("ready");
     localize();
+    capture.lang = state.layout;
+    capture.dir = track.dir;
+    $("spoken-prompt").lang = state.layout;
     $("next-text").hidden = !["readyTexts", "dailyWarm"].includes(prefs.format);
-    $("passage-info").hidden = !state.passageWords;
+    $("passage-info").hidden = !state.passageWords && !race;
+    if (race) {
+      $("mode-name").textContent = tr("track" + race.topic) + " · " + raceLevel(race.level);
+      $("passage-info").textContent = race.goal
+        ? tr("raceTarget") + " " + digits(race.goal) + " " + tr("wpm")
+        : durationText(seconds) + " · " + race.id;
+    }
     $("passage-progress").parentElement.hidden = !state.passageWords;
     if (state.passageWords) {
       const selected = selectedPassage(prefs);
@@ -1448,6 +1502,7 @@
       $("workspace").inert ||
       drawer.open ||
       historyDialog.open ||
+      raceDialog.open ||
       dialog.open ||
       event.isComposing ||
       composing
@@ -1487,6 +1542,19 @@
   });
   if ("ResizeObserver" in window) new ResizeObserver(() => queuePaint(true)).observe(viewport);
   window.addEventListener("resize", () => queuePaint(true));
+  // Keep the prompt clear of the on-screen keyboard without moving a desktop user's page.
+  function revealPrompt() {
+    if (!state || state.phase === "done" || document.activeElement !== capture || finePointer()) return;
+    const area = window.visualViewport;
+    if (!area) return;
+    const box = viewport.getBoundingClientRect();
+    const top = box.top - area.offsetTop;
+    if (top < 0 || top + box.height > area.height)
+      window.scrollBy(0, top - Math.max(8, (area.height - box.height) / 2));
+  }
+  capture.addEventListener("focus", () => requestAnimationFrame(revealPrompt));
+  window.visualViewport?.addEventListener("resize", revealPrompt);
+
   document.fonts?.addEventListener("loadingdone", () => queuePaint(true));
 
   // Training controls share the same dictionaries as the typing surface.
@@ -1495,6 +1563,75 @@
     siteNav: ["Site links", "روابط المنصة"],
     skip: ["Skip to practice", "انتقل إلى التدريب"],
     quickTest: ["Speed test", "اختبار السرعة"],
+    challenges: ["Challenges", "التحديات"],
+    race: ["Typing challenge", "تحدي الكتابة"],
+    raceNew: ["Set up", "تحدٍّ جديد"],
+    raceJoin: ["Join by code", "دخول برمز"],
+    raceBoard: ["My top 3", "أفضل محاولاتي"],
+    raceTrack: ["Challenge topic", "موضوع التحدي"],
+    trackT: ["Passages", "نصوص"],
+    trackN: ["Numbers", "أرقام"],
+    trackC: ["Code", "برمجة"],
+    trackS: ["Spelling", "إملاء"],
+    topicT: ["From your text library", "من مكتبة النصوص"],
+    topicN: ["Digits, times and prices", "أرقام وأوقات وأسعار"],
+    topicC: ["Use an English keyboard", "استخدم لوحة المفاتيح الإنجليزية"],
+    raceEasy: ["Easy", "سهل"],
+    raceMedium: ["Medium", "متوسط"],
+    raceHard: ["Hard", "صعب"],
+    raceShuffle: ["Change set", "غيّر التمرين"],
+    raceStart: ["Start challenge", "ابدأ التحدي"],
+    raceNext: ["New set", "تمرين جديد"],
+    challengeFriend: ["Challenge a friend", "تحدَّ صديقًا"],
+    inviteLabel: ["Challenge code", "رمز التحدي"],
+    copyRace: ["Copy challenge", "نسخ التحدي"],
+    copied: [
+      "Copied. Send it to a friend to try the same exercise.",
+      "تم النسخ. أرسل الرمز لصديق ليجرّب التمرين نفسه.",
+    ],
+    copyManually: ["Select and copy the invitation.", "حدّد الدعوة وانسخها يدويًا."],
+    joinInfo: [
+      "Paste a Keytempo code to use the same text, time and difficulty. The clock starts on your first key.",
+      "أدخل رمز Keytempo لتتحدى صديقك بنفس النص والمدة والمستوى. يبدأ الوقت مع أول حرف.",
+    ],
+    invalidCode: ["Check the code and try again.", "تأكد من رمز التحدي وحاول مرة أخرى."],
+    raceTarget: ["Speed to beat", "السرعة المطلوب تجاوزها"],
+    aheadOfGoal: ["You beat the target!", "تجاوزت السرعة المستهدفة!"],
+    tiedGoal: ["You matched the target.", "عادلت السرعة المستهدفة."],
+    gapGoal: ["To match the target", "المتبقي لمعادلة السرعة"],
+    racePractice: [
+      "Focus on accuracy. Try the same set slowly before speeding up.",
+      "ركّز على الدقة. أعد التمرين بهدوء ثم زد سرعتك.",
+    ],
+    raceClean: ["Great control. Try a new set at this level.", "دقتك عالية. جرّب تمرينًا آخر في نفس المستوى."],
+    raceAgain: ["Repeat this challenge", "أعد التحدي"],
+    raceLocal: [
+      "Personal scores on this device for these settings. Choose a score to race against it.",
+      "أفضل نتائجك على هذا الجهاز بنفس الإعدادات. اضغط على نتيجة لتتحدّاها.",
+    ],
+    raceTop: ["My top 3", "أرقامي"],
+    numericStarter: ["Two and three digits", "أعداد من خانتين وثلاث"],
+    numericExpert: ["Dates, prices and percentages", "تواريخ وأسعار ونسب مئوية"],
+    spellingStarter: ["Similar words", "الحروف المتشابهة"],
+    spellingMiddle: ["Often confused words", "التاء والهاء والألف اللينة"],
+    spellingExpert: ["Tricky spellings", "الهمزة في مواضع مختلفة"],
+    raceEmpty: [
+      "Complete a challenge with these settings to see your first score.",
+      "أكمل تحديًا بهذه الإعدادات لتظهر أول نتيجة هنا.",
+    ],
+    lastWeek: ["7 days", "٧ أيام"],
+    lastMonth: ["30 days", "٣٠ يومًا"],
+    period: ["Ranking period", "فترة الترتيب"],
+    hitColor: ["Correct letter colour", "لون الحروف الصحيحة"],
+    mintInk: ["Mint", "نعناعي"],
+    skyInk: ["Sky", "سماوي"],
+    goldInk: ["Amber", "كهرماني"],
+    lilacInk: ["Lilac", "بنفسجي"],
+    keyTone: ["Key sound when enabled", "نغمة المفاتيح عند تشغيل الصوت"],
+    classicTone: ["Classic", "كلاسيكية"],
+    softTone: ["Soft", "هادئة"],
+    crispTone: ["Crisp", "حادّة"],
+    instantMotion: ["Instant cursor and scrolling", "تحريك المؤشر والنص دون مؤثرات"],
     passageProgress: ["Passage progress", "التقدم في النص"],
     noHistoryErrors: ["No missed keys saved for this language.", "لا توجد أخطاء محفوظة لهذه اللغة."],
     loading: ["Loading passages…", "جار تحميل النصوص…"],
@@ -1548,6 +1685,7 @@
       "Storage unavailable. Export to keep this session.",
       "التخزين غير متاح. صدّر نسخة للاحتفاظ بهذه الجلسة.",
     ],
+    dailyShort: ["Daily", "تحدي اليوم"],
     today: ["Daily challenge", "تحدي اليوم"],
     library: ["Text library", "مكتبة النصوص"],
     progress: ["Progress", "التقدم"],
@@ -1678,6 +1816,10 @@
   const library = new Map();
   const filters = { en: {}, ar: {} };
   const params = new URLSearchParams(location.search);
+  const fragmentCode = new URLSearchParams(location.hash.slice(1)).get("challenge");
+  const linkedRace = Tempo.parseChallenge(fragmentCode || params.get("challenge"));
+  const raceDialog = $("race-dialog");
+  let activeRace = null;
   let lastRequest = 0;
   let initial = true;
   const requestLanguage = params.get("lang");
@@ -1726,7 +1868,7 @@
     message.hidden = true;
     action();
   }
-  async function loadLanguage(lang) {
+  async function loadLanguage(lang, race = null) {
     const request = ++lastRequest;
     const message = $("load-message");
     message.textContent = copy[lang].loading;
@@ -1736,6 +1878,7 @@
       const requested = (initial && params.get("id")) || prefs[lang + "Passage"];
       const starter = starters[lang];
       const canStart =
+        !race &&
         starter &&
         (requested === starter.id || lang + "-" + requested === starter.id) &&
         ((initial && params.get("mode")) || prefs.format) === "readyTexts" &&
@@ -1750,13 +1893,16 @@
       message.textContent = copy[lang].loadError;
       $("retry").textContent = copy[lang].retry;
       $("retry").hidden = false;
-      $("retry").onclick = () => loadLanguage(lang);
+      $("retry").onclick = () => loadLanguage(lang, race);
       $("workspace").inert = !state;
       return;
     }
     if (request !== lastRequest) return;
     if (lang !== language && prefs.format === "targeted") prefs.format = "readyTexts";
     if (lang !== language) targets = [];
+    if (lang !== language && prefs.format === "race" && !race) {
+      race = Tempo.parseChallenge((lang === "ar" ? "A" : "E") + activeRace.id.slice(1));
+    }
     language = lang;
     try {
       localStorage.setItem("keytempo.language", JSON.stringify(language));
@@ -1772,11 +1918,18 @@
     prefs[lang + "Passage"] = selectedPassage(prefs).id;
     $("workspace").inert = false;
     message.hidden = true;
-    reset(finePointer());
-    if (initial && params.get("picker") === "1") showSettings();
+    if (race) {
+      activeRace = race;
+      prefs.format = "race";
+    }
+    reset(finePointer() || (!initial && Boolean(race)));
+    if (initial && (params.has("challenge") || fragmentCode) && !race)
+      $("notice").textContent = tr("invalidCode");
+    if (!race && initial && params.get("picker") === "1") showSettings();
     initial = false;
-    if (location.search) {
+    if (location.protocol !== "file:" && (location.search || fragmentCode)) {
       const clean = new URL(location.href);
+      if (fragmentCode) clean.hash = "";
       clean.search = "";
       history.replaceState(null, "", clean.href);
     }
@@ -1813,6 +1966,9 @@
     hideAt: 0,
     hideStats: false,
     size: "medium",
+    keyTone: "classicTone",
+    hitColor: "mintInk",
+    instantMotion: false,
   };
   const prefs = { ...defaults };
   try {
@@ -1973,8 +2129,8 @@
     rows.forEach((row, y) =>
       row.forEach(([code, en, ar], x) => {
         const zone = zones[y][x],
-          base = language === "ar" && ar ? ar : en.toLowerCase(),
-          shift = language === "ar" ? shiftedAR[y][x]?.replace(/\u200c/g, "") : shiftedEN[y][x];
+          base = keyboardLanguage === "ar" && ar ? ar : en.toLowerCase(),
+          shift = keyboardLanguage === "ar" ? shiftedAR[y][x]?.replace(/\u200c/g, "") : shiftedEN[y][x];
         const key = { code, base, zone, x: x + [0, 0.5, 0.75, 1.25][y], y };
         physical.set(base, key);
         keyForCharacter.set(base, [code]);
@@ -2019,7 +2175,10 @@
     }
   }
   function trainingSettings() {
-    return { ...prefs, format: ["custom", "targeted"].includes(prefs.format) ? "timed" : prefs.format };
+    return {
+      ...prefs,
+      format: ["custom", "targeted", "race"].includes(prefs.format) ? "timed" : prefs.format,
+    };
   }
   function download(blob, name) {
     const url = URL.createObjectURL(blob);
@@ -2137,7 +2296,10 @@
     }
     ctx.fillStyle = "#bfc5d6";
     ctx.font = "36px sans-serif";
-    ctx.fillText(tr(record.format) + "  ·  " + durationText(Math.round(record.duration)), 600, 555);
+    const caption = record.challengeId
+      ? describeRace(state.race) + "  ·  " + invitationCode(state.race, record.wpm)
+      : tr(record.format) + "  ·  " + durationText(Math.round(record.duration));
+    ctx.fillText(caption, 600, 555, 1080);
     canvas.toBlob((blob) => {
       if (blob) download(blob, "score.png");
     }, "image/png");
@@ -2197,6 +2359,10 @@
     }
   }
   function* trainingWords() {
+    if (state.race) {
+      for (const text of Tempo.challengeWords(state.race, library.get(language))) yield { text };
+      return;
+    }
     const warmup = connectedDailyPassages(language, dailyRandom());
 
     let i = 0,
@@ -2345,7 +2511,10 @@
   }
   function matching(a) {
     return (
-      a.lang === language && a.format === prefs.format && (prefs.format !== "timed" || a.duration === seconds)
+      a.lang === language &&
+      a.format === prefs.format &&
+      (prefs.format !== "timed" || a.duration === seconds) &&
+      (prefs.format !== "race" || a.challengeId === state.race.id)
     );
   }
   function bestOf(rows) {
@@ -2359,11 +2528,15 @@
       ? 0
       : Math.max(0, ((state.restStart ?? now) - state.startedAt - state.restMs) / 1000);
   }
+  function arabicDigit(c) {
+    return /^[٠-٩]$/.test(c) ? String(c.charCodeAt(0) - 1632) : c;
+  }
   function equivalent(actual, expected) {
     if (!actual || !expected) return actual === expected;
     return (
       actual === expected ||
-      (language === "ar" && !prefs.strict && actual === expected.replace(/^[أإآ]/u, "ا"))
+      (state.race?.topic === "N" && arabicDigit(actual) === expected) ||
+      (!state.race && language === "ar" && !prefs.strict && actual === expected.replace(/^[أإآ]/u, "ا"))
     );
   }
   function partialGlyph(actual, expected) {
@@ -2510,6 +2683,19 @@
     pane.replaceChildren();
     const rows = readHistory();
     historyTools(pane);
+    const latestRace = rows
+      .slice()
+      .reverse()
+      .find((r) => r.challengeId && r.lang === language);
+    if (latestRace) {
+      const race = state.race || Tempo.parseChallenge(latestRace.challengeId);
+      const board = element("section", "history-ranks");
+      board.append(element("h3", "", describeRace(race) + " · " + durationText(race.seconds)));
+      const ranking = element("div");
+      showRanks(ranking, race);
+      board.append(ranking);
+      pane.append(board);
+    }
     pane.append(
       element(
         "h3",
@@ -2562,7 +2748,7 @@
               r.lang === "ar" ? "العربية" : "English",
               library.get(r.lang)?.find((p) => p.id === r.passageId)?.title ??
                 r.passageTitle ??
-                tr(r.format) ??
+                (r.challengeId ? describeRace(Tempo.parseChallenge(r.challengeId)) : tr(r.format)) ??
                 tr("timed"),
               durationText(Math.round(r.duration)),
               digits(r.wpm) + " " + tr("wpm"),
@@ -2643,12 +2829,13 @@
         ),
       );
     const record = {
+      ...(state.race ? { challengeId: state.race.id } : {}),
       date: new Date().toISOString(),
       lang: language,
       format: prefs.format,
       passageTitle: state.passageWords ? selectedPassage(prefs).title : undefined,
       passageId: state.passageWords ? selectedPassage(prefs).id : undefined,
-      duration: prefs.format === "timed" ? seconds : duration,
+      duration: state.timed ? seconds : duration,
       wpm: wpm(duration),
       accuracy: accuracy(),
       misses: ["custom", "targeted"].includes(prefs.format) ? {} : Object.fromEntries(state.misses),
@@ -2656,6 +2843,7 @@
     const exact = (100 * state.correct) / (state.correct + state.incorrect);
     record.clean = (state.timed || state.batch >= 2) && exact >= 97;
     resultActions(pane, record);
+    if (state.race) showRaceOutcome(state.race, record);
     const badge = element("p", "badge");
     pane.prepend(badge);
     locked(() => {
@@ -2664,7 +2852,8 @@
         (r) =>
           r.lang === record.lang &&
           r.format === record.format &&
-          (r.format !== "timed" || r.duration === record.duration),
+          (r.format !== "timed" || r.duration === record.duration) &&
+          (r.format !== "race" || r.challengeId === record.challengeId),
       );
       const best = Math.max(
         storedBests()[bestId(record)] || 0,
@@ -2672,7 +2861,8 @@
       );
       if (record.clean && record.wpm > best) {
         badge.textContent = tr("pb");
-        rememberBest(record);
+        // Challenge IDs are high-cardinality. Keep their bests within the bounded history.
+        if (!record.challengeId) rememberBest(record);
       }
       if (similar.length) {
         const d = record.wpm - similar.at(-1).wpm;
@@ -2684,7 +2874,7 @@
     });
   }
   function sayWord() {
-    if (!prefs.dict || !allowedSpeech || state.phase === "done") return;
+    if (!state.dict || !allowedSpeech || state.phase === "done") return;
     try {
       const word = words[cursorLocation().index];
       if (!word) return;
@@ -2695,7 +2885,7 @@
       u.lang = language === "ar" ? "ar-SA" : "en-US";
       u.onerror = (e) => {
         if (["canceled", "interrupted"].includes(e.error)) return;
-        prefs.dict = false;
+        prefs.dict = state.dict = false;
         document.body.classList.remove("dictating");
         $("listen").hidden = true;
         queuePaint();
@@ -2704,7 +2894,7 @@
       speechSynthesis.speak(u);
       speaking = true;
     } catch {
-      prefs.dict = false;
+      prefs.dict = state.dict = false;
       document.body.classList.remove("dictating");
       $("listen").hidden = true;
       queuePaint();
@@ -2731,11 +2921,11 @@
         o.stop(c.currentTime + 0.045);
       } catch {}
     }
-    if (prefs.ghost !== "off") queuePaint();
+    if (state.race?.goal || prefs.ghost !== "off") queuePaint();
   }
   function paintAids(index, offset, scroll) {
     const w = words[index];
-    const next = prefs.ahead && !prefs.dict ? words[index + 1] : null;
+    const next = prefs.ahead && !state.dict ? words[index + 1] : null;
     if (next !== nextWordHighlight) {
       nextWordHighlight?.element.classList.remove("look");
       next?.element.classList.add("look");
@@ -2744,7 +2934,7 @@
     w.element.classList.toggle("vanished", Boolean(prefs.vanish && offset));
     const ghost = $("ghost");
     ghost.hidden = true;
-    if (prefs.ghost === "off" || state.phase !== "running") return;
+    if ((!state.race?.goal && prefs.ghost === "off") || state.phase !== "running") return;
     let pos = Math.floor((elapsedAt(performance.now()) * state.pacer) / 12),
       wi = 0;
     while (wi < words.length && pos > words[wi].glyphs.length) {
@@ -2805,6 +2995,227 @@
     }, 2000);
   }
 
+  // Use the same generator for the preview, a retry, and the recipient of a challenge.
+  const raceLevel = (level) => tr(["", "raceEasy", "raceMedium", "raceHard"][level]);
+  const describeRace = (race) => tr("track" + race.topic) + " · " + raceLevel(race.level);
+  const invitationCode = (race, goal) =>
+    race.id + (Number.isInteger(goal) && goal > 0 && goal < 1000 ? "-" + goal : "");
+  function editionCode(topic, level, time, edition) {
+    return (
+      (language === "ar" ? "A" : "E") + topic + level + "-" + time + "-" + String(edition).padStart(4, "0")
+    );
+  }
+  function nextEdition(race) {
+    const edition = (race.edition + 1 + Math.floor(Math.random() * 9999)) % 10000;
+    return Tempo.parseChallenge(editionCode(race.topic, race.level, race.seconds, edition));
+  }
+  function startRace(race) {
+    if (raceDialog.open) raceDialog.close();
+    if (historyDialog.open) historyDialog.close();
+    if (race.lang !== language || !library.has(race.lang)) return loadLanguage(race.lang, race);
+    activeRace = race;
+    prefs.format = "race";
+    reset(true);
+  }
+
+  // A file or local development address cannot be opened on another device. Send a code instead.
+  async function copyRace(race, goal) {
+    const code = invitationCode(race, goal);
+    const link = new URL(location.href);
+    link.search = "";
+    // The fragment keeps the optional WPM target out of the HTTP request.
+    link.hash = "challenge=" + code;
+    const local = link.protocol !== "https:" || ["localhost", "127.0.0.1", "[::1]"].includes(link.hostname);
+    const value = local ? code : link.href;
+    const field = $("invite-text");
+    const notice = $("invite-status");
+    field.value = value;
+    notice.textContent = "";
+    $("race-invite").hidden = false;
+    if ($("race-invite").getBoundingClientRect().bottom > window.innerHeight)
+      $("race-invite").scrollIntoView({ block: "nearest" });
+    try {
+      await navigator.clipboard.writeText(value);
+      if (field.value === value) notice.textContent = tr("copied");
+    } catch {
+      if (field.value !== value || $("race-invite").hidden) return;
+      notice.textContent = tr("copyManually");
+      field.focus();
+      field.select();
+    }
+  }
+  $("copy-race").onclick = () => copyRace(state.race, state.race.goal);
+  $("invite-text").onclick = () => $("invite-text").select();
+  function prepareRaceDialog() {
+    const template = $("race-template");
+    if (!template) return;
+    template.replaceWith(template.content);
+    translateControls(raceDialog, copy[language]);
+    raceDialog.querySelector(".close").onclick = () => raceDialog.close();
+    $("join-input").oninput = () => {
+      $("join-error").textContent = "";
+    };
+    $("join-form").onsubmit = (event) => {
+      event.preventDefault();
+      let code = $("join-input").value.trim();
+      if (code.startsWith("https://")) {
+        try {
+          const link = new URL(code);
+          code =
+            new URLSearchParams(link.hash.slice(1)).get("challenge") || link.searchParams.get("challenge");
+        } catch {
+          code = "";
+        }
+      }
+      const race = Tempo.parseChallenge(code);
+      if (!race) {
+        $("join-error").textContent = tr("invalidCode");
+        $("join-input").focus();
+        return;
+      }
+      startRace(race);
+    };
+  }
+
+  function showRaceOutcome(race, record) {
+    const result = $("race-outcome");
+    result.hidden = false;
+    const gap = race.goal - record.wpm;
+    const verdict =
+      gap > 0
+        ? tr("gapGoal") + " · " + digits(gap) + " " + tr("wpm")
+        : tr(gap === 0 ? "tiedGoal" : "aheadOfGoal");
+    const title = race.goal ? verdict : tr(record.clean ? "raceClean" : "racePractice");
+    const actions = element("div", "transfer");
+    const copy = action("challengeFriend", () => copyRace(race, record.wpm));
+    copy.classList.add("primary");
+    actions.append(
+      copy,
+      action("raceAgain", () => reset(true)),
+      action("raceNext", () => startRace(nextEdition(race))),
+      action("raceBoard", () => openRace("scores", race)),
+    );
+    result.replaceChildren(element("strong", "", title), actions);
+    result.append($("race-invite"));
+  }
+
+  let periodDays = 7;
+  function showRanks(container, race) {
+    const row = element("div", "ranking-head");
+    const period = element("div", "rank-switch");
+    period.setAttribute("role", "group");
+    period.setAttribute("aria-label", tr("period"));
+    const podium = element("ol", "podium");
+    const empty = element("p", "rank-empty", tr("raceEmpty"));
+    function render() {
+      const top = Tempo.podium(readHistory(), race, periodDays);
+      for (const button of period.children)
+        button.setAttribute("aria-pressed", String(button.value === String(periodDays)));
+      podium.replaceChildren();
+      empty.hidden = top.length > 0;
+      podium.hidden = !top.length;
+      for (const [i, record] of top.entries()) {
+        const item = element("li", "rank-" + (i + 1));
+        const again = element("button");
+        const date = new Date(record.date).toLocaleDateString(language, { day: "numeric", month: "short" });
+        again.append(
+          element("span", "place", digits(i + 1)),
+          element("strong", "", digits(record.wpm)),
+          element("small", "", tr("wpm")),
+          element("span", "rank-accuracy", percent(record.accuracy)),
+          element("small", "", date),
+        );
+        again.title = tr("raceAgain");
+        again.append(element("span", "sr-only", tr("raceAgain")));
+        again.onclick = () =>
+          startRace(Tempo.parseChallenge(invitationCode({ id: record.challengeId }, record.wpm)));
+        item.append(again);
+        podium.append(item);
+      }
+    }
+    for (const [key, days] of [
+      ["lastWeek", 7],
+      ["lastMonth", 30],
+    ]) {
+      const button = action(key, () => {
+        periodDays = days;
+        render();
+      });
+      button.value = String(days);
+      period.append(button);
+    }
+    row.append(element("strong", "", tr("raceBoard")), period);
+    container.replaceChildren(row, element("p", "", tr("raceLocal")), empty, podium);
+    render();
+  }
+
+  function openRace(view = "configure", chosen = null) {
+    if (!library.has(language)) return withLibrary(() => openRace(view, chosen));
+    if (raceDialog.open) return;
+    prepareRaceDialog();
+    const recent = readHistory()
+      .slice()
+      .reverse()
+      .find((r) => r.challengeId && r.lang === language);
+    let draft =
+      chosen ||
+      state.race ||
+      Tempo.parseChallenge(recent?.challengeId) ||
+      Tempo.parseChallenge(editionCode("T", 1, 30, Math.floor(Date.now() / 86400000) % 10000));
+    const tabs = ["configure", "enter", "scores"];
+    const controls = raceDialog.querySelectorAll("[data-topic], [data-level], [data-seconds]");
+    function render() {
+      for (const tab of tabs) $("race-" + tab).setAttribute("aria-pressed", String(tab === view));
+      $("join-form").hidden = view !== "enter";
+      $("race-options").hidden = view === "enter";
+      $("race-preview").hidden = view !== "configure";
+      $("race-ranks").hidden = view !== "scores";
+      for (const b of controls) {
+        const key = ["topic", "level", "seconds"].find((name) => b.hasAttribute("data-" + name));
+        if (key === "seconds") b.textContent = digits(+b.dataset.seconds) + (language === "ar" ? " ث" : "s");
+        b.setAttribute("aria-pressed", String(b.dataset[key] === String(draft[key])));
+      }
+      if (view === "scores") showRanks($("race-ranks"), draft);
+      if (view !== "configure") return;
+      const hint = {
+        N: ["numericStarter", "topicN", "numericExpert"],
+        S: ["spellingStarter", "spellingMiddle", "spellingExpert"],
+      }[draft.topic]?.[draft.level - 1];
+      $("race-kind").textContent = tr(hint || "topic" + draft.topic);
+      const preview = $("race-sample");
+      const generator = Tempo.challengeWords(draft, library.get(language));
+      preview.lang = ["N", "C"].includes(draft.topic) ? "en" : language;
+      preview.dir = preview.lang === "ar" ? "rtl" : "ltr";
+      preview.textContent = Array.from({ length: 16 }, () => generator.next().value).join(" ");
+    }
+    $("join-input").value = "";
+    $("join-error").textContent = "";
+    for (const tab of tabs)
+      $("race-" + tab).onclick = () => {
+        view = tab;
+        render();
+        if (tab === "enter") $("join-input").focus();
+      };
+    for (const b of controls)
+      b.onclick = () => {
+        const { topic, level, seconds } = b.dataset;
+        draft = Tempo.parseChallenge(
+          editionCode(topic || draft.topic, level || draft.level, seconds || draft.seconds, draft.edition),
+        );
+        render();
+      };
+    $("race-shuffle").onclick = () => {
+      draft = nextEdition(draft);
+      render();
+    };
+    $("race-start").onclick = () => startRace(draft);
+    render();
+    raceDialog.showModal();
+    raceDialog.scrollTop = 0;
+    $("race-" + view).focus({ preventScroll: true });
+  }
+  $("open-race").onclick = () => openRace();
+
   $("quick-test").onclick = function quickTest() {
     if (!library.has(language)) return withLibrary(quickTest);
     prefs.format = "timed";
@@ -2825,5 +3236,8 @@
     prefs.format = "dailyWarm";
     reset(true);
   };
-  loadLanguage(["ar", "en"].includes(requestLanguage) ? requestLanguage : preferred);
+  loadLanguage(
+    linkedRace?.lang || (["ar", "en"].includes(requestLanguage) ? requestLanguage : preferred),
+    linkedRace,
+  );
 })();

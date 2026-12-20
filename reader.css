@@ -181,6 +181,11 @@
   border-radius: 0.9rem;
   text-decoration: none;
 }
+/* Avoid laying out the full set of sample cards before a reader reaches them. */
+.reader .samples section {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 13rem;
+}
 .reader .samples section + section {
   margin: 0;
 }

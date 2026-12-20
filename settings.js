@@ -92,6 +92,7 @@ window.keytempoSettings = function (
   const form = $("training-form");
   form.replaceChildren();
   const draft = { ...prefs };
+  if (draft.format === "race") draft.format = "timed";
   let draftText = pasted ?? customText;
   if (pasted !== undefined) draft.format = "custom";
   if (openLibrary === true) draft.format = "readyTexts";
@@ -207,6 +208,9 @@ window.keytempoSettings = function (
     field("hideAt", null, "hideAt", [0, 300]);
     field("hideStats");
     field("size", ["small", "medium", "large"]);
+    field("hitColor", ["mintInk", "skyInk", "goldInk", "lilacInk"]);
+    if (WebAudio) field("keyTone", ["classicTone", "softTone", "crispTone"]);
+    field("instantMotion");
   }
   render();
   form.onsubmit = (e) => {

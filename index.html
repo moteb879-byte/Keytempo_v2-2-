@@ -77,6 +77,23 @@
             d="M12 6.5C9.4 4.8 6.2 4.5 3 5.4v13c3.2-.9 6.4-.6 9 1.1 2.6-1.7 5.8-2 9-1.1v-13c-3.2-.9-6.4-.6-9 1.1Zm0 0v13"
           />
         </symbol>
+        <symbol id="i-trophy" viewBox="0 0 24 24">
+          <path d="M6 4h12v4c0 5-2.4 8-6 8s-6-3-6-8zM6 6H2v2q0 4 5 4m11-6h4v2q0 4-5 4m-5 4v4m-4 1h8"/>
+        </symbol>
+        <symbol id="i-tune" viewBox="0 0 24 24">
+          <path d="M3 6h5m4 0h9M3 18h9m4 0h5M3 12h12m4 0h2"/><circle cx="10" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="14" cy="18" r="2"/>
+        </symbol>
+        <symbol id="i-trend" viewBox="0 0 24 24">
+          <path d="M3 18l6-7 4 4 8-9m-6 0h6v6"/>
+        </symbol>
+        <symbol id="i-letters" viewBox="0 0 24 24">
+          <path d="m2 19 6-14 6 14m-10-5h8m9-4v9"/><ellipse cx="18" cy="14.5" rx="3" ry="4.5"/>
+        </symbol>
+        <symbol id="i-digits" viewBox="0 0 24 24"><path d="M10 3 6 21M18 3l-4 18M4 9h17M3 15h17"/></symbol>
+        <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5q0-2-2-2H5q-2 0-2 2v9q0 2 2 2"/>
+        </symbol>
       </defs>
     </svg>
 
@@ -178,29 +195,33 @@
           <h1 id="page-heading">Typing studio</h1>
           <p id="description">The timer starts with your first keystroke.</p>
         </div>
-        <div class="round-tools">
-          <button class="studio-button" id="library">
-            <svg class="icon" aria-hidden="true"><use href="#i-book" /></svg
-            ><span data-i18n="library">Text library</span>
+        <div class="round-tools studio-tools">
+          <button class="studio-button" id="open-history" data-aria="progress" data-title="progress">
+            <svg class="icon" aria-hidden="true"><use href="#i-trend" /></svg><span data-i18n="progress">Progress</span>
           </button>
-          <button class="studio-button" id="quick-test"><svg class="icon" aria-hidden="true"><use href="#i-stopwatch"/></svg><span data-i18n="quickTest">Speed test</span></button>
-          <button class="studio-button" id="daily">
-            <svg class="icon" aria-hidden="true"><use href="#i-target" /></svg
-            ><span data-i18n="today">Daily challenge</span>
-          </button>
-          <button class="studio-button" id="open-history">
-            <svg class="icon" aria-hidden="true"><use href="#i-speed" /></svg
-            ><span data-i18n="progress">Progress</span>
-          </button>
-          <button class="primary" id="open-training">
-            <span data-i18n="setup">Training settings</span
-            ><svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+          <button class="studio-button" id="open-training" data-aria="setup" data-title="setup">
+            <svg class="icon" aria-hidden="true"><use href="#i-tune" /></svg><span data-i18n="setup">Training settings</span>
           </button>
         </div>
+      </div>
+      <div class="mode-bar" role="group" data-aria="format" aria-label="Practice mode">
+        <button id="library" data-mode="readyTexts" aria-haspopup="dialog" aria-pressed="true">
+          <svg class="icon" aria-hidden="true"><use href="#i-book" /></svg><span data-i18n="library">Text library</span>
+        </button>
+        <button id="quick-test" data-mode="timed" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-stopwatch" /></svg><span data-i18n="quickTest">Speed test</span>
+        </button>
+        <button id="daily" data-mode="dailyWarm" data-aria="today" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-target" /></svg><span class="full-label" data-i18n="today">Daily challenge</span><span class="short-label" data-i18n="dailyShort">Daily</span>
+        </button>
+        <button id="open-race" data-mode="race" aria-haspopup="dialog" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-trophy" /></svg><span data-i18n="challenges">Challenges</span>
+        </button>
       </div>
       <div class="round-title">
         <div class="round-tools">
           <strong id="mode-name"></strong><span id="passage-info" hidden></span>
+          <button type="button" id="copy-race" class="studio-button" data-i18n="copyRace" hidden>Copy challenge</button>
           <button type="button" id="next-text" class="studio-button" data-i18n="nextText" hidden></button>
           <button class="studio-button" id="listen" data-i18n="speak" hidden></button>
         </div>
@@ -209,7 +230,13 @@
         </div>
       </div>
 
+      <div id="race-invite" hidden>
+        <label for="invite-text" data-i18n="inviteLabel">Challenge code</label>
+        <input id="invite-text" dir="ltr" readonly />
+        <span id="invite-status" role="status"></span>
+      </div>
       <div id="practice">
+        <progress id="time-progress" data-aria="elapsed" aria-label="Elapsed time" value="0" max="30" hidden></progress>
       <div class="practice-progress" hidden><progress id="passage-progress" aria-label="Passage progress" data-aria="passageProgress" value="0" max="1"></progress></div>
         <section class="test-card" aria-labelledby="page-heading">
           <div class="instrument-bar">
@@ -298,6 +325,7 @@
             ><strong id="result-incorrect">0</strong>
           </div>
         </div>
+        <section id="race-outcome" hidden data-aria="race"></section>
         <section class="weak-keys" aria-labelledby="weak-title">
           <div class="weak-header">
             <h2 id="weak-title">
@@ -351,6 +379,61 @@
         <a data-page="contact" data-i18n="contact" href="en/contact/">Contact</a>
       </nav>
     </footer>
+    <dialog class="studio-dialog" id="race-dialog" aria-labelledby="race-title">
+      <template id="race-template">
+        <div class="dialog-header">
+          <h2 id="race-title"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><span data-i18n="challenges">Challenges</span></h2>
+          <button class="close" data-aria="close">×</button>
+        </div>
+        <div class="race-body">
+          <div class="race-tabs" role="group" data-aria="challenges">
+            <button id="race-configure" aria-pressed="true" data-i18n="raceNew">Set up</button>
+            <button id="race-enter" aria-pressed="false" data-i18n="raceJoin">Join by code</button>
+            <button id="race-scores" aria-pressed="false" data-i18n="raceTop">My top 3</button>
+          </div>
+          <form id="join-form" hidden>
+            <label for="join-input" data-i18n="inviteLabel">Challenge code</label>
+            <input id="join-input" type="text" dir="ltr" maxlength="512" required autocomplete="off" spellcheck="false" placeholder="AT2-30-0428" aria-describedby="join-info"/>
+            <p id="join-info" data-i18n="joinInfo"></p>
+            <p role="alert" id="join-error"></p>
+            <button class="primary" data-i18n="raceJoin">Join by code</button>
+          </form>
+          <div id="race-options">
+            <div class="track-picker" role="group" data-aria="raceTrack">
+              <button data-topic="T"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n="trackT">Passages</span></button>
+              <button data-topic="N"><svg class="icon" aria-hidden="true"><use href="#i-digits"/></svg><span data-i18n="trackN">Numbers</span></button>
+              <button data-topic="C"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span data-i18n="trackC">Code</span></button>
+              <button data-topic="S"><svg class="icon" aria-hidden="true"><use href="#i-letters"/></svg><span data-i18n="trackS">Spelling</span></button>
+            </div>
+            <div class="race-row">
+              <strong data-i18n="level"></strong>
+              <div role="group" data-aria="level">
+                <button data-level="1" data-i18n="raceEasy">Easy</button>
+                <button data-level="2" data-i18n="raceMedium">Medium</button>
+                <button data-level="3" data-i18n="raceHard">Hard</button>
+              </div>
+            </div>
+            <div class="race-row">
+              <strong data-i18n="durationChoice"></strong>
+              <div role="group" data-aria="durationChoice">
+                <button data-seconds="10">10s</button>
+                <button data-seconds="30">30s</button>
+                <button data-seconds="60">60s</button>
+              </div>
+            </div>
+            <div id="race-preview">
+              <div class="race-preview-head">
+                <strong id="race-kind"></strong>
+                <button id="race-shuffle"><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg><span data-i18n="raceShuffle">Change set</span></button>
+              </div>
+              <p id="race-sample" aria-live="polite"></p>
+            </div>
+            <div id="race-ranks" hidden></div>
+            <button class="primary" id="race-start"><svg class="icon" aria-hidden="true"><use href="#i-stopwatch"/></svg><span data-i18n="raceStart">Start challenge</span></button>
+          </div>
+        </div>
+      </template>
+    </dialog>
     <dialog class="studio-dialog" id="training-dialog" aria-labelledby="training-dialog-title">
       <div class="dialog-header">
         <h2 id="training-dialog-title" data-i18n="setup"></h2>

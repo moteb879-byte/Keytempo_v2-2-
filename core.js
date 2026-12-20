@@ -13,12 +13,25 @@ const Tempo = (() => {
     "travel",
     "advanced",
   ];
-  const formats = ["readyTexts", "count", "timed", "dailyWarm", "burst", "custom", "targeted", "row", "hand"];
+  const formats = [
+    "readyTexts",
+    "count",
+    "timed",
+    "dailyWarm",
+    "burst",
+    "custom",
+    "targeted",
+    "row",
+    "hand",
+    "race",
+  ];
   const durations = ["15", "30", "60", "180", "300", "600"];
   const sources = ["mixed", "words", "daily", "science", "nature", "reading"];
   const options = {
     theme: ["slate", "paper", "terminal"],
-    format: formats.filter((f) => !["custom", "targeted"].includes(f)),
+    format: formats.filter((f) => !["custom", "targeted", "race"].includes(f)),
+    keyTone: ["classicTone", "softTone", "crispTone"],
+    hitColor: ["mintInk", "skyInk", "goldInk", "lilacInk"],
     durationChoice: durations,
     countChoice: ["25", "50", "100"],
     row: ["home", "top", "bottom", "symbols"],
@@ -59,6 +72,141 @@ const Tempo = (() => {
     }
     return result;
   }
+  // Challenge codes are public presets. They never contain a custom prompt or typing events.
+  // Language, track, level, seconds and a four-digit edition identify the exact exercise.
+  function parseChallenge(input) {
+    if (typeof input !== "string" || input.length > 32) return null;
+    const code = input
+      .trim()
+      .toUpperCase()
+      .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632));
+    const match = /^([AE])([TNCS])([123])-(10|30|60)-(\d{4})(?:-([1-9]\d{0,2}))?$/.exec(code);
+    if (!match) return null;
+    const [, lang, topic, level, seconds, edition, goal] = match;
+    return {
+      id: code.split("-").slice(0, 3).join("-"),
+      lang: lang === "A" ? "ar" : "en",
+      topic,
+      level: Number(level),
+      seconds: Number(seconds),
+      edition: Number(edition),
+      goal: Number(goal || 0),
+    };
+  }
+  const spelling = {
+    ar: [
+      "سار صار سيف صيف سهر شهر حبر خبر جمل حمل علم قلم بيت بنت ثوب توب ظل ضل طين تين ذيل زيد",
+      "فتى فتاة حياة مياه هدية هديه مكتبة مرآة نافذة وجه انتباه نجاة منتدى يمشي يرضى يحيي يحيا رجاء بناء",
+      "مسؤولية شؤون مئة مروءة مؤسسات مبادئ قراءة بيئة تهيئة إجراءات اطمئنان استئناف إملاء أصدقاء لؤلؤ ضوء عبء دفء مفاجأة",
+    ],
+    en: [
+      "form from left felt quite quiet live life hear here now know there their mail male were where site sight",
+      "advice advise affect effect accept except lose loose through though desert dessert weather whether choose chose beside besides",
+      "accommodate occurrence conscientious rhythm maintenance independent pronunciation separate necessary privilege definitely parallel recommend successful tomorrow accessible",
+    ],
+  };
+  const snippets = [
+    [
+      "let x = 4;",
+      "const speed = 42;",
+      "print(total)",
+      "name = 'Nora'",
+      "count += 1",
+      "return value;",
+      "items.push(7);",
+      "is_ready = True",
+    ],
+    [
+      "const keys = ['a', 's'];",
+      "for n in range(5): print(n)",
+      "if (done) { stop(); }",
+      "const area = w * h;",
+      "labels = text.split(' ')",
+      "def add(a, b): return a + b",
+      "type Score = number;",
+    ],
+    [
+      "const ids = rows.map(r => r.id);",
+      "items = [n**2 for n in nums if n % 2]",
+      "const avg = (a, b) => (a + b) / 2;",
+      "type Key = 'Enter' | 'Tab';",
+      "const limit = opts?.time ?? 30;",
+      "function clamp(x: number) { return Math.max(0, x); }",
+    ],
+  ];
+  function* challengeWords(race, rows) {
+    let seed = race.edition + 10001 * race.level;
+    const next = (n) => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return Math.floor((seed / 4294967296) * n);
+    };
+    if (race.topic === "N") {
+      const pair = (n) => String(next(n)).padStart(2, "0");
+      let pos = 0;
+      while (true) {
+        const kind = pos++ % 4;
+        if (race.level === 1) yield String(10 + next(kind % 2 ? 990 : 90));
+        else if (race.level === 2)
+          yield [
+            String(1000 + next(9000)),
+            pair(24) + ":" + pair(60),
+            next(100) + "." + pair(100),
+            pair(100) + "-" + pair(100),
+          ][kind];
+        else
+          yield [
+            1 + next(28) + "/" + (1 + next(12)) + "/" + (2020 + next(11)),
+            1 + next(9) + "," + (100 + next(900)) + "." + pair(100),
+            pair(24) + ":" + pair(60) + ":" + pair(60),
+            1 + next(99) + "." + pair(100) + "%",
+          ][kind];
+      }
+    }
+    const pool =
+      race.topic === "C"
+        ? [...snippets[race.level - 1]]
+        : race.topic === "S"
+          ? spelling[race.lang][race.level - 1].split(" ")
+          : rows
+              .filter(
+                (p) =>
+                  p.language === race.lang && Math.min(3, 1 + levels.indexOf(p.difficulty)) === race.level,
+              )
+              .map((p) => (race.level === 1 ? p.text.toLowerCase().replace(/\p{P}/gu, "") : p.text));
+    if (pool.length === 0) throw Error("Empty challenge track");
+    while (true) {
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = next(i + 1);
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      for (const line of pool) yield* line.split(/\s+/u).filter(Boolean);
+    }
+  }
+  // Compare like with like. The podium spans editions within the same track.
+  function podium(rows, race, days, now = Date.now()) {
+    const start = new Date(now);
+    start.setHours(0, 0, 0, 0);
+    start.setDate(start.getDate() - (days === 30 ? 29 : 6));
+    return rows
+      .filter((r) => {
+        const date = Date.parse(r.date);
+        const item = parseChallenge(r.challengeId);
+        return (
+          r.format === "race" &&
+          item &&
+          r.lang === race.lang &&
+          item.lang === race.lang &&
+          item.level === race.level &&
+          item.topic === race.topic &&
+          item.seconds === race.seconds &&
+          r.duration === race.seconds &&
+          date >= start.getTime() &&
+          date <= now
+        );
+      })
+      .sort((a, b) => b.wpm - a.wpm || b.accuracy - a.accuracy || Date.parse(b.date) - Date.parse(a.date))
+      .slice(0, 3);
+  }
   function record(a) {
     if (!isMap(a)) return null;
     const lang = a.lang ?? a.language ?? "en",
@@ -75,6 +223,12 @@ const Tempo = (() => {
       !between(accuracy, 0, 100) ||
       !between(duration, 0, 31536000) ||
       (date && !Number.isFinite(+date))
+    )
+      return null;
+    const race = format === "race" ? parseChallenge(a.challengeId) : null;
+    if (
+      format === "race" &&
+      (!race || race.lang !== lang || race.seconds !== duration || race.id !== a.challengeId)
     )
       return null;
     const weak = a.topWeakKey ?? a.weakKey ?? a.topWeak;
@@ -117,6 +271,7 @@ const Tempo = (() => {
       misses,
       passageId,
       passageTitle,
+      ...(race ? { challengeId: race.id } : {}),
     };
   }
   function bests(input) {
@@ -127,6 +282,7 @@ const Tempo = (() => {
       if (
         extra.length ||
         !options.lang.includes(lang) ||
+        format === "race" ||
         !formats.includes(format) ||
         (format === "timed" ? !durations.includes(duration) : duration !== "") ||
         !between(value, 0, 1e7)
@@ -196,6 +352,9 @@ const Tempo = (() => {
     );
   }
   return {
+    parseChallenge,
+    challengeWords,
+    podium,
     levels,
     categories,
     formats,
