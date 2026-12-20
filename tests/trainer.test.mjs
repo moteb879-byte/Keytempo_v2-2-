@@ -579,3 +579,30 @@ test("native pasted text becomes a private draft without a score or a history wr
   assert.equal(el("passage-progress").parentElement.hidden, true);
   assert.ok(!JSON.stringify(w.localStorage).includes(data));
 });
+
+test("typing preferences persist, and the challenge picker stays dormant until requested", async (t) => {
+  const { el, select, click, submit, w } = setup(t, {}, "?lang=ar", false, true);
+  await wait();
+  assert.ok(el("race-template"));
+  assert.equal(el("join-input"), null);
+  click("open-training");
+  await wait();
+  select("opt-hitColor", "skyInk");
+  select("opt-keyTone", "softTone");
+  click("opt-instantMotion");
+  submit();
+  const saved = JSON.parse(w.localStorage.getItem(training));
+  assert.equal(saved.hitColor, "skyInk");
+  assert.equal(saved.keyTone, "softTone");
+  assert.equal(saved.instantMotion, true);
+  assert.equal(w.document.body.dataset.ink, "skyInk");
+  assert.ok(w.document.body.classList.contains("instant-motion"));
+  click("open-race");
+  assert.ok(el("race-dialog").open);
+  assert.ok(el("join-input"));
+  const sample = el("race-sample").textContent;
+  click("race-start");
+  assert.ok(el("word-track").textContent.startsWith(sample));
+  assert.equal(el("capture").dir, "rtl");
+  assert.equal(el("clock").textContent, "٣٠ ث");
+});

@@ -1,11 +1,13 @@
 import { test, expect } from "./serve.mjs";
-test("keyboard, mobile, language, exact passage, Zen, scores, progress and transfer", async ({ page, baseURL }) => {
+test("keyboard, mobile, language, exact passage, Zen, scores, progress and transfer", async ({
+  page,
+  baseURL,
+}) => {
   const outside = [],
     errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("request", (r) => {
-    if (!r.url().startsWith(baseURL) && !/^(blob|data):/.test(r.url()))
-      outside.push(r.url());
+    if (!r.url().startsWith(baseURL) && !/^(blob|data):/.test(r.url())) outside.push(r.url());
   });
   await page.goto("/");
   await expect(page).toHaveTitle(/Keytempo$/);
@@ -112,4 +114,94 @@ test("skip navigation, language state, progress and speed links", async ({ page 
   await page.locator("#quick-test").click();
   await expect(page.locator("#passage-progress")).toBeHidden();
   await expect(page.locator("body")).toHaveAttribute("data-phase", "ready");
+});
+
+test("mobile-friendly Arabic number race, local ranking, friend pace and exact replay", async ({
+  page,
+  baseURL,
+}) => {
+  const errors = [],
+    remote = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("request", (r) => {
+    if (!r.url().startsWith(baseURL)) remote.push(r.url());
+  });
+  await page.clock.install();
+  await page.goto("/?lang=ar");
+  await page.locator("#open-race").click();
+  await page.locator('[data-topic="N"]').click();
+  await page.locator('[data-seconds="10"]').click();
+  const preview = await page.locator("#race-sample").textContent();
+  await page.locator("#race-start").click();
+  const text = await page.locator("#word-track").textContent();
+  expect(text.startsWith(preview)).toBeTruthy();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("#word-track")).toHaveAttribute("dir", "ltr");
+  await expect(page.locator("#clock")).toHaveText("١٠ ث");
+  await page.clock.fastForward(12000);
+  await expect(page.locator("body")).toHaveAttribute("data-phase", "ready");
+  await page.locator("#capture").focus();
+  const typed = text.slice(0, 20).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
+  await page.keyboard.insertText(typed);
+  await page.clock.fastForward(5000);
+  await expect(page.locator("#time-progress")).toBeVisible();
+  const progress = await page.locator("#time-progress").evaluate((p) => p.value);
+  expect(progress).toBeGreaterThanOrEqual(4.9);
+  expect(progress).toBeLessThan(6);
+  await page.clock.fastForward(5200);
+  await expect(page.locator("#result-wpm")).toHaveText("٢٤");
+  await expect(page.locator("#result-accuracy")).toHaveText("١٠٠٪");
+  await page.locator("[data-i18n=challengeFriend]").click();
+  const invite = await page.locator("#invite-text").inputValue();
+  expect(invite).toMatch(/^AN1-10-\d{4}-24$/);
+  await page.locator("#race-outcome [data-i18n=raceBoard]").click();
+  await expect(page.locator("#race-ranks .podium li")).toHaveCount(1);
+  await page.locator("#race-ranks [data-i18n=lastMonth]").click();
+  await expect(page.locator("#race-ranks .podium strong")).toHaveText("٢٤");
+  await page.locator('#race-dialog button[data-level="3"]').click();
+  await expect(page.locator("#race-ranks .rank-empty")).toBeVisible();
+  await page.locator("#race-enter").click();
+  await page.locator("#join-input").fill(invite);
+  await page.locator("#join-form button").click();
+  await expect(page.locator("#word-track")).toHaveText(text);
+  await expect(page.locator("#passage-info")).toContainText("٢٤");
+  await page.locator("#capture").focus();
+  await page.keyboard.insertText(text.slice(0, 25));
+  await page.clock.fastForward(10200);
+  await expect(page.locator("#race-outcome strong")).toContainText("تجاوزت");
+  await page.locator("#open-history").click();
+  await expect(page.locator(".history-ranks .podium li")).toHaveCount(2);
+  await page.locator(".history-ranks .rank-1 button").click();
+  await expect(page.locator("#passage-info")).toContainText("٣٠");
+  await expect(page.locator("#word-track")).toHaveText(text);
+  expect(errors).toEqual([]);
+  expect(remote).toEqual([]);
+});
+
+test("challenge link, invalid invitation, code keyboard and resuming normal practice", async ({ page }) => {
+  await page.goto("/#challenge=AC3-60-2042-35");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+  await expect(page.locator("#capture")).toHaveAttribute("dir", "ltr");
+  await expect(page.locator("#keyboard [data-code=KeyQ]")).toHaveText(/q/i);
+  const prompt = await page.locator("#word-track").textContent();
+  await page.locator("#open-race").click();
+  await page.locator("#race-enter").click();
+  await page.locator("#join-input").fill("AC4-60-2042");
+  await page.locator("#join-input").press("Enter");
+  await expect(page.locator("#join-error")).not.toBeEmpty();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#open-race")).toBeFocused();
+  await expect(page.locator("#word-track")).toHaveText(prompt);
+  await page.locator("#quick-test").click();
+  await expect(page.locator("#capture")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("#keyboard [data-code=KeyQ]")).toHaveText("ض");
+  await expect(page.locator("#copy-race")).toBeHidden();
+  await page.locator("#open-race").click();
+  await page.locator("#race-enter").click();
+  await page.locator("#join-input").fill("https://keytempo.example/#challenge=ES2-30-0428");
+  await page.locator("#join-form button").click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.locator("#mode-name")).toHaveText(/Spelling.*Medium/);
+  await expect(page.locator("#clock")).toHaveText("30s");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 });
