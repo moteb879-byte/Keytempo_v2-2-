@@ -51,6 +51,10 @@
         [
           "Minutes four and five · Check transfer",
           "Pick a new library passage and type it at a comfortable pace. Then run a short timed test. Check how often the same character appears in the error list. Keep one aim for the next session, such as two rounds at 95% accuracy."
+        ],
+        [
+          "Compare two runs on one exercise",
+          "Open Challenges, pick Spelling, then set a level and a ten-second limit. Repeat that exercise and aim for fewer errors before increasing speed. Select a score in My top 3 to race against it. Once the words feel familiar, change sets and see whether your accuracy holds up."
         ]
       ]
     },
@@ -163,6 +167,14 @@
         [
           "Will my history follow me to another device?",
           "History stays in the current browser profile and site address. Export a JSON backup before switching, then import it on the new device. Private browsing or clearing site data can remove your records."
+        ],
+        [
+          "How do I challenge a friend?",
+          "Set up a challenge and use Copy challenge before typing to share the exercise. After your run, use Challenge a friend to include your speed as a target. A friend can open your link or enter the code under Join by code in the same release. You can take turns at different times."
+        ],
+        [
+          "Whose scores appear in My top 3?",
+          "You see your three best matching challenges from the last 100 attempts saved in this browser, over 7 or 30 days. Rankings match language, topic, difficulty and time. Faster scores rank first, with accuracy breaking ties. No score is submitted to a public leaderboard."
         ]
       ]
     },
@@ -177,6 +189,10 @@
         [
           "Stored in this browser",
           "When available, localStorage holds preferences, goals, scores, personal records and attempt history. Records can include dates, language, mode, duration and built-in passage information. For built-in exercises, the trainer can also store counts by expected character. It does not save custom text or its character-level errors to history."
+        ],
+        [
+          "Challenge invitations",
+          "The code identifies the language, topic, level, duration and edition of a built-in exercise. A result invitation may include a speed target. The copy button puts the invitation on your clipboard when permitted. You choose who receives it. It contains no custom text, keystrokes or history."
         ],
         [
           "Your controls",
@@ -373,6 +389,10 @@
         [
           "الدقيقتان الرابعة والخامسة · غيّر السياق",
           "اختر من المكتبة نصا جديدا واكتبه على مهلك، ثم خض اختبارا قصيرا. راجع عدد مرات ظهور الحرف الذي تدربت عليه في قائمة الأخطاء. ضع للجلسة التالية هدفا واحدا، مثل إتمام جولتين بدقة 95٪ على الأقل."
+        ],
+        [
+          "قارن محاولتين على التمرين نفسه",
+          "اختر «التحديات» وحدد نوع التمرين والمدة والمستوى. جرّب الإملاء لعشر ثوانٍ، ثم أعد التحدي وحاول تقليل الأخطاء قبل رفع سرعتك. اضغط على نتيجة من «أرقامي» لتتسابق مع سرعتك السابقة. عندما تتقن التمرين، غيّر النص لترى إن كنت تستطيع الحفاظ على الدقة."
         ]
       ]
     },
@@ -485,6 +505,14 @@
         [
           "هل ينتقل السجل تلقائيا إلى جهازي الجديد؟",
           "يرتبط السجل بملف المستخدم في المتصفح وعنوان الموقع. صدّر نسخة بصيغة JSON قبل الانتقال ثم استوردها على الجهاز الجديد. قد تفقد السجل عند إغلاق جلسة تصفح خاص أو مسح بيانات الموقع."
+        ],
+        [
+          "كيف أتحدّى صديقًا؟",
+          "اختر «التحديات» وابدأ جولة. اضغط «نسخ التحدي» قبل الكتابة لمشاركة التمرين وحده، أو «تحدَّ صديقًا» بعد الجولة لإضافة سرعتك هدفًا. يفتح صديقك الرابط أو يدخل الرمز في «دخول برمز» على النسخة نفسها. يستطيع كل منكما أداء التحدي في وقته."
+        ],
+        [
+          "مَن يظهر في ترتيب التحديات؟",
+          "ترى أفضل ثلاث محاولات من آخر مئة محاولة محفوظة في متصفحك، خلال آخر سبعة أو ثلاثين يومًا. يطابق الترتيب اللغة والموضوع والمستوى والمدة. تتقدم السرعة الأعلى، ثم الدقة الأعلى عند التعادل. لا تُرفع النتائج إلى قائمة عامة."
         ]
       ]
     },
@@ -499,6 +527,10 @@
         [
           "ما يحفظه المتصفح",
           "عند توفر التخزين المحلي localStorage يحفظ المدرب التفضيلات والأهداف والنتائج والأرقام الشخصية وسجل المحاولات. قد يشمل السجل التاريخ واللغة والوضع والمدة ومعلومات عن النص المدمج. في التدريبات المدمجة قد يحفظ أيضا عدد الأخطاء لكل حرف مطلوب. لا يحفظ في السجل نصك المخصص أو تفاصيل أخطائه حسب الحرف."
+        ],
+        [
+          "رمز التحدي",
+          "يحدد الرمز لغة التمرين المدمج وموضوعه ومستواه ومدته ورقم نسخته. قد يضاف إليه هدف السرعة عند مشاركة نتيجة. ينسخ الزر الدعوة إلى الحافظة عند سماح المتصفح. تختار أنت من ترسلها إليه. لا تحتوي الدعوة على نصك المخصص أو سجل محاولاتك أو ضغطات المفاتيح."
         ],
         [
           "التحكم في بياناتك",
