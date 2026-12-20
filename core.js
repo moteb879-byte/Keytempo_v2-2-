@@ -340,15 +340,24 @@ const Tempo = (() => {
   const speed = (retained, seconds) => (seconds > 0 ? Math.round((retained * 12) / seconds) : 0);
   const accuracy = (correct, incorrect) =>
     correct + incorrect ? Math.round((100 * correct) / (correct + incorrect)) : 0;
+  const searchable = new WeakMap();
+  const normalizeSearch = (s) =>
+    s.normalize("NFD").replace(/[\p{M}\u0640]/gu, "").toLowerCase().replace(/\s+/gu, " ").trim();
+  function searchText(row) {
+    const old = searchable.get(row);
+    if (old && old.title === row.title && old.text === row.text) return old.value;
+    const value = normalizeSearch(row.title + " " + row.text);
+    searchable.set(row, { title: row.title, text: row.text, value });
+    return value;
+  }
   function filter(rows, { query = "", category = "", level = "", length = "" }) {
-    const norm = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-    const term = norm(query.trim());
+    const term = normalizeSearch(query);
     return rows.filter(
       (r) =>
         (!category || r.category === category) &&
         (!level || r.difficulty === level) &&
         (!length || length === (r.wordCount < 14 ? "short" : r.wordCount < 45 ? "medium" : "long")) &&
-        (!term || norm(r.title + " " + r.text).includes(term)),
+        (!term || searchText(r).includes(term)),
     );
   }
   return {
@@ -358,6 +367,7 @@ const Tempo = (() => {
     levels,
     categories,
     formats,
+    durations,
     preferences,
     record,
     bests,

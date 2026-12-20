@@ -176,7 +176,8 @@
     const normalized = text
       .replace(/[\uFB50-\uFDFF\uFE70-\uFEFC]/gu, (c) => c.normalize("NFKC"))
       .normalize("NFC");
-    if (/^[\x20-\x7e]+$/.test(normalized)) return normalized.split("");
+    // No combining marks, surrogate pairs or joiners in this common path.
+    if (/^[\x20-\x7eء-ي٠-٩،؛؟]+$/u.test(normalized)) return normalized.split("");
     if (typeof Intl.Segmenter === "function") {
       segmenter ??= new Intl.Segmenter(undefined, { granularity: "grapheme" });
       return Array.from(segmenter.segment(normalized), (part) => part.segment);
@@ -536,9 +537,44 @@
     displaySettings();
   }
 
+  const durationGroup = $("quick-duration");
+  function syncDurations() {
+    const timed = prefs.format === "timed";
+    durationGroup.hidden = !timed;
+    if (!timed) return;
+    if (!durationGroup.childElementCount) {
+      for (const value of Tempo.durations) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.value = value;
+        button.onclick = () => {
+          if (prefs.format !== "timed" || state.phase !== "ready") return;
+          // Change only the deadline setting. Keep the exact text the user is looking at.
+          if (seconds !== Number(value)) {
+            seconds = Number(value);
+            prefs.durationChoice = value;
+            $("time-progress").max = seconds;
+            persistTraining();
+            syncDurations();
+            updateReadouts();
+          }
+          capture.focus({ preventScroll: true });
+        };
+        durationGroup.append(button);
+      }
+    }
+    for (const button of durationGroup.children) {
+      const n = Number(button.value);
+      button.textContent = n < 60 ? durationText(n) : digits(n / 60) + tr("shortMinute");
+      button.setAttribute("aria-pressed", String(n === seconds));
+    }
+  }
   function setPhase(phase) {
     state.phase = phase;
     document.body.dataset.phase = phase;
+    if (prefs.format === "timed") {
+      for (const button of durationGroup.children) button.disabled = phase !== "ready";
+    }
     const strings = copy[language];
     $("status-text").textContent = strings[phase];
     if (phase === "running") {
@@ -556,7 +592,11 @@
     $("page-heading").textContent = phase === "done" ? strings.resultTitle : strings.title;
 
     $("description").textContent =
-      phase === "done" ? tr(prefs.format) : strings[phase === "ready" ? "readyHint" : "runningHint"];
+      phase === "done"
+        ? tr(prefs.format)
+        : phase === "ready"
+          ? strings[finePointer() ? "readyHint" : "touchHint"]
+          : strings.runningHint;
   }
 
   // Keep words as continuous text. Native text ranges color each glyph without separating
@@ -629,13 +669,13 @@
     return { start, end: newEnd };
   }
 
-  function scoreInput(glyphs, inserted) {
+  function scoreInput(glyphs, inserted, previousLength) {
     // Reuse the scored prefix only for simple appends. Reconcile the full snapshot
     // for replacements, corrections, composition and pending Arabic marks.
     const previous = state.records.at(-1);
     const lastTarget = words[state.records.length - 1]?.glyphs[previous.letters.length - 1];
     const append =
-      inserted.start === state.glyphs.length &&
+      inserted.start === previousLength &&
       glyphs.length > inserted.start &&
       !(previous.letters.length && partialGlyph(previous.letters.at(-1), lastTarget));
     const oldLength = state.records.length;
@@ -660,7 +700,7 @@
         !equivalent(glyph, expected) && partialGlyph(glyph, expected) && i === glyphs.length - 1;
       const resolving =
         !fresh &&
-        i === state.glyphs.length - 1 &&
+        i === previousLength - 1 &&
         i < glyphs.length - 1 &&
         state.glyphs[i] === glyph &&
         partialGlyph(glyph, expected);
@@ -870,7 +910,6 @@
     let rowHeight = line.height;
     if (word.element.classList.contains("long-token")) {
       const range = document.createRange();
-      range.setStart(word.base.firstChild, 0);
       const marker =
         word.runs.find((r) => word.stops[Math.min(offset, word.glyphs.length)] <= r.end) || word.runs.at(-1);
       range.setStart(marker.node, word.stops[Math.min(offset, word.glyphs.length)] - marker.start);
@@ -989,8 +1028,10 @@
       state.keyboardHidden = hideKeyboard;
     }
     if (state.phase === "running" && state.restStart === null) pace(now, elapsed);
-    if (prefs.format === "burst" && state.phase !== "done")
-      $("description").textContent = tr("round") + " " + digits(state.round) + " / " + digits(5);
+    if (prefs.format === "burst" && state.phase !== "done") {
+      const label = tr("round") + " " + digits(state.round) + " / " + digits(5);
+      if ($("description").textContent !== label) $("description").textContent = label;
+    }
     if ($("clock").textContent !== stamp) $("clock").textContent = stamp;
     const lit = state.timed ? Math.ceil((ticks.length * remaining) / seconds) : 0;
     if (state.lit !== lit) {
@@ -1106,16 +1147,19 @@
     const tail = value.slice(state.raw.length);
     const simple =
       value.startsWith(state.raw) && /^[a-zA-Z0-9 ء-ي.,،؟!?:-]$/u.test(tail) && !state.raw.endsWith("\u200d");
-    const glyphs = simple ? state.glyphs.concat(tail) : graphemes(value);
+    // For a plain append the old prefix cannot change. Reuse it, even on long timed runs.
+    const previousLength = state.glyphs.length;
+    const glyphs = simple ? state.glyphs : graphemes(value);
+    if (simple) glyphs.push(tail);
     let insertion = simple
-      ? { start: state.glyphs.length, end: glyphs.length }
+      ? { start: previousLength, end: glyphs.length }
       : insertedSlice(state.glyphs, glyphs);
     // beforeinput disambiguates a replacement with the same letters and edits within a run.
     if (editHint && editHint.expected === value) {
       insertion = { start: editHint.start, end: editHint.end };
     }
     editHint = null;
-    const last = scoreInput(glyphs, insertion);
+    const last = scoreInput(glyphs, insertion, previousLength);
     state.raw = capture.value;
     state.samples.push({ t: elapsedAt(performance.now()), retained: state.retained });
     state.glyphs = glyphs;
@@ -1256,6 +1300,7 @@
     $("results").classList.remove("enter-stage");
     $("announcement").textContent = "";
     caret.classList.remove("moving");
+    syncDurations();
     setPhase("ready");
     localize();
     capture.lang = state.layout;
@@ -1487,7 +1532,10 @@
   });
   capture.addEventListener("drop", (event) => event.preventDefault());
   capture.addEventListener("select", () => queuePaint());
-  capture.addEventListener("keyup", () => queuePaint());
+  capture.addEventListener("keyup", (event) => {
+    // Input already schedules a paint. Only selection-only movement needs another.
+    if (/^(Arrow|Home|End|Page)/.test(event.key)) queuePaint();
+  });
   capture.addEventListener("pointerup", () => {
     // The textarea overlays the prompt. A tap resumes at the end of the last typed word.
     if (!capture.value || composing) return;
@@ -1563,6 +1611,13 @@
     siteNav: ["Site links", "روابط المنصة"],
     skip: ["Skip to practice", "انتقل إلى التدريب"],
     quickTest: ["Speed test", "اختبار السرعة"],
+    shortMinute: ["m", " د"],
+    touchHint: ["Tap the text and type to start.", "المس النص واكتب أول حرف للبدء."],
+    previousPassage: ["Previous", "السابق"],
+    nextPassage: ["Next", "التالي"],
+    clearFilters: ["Clear filters", "مسح الفلاتر"],
+    filterOptions: ["Filter passages", "تصفية النصوص"],
+    passageActions: ["Browse matching passages", "تصفّح النصوص المطابقة"],
     challenges: ["Challenges", "التحديات"],
     race: ["Typing challenge", "تحدي الكتابة"],
     raceNew: ["Set up", "تحدٍّ جديد"],
@@ -1834,13 +1889,22 @@
     const id = values[language + "Passage"];
     return rows.find((p) => p.id === id || p.id === language + "-" + id) || rows[0];
   };
+  const pendingLibraries = new Map();
   async function ensureLibrary(lang) {
-    if (!library.has(lang)) {
+    if (library.has(lang)) return;
+    if (pendingLibraries.has(lang)) return pendingLibraries.get(lang);
+    const pending = (async () => {
       const response = await fetch("library/" + lang + ".json");
       if (!response.ok) throw Error("library");
       const rows = await response.json();
       if (!rows.length || !rows.every((p) => p.language === lang && p.text && p.id)) throw Error("language");
       library.set(lang, rows);
+    })();
+    pendingLibraries.set(lang, pending);
+    try {
+      await pending;
+    } finally {
+      pendingLibraries.delete(lang);
     }
   }
   // Keep normal actions synchronous once loaded. Ignore superseded requests.
@@ -1925,7 +1989,7 @@
     reset(finePointer() || (!initial && Boolean(race)));
     if (initial && (params.has("challenge") || fragmentCode) && !race)
       $("notice").textContent = tr("invalidCode");
-    if (!race && initial && params.get("picker") === "1") showSettings();
+    if (!race && initial && params.get("picker") === "1") showSettings(true);
     initial = false;
     if (location.protocol !== "file:" && (location.search || fragmentCode)) {
       const clean = new URL(location.href);

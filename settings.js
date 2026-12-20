@@ -23,7 +23,10 @@ window.keytempoSettings = function (
 ) {
   function showPassagePicker(group, draft, selection) {
     const grid = element("div", "filters");
-    group.append(grid);
+    const filtersPanel = element("details", "filter-panel");
+    const optionsLabel = element("summary");
+    filtersPanel.open = !openLibrary || window.matchMedia("(min-width: 580px)").matches;
+    filtersPanel.append(optionsLabel, grid);
     const select = element("select");
     select.id = "passage-choice";
     select.required = true;
@@ -34,12 +37,47 @@ window.keytempoSettings = function (
     const preview = element("p", "passage-preview");
     preview.id = "passage-preview";
     select.setAttribute("aria-describedby", preview.id);
-    group.append(label, summary, preview);
+    const actions = element("div", "browse-passages");
+    actions.setAttribute("role", "group");
+    actions.setAttribute("aria-label", tr("passageActions"));
+    function control(key, id, onClick) {
+      const button = element("button", "", tr(key));
+      button.id = id;
+      button.type = "button";
+      button.onclick = onClick;
+      button.setAttribute("aria-controls", "passage-choice passage-preview");
+      return button;
+    }
+    const clear = control("clearFilters", "clear-filters", () => {
+      for (const field of group.querySelectorAll('[id^="filter-"]')) {
+        field.value = "";
+        delete selection[field.id.slice(7)];
+      }
+      update();
+      $("filter-query").focus({ preventScroll: true });
+    });
+    function move(step) {
+      if (matches.length < 2) return;
+      select.selectedIndex = (select.selectedIndex + step + matches.length) % matches.length;
+      show();
+    }
+    const prev = control("previousPassage", "previous-passage", () => move(-1));
+    const next = control("nextPassage", "next-passage", () => move(1));
+    actions.append(prev, next, clear);
+    group.append(filtersPanel, label, summary, actions, preview);
+    const options = new Map();
     let matches = [];
     function show() {
-      const passage = matches.find((p) => p.id === select.value);
-      draft[language + "Passage"] = select.value;
+      const passage = matches[select.selectedIndex];
+      if (passage) draft[language + "Passage"] = passage.id;
+      const count = ["category", "level", "length"].filter((key) => selection[key]).length;
+      optionsLabel.textContent = tr("filterOptions") + (count ? " (" + digits(count) + ")" : "");
+      start.disabled = !passage;
       preview.textContent = passage?.text || "";
+      preview.hidden = !passage;
+      prev.disabled = next.disabled = matches.length < 2;
+      clear.disabled = !Object.values(selection).some(Boolean);
+      select.setAttribute("aria-invalid", String(!passage));
       const wordUnit = language === "ar" && passage?.wordCount <= 10 ? "كلمات" : tr("wordUnit");
       summary.textContent = passage
         ? [
@@ -52,10 +90,20 @@ window.keytempoSettings = function (
       select.setCustomValidity(passage ? "" : tr("nothing"));
     }
     function update() {
-      matches = Tempo.filter(rows, selection);
-      const id = selectedPassage(draft).id;
-      const options = matches.map((p) => new Option(p.title, p.id, false, id === p.id));
-      select.replaceChildren(...options);
+      const results = Tempo.filter(rows, selection);
+      // Retain the native select and its keyboard behavior. Rebuild only if the list changed.
+      if (results.length !== matches.length || results.some((row, i) => row !== matches[i])) {
+        const id = selectedPassage(draft).id;
+        select.replaceChildren();
+        const list = document.createDocumentFragment();
+        for (const row of results) {
+          if (!options.has(row.id)) options.set(row.id, new Option(row.title, row.id));
+          list.append(options.get(row.id));
+        }
+        select.replaceChildren(list);
+        select.selectedIndex = results.length ? Math.max(0, results.findIndex((r) => r.id === id)) : -1;
+        matches = results;
+      }
       show();
     }
     for (const [key, values] of Object.entries({
@@ -80,17 +128,26 @@ window.keytempoSettings = function (
       }
       control.value = selection[key] || "";
       control.oninput = () => {
-        selection[key] = control.value;
+        if (control.value) selection[key] = control.value;
+        else delete selection[key];
         update();
       };
       field.append(control);
-      grid.append(field);
+      if (values) grid.append(field);
+      else {
+        field.classList.add("passage-query");
+        group.insertBefore(field, filtersPanel);
+      }
     }
     select.onchange = show;
     update();
   }
   const form = $("training-form");
-  form.replaceChildren();
+  const start = drawer.querySelector('.training-actions button[type="submit"]');
+  const heading = $("training-dialog-title");
+  heading.dataset.i18n = openLibrary ? "library" : "setup";
+  heading.textContent = tr(heading.dataset.i18n);
+  form.classList.toggle("library-browser", openLibrary);
   const draft = { ...prefs };
   if (draft.format === "race") draft.format = "timed";
   let draftText = pasted ?? customText;
@@ -99,6 +156,11 @@ window.keytempoSettings = function (
   const selection = { ...filters[language] };
   function render() {
     form.replaceChildren();
+    start.disabled = false;
+    if (openLibrary) {
+      showPassagePicker(form, draft, selection);
+      return;
+    }
     let group;
     function section(k) {
       group = element("fieldset");
@@ -156,7 +218,7 @@ window.keytempoSettings = function (
       ...(targets.length ? ["targeted"] : []),
     ]);
     if (draft.format === "readyTexts") showPassagePicker(group, draft, selection);
-    if (draft.format === "timed") field("durationChoice", ["15", "30", "60", "180", "300", "600"]);
+    if (draft.format === "timed") field("durationChoice", Tempo.durations);
     if (draft.format === "count") field("countChoice", ["25", "50", "100"]);
     if (draft.format === "row") field("row", ["home", "top", "bottom", "symbols"], "rangeChoice");
     if (draft.format === "hand") field("hand", ["left", "right", "outer"], "rangeChoice");
@@ -224,6 +286,9 @@ window.keytempoSettings = function (
     drawer.close();
     apply(draft, selection, draftText);
   };
+  form.scrollTop = 0;
   drawer.showModal();
   if (pasted !== undefined) form.querySelector("textarea").focus();
+  else if (openLibrary && window.matchMedia("(pointer: fine)").matches)
+    $("filter-query").focus({ preventScroll: true });
 };
