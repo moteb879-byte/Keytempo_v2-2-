@@ -1,13 +1,29 @@
 import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { headers } from "./headers.mjs";
-import { gzipSync } from "node:zlib";
+import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import http from "node:http";
 import { readFileSync, readdirSync } from "node:fs";
 import { extname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 export const project = fileURLToPath(new URL("../", import.meta.url));
 const dist = join(project, "dist");
+// Respect explicit encoding weights. An omitted header keeps the uncompressed response.
+function negotiate(header = "") {
+  const weights = new Map();
+  for (const entry of header.toLowerCase().split(",")) {
+    const [name, q] = entry.trim().split(/\s*;\s*q=/);
+    const weight = q === undefined ? 1 : Number(q);
+    weights.set(name, weight >= 0 && weight <= 1 ? weight : 0);
+  }
+  const quality = (name) => weights.get(name) ?? weights.get("*") ?? 0;
+  const br = quality("br");
+  const gzip = quality("gzip");
+  if (Math.max(br, gzip) < (weights.get("identity") ?? 0)) return null;
+  if (br > 0 && br >= gzip) return "br";
+  return gzip > 0 ? "gzip" : null;
+}
+
 export function serve(port = 0, root = dist) {
   const files = new Map();
   const types = {
@@ -27,7 +43,11 @@ export function serve(port = 0, root = dist) {
     const resource = { type, body: readFileSync(join(root, file)) };
     // The same weak validator covers both the plain and compressed representations.
     resource.etag = 'W/"' + createHash("sha256").update(resource.body).digest("base64url") + '"';
-    if (type !== "image/png" && resource.body.length > 1024) resource.gzip = gzipSync(resource.body);
+    // Precompress once when the preview starts, outside the request handler.
+    if (type !== "image/png" && resource.body.length > 1024) {
+      resource.gzip = gzipSync(resource.body);
+      resource.br = brotliCompressSync(resource.body, { params: { [constants.BROTLI_PARAM_QUALITY]: 6 } });
+    }
     files.set(path, resource);
     if (path.endsWith("/index.html")) files.set(path.slice(0, -10), resource);
   }
@@ -53,17 +73,12 @@ export function serve(port = 0, root = dist) {
         )
           return res.writeHead(304, cache).end();
       }
-      const gzip =
-        resource.gzip &&
-        (req.headers["accept-encoding"] || "").split(",").some((entry) => {
-          const [name, quality] = entry.trim().split(/\s*;\s*q=/i);
-          return name.toLowerCase() === "gzip" && (quality === undefined || Number(quality) > 0);
-        });
-      const body = gzip ? resource.gzip : resource.body;
+      const encoding = resource.gzip && negotiate(req.headers["accept-encoding"]);
+      const body = encoding ? resource[encoding] : resource.body;
       res.writeHead(found ? 200 : 404, {
         ...cache,
         "Content-Type": resource.type + (resource.type.startsWith("text/") ? "; charset=utf-8" : ""),
-        ...(gzip ? { "Content-Encoding": "gzip" } : {}),
+        ...(encoding ? { "Content-Encoding": encoding } : {}),
         "Content-Length": body.length,
       });
       res.end(body);

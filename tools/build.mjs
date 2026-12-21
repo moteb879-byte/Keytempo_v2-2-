@@ -1,4 +1,5 @@
 import { minify } from "terser";
+import Tempo from "../core.js";
 import { headers } from "./headers.mjs";
 import { renderReader } from "./reader.mjs";
 import { readdirSync, readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
@@ -55,14 +56,15 @@ const initialWords = starter.text
       '<span dir="auto" class="word' +
       (word.length > 12 ? " long-token" : "") +
       (index === 0 ? " current" : "") +
-      '"><span>' +
+      '">' +
       html(word) +
-      "</span></span>",
+      "</span>",
   )
   .join(" ");
 const details =
   starter.difficulty[0].toUpperCase() + starter.difficulty.slice(1) + " · " + starter.wordCount + " words";
 const index = read("index.html")
+  .replace(/<!--[\s\S]*?-->/g, "")
   .replace(/^[ \t]+/gm, "")
   .replace(
     '<strong id="mode-name"></strong>',
@@ -145,6 +147,9 @@ write(
 for (const lang of ["en", "ar"]) {
   const local = pages[lang];
   const rows = JSON.parse(read("library/" + lang + ".json"));
+  const pool = Tempo.speedPool(rows);
+  if (!Tempo.validSpeedPool(pool)) throw Error("Incomplete speed test material for " + lang);
+  write("library/" + lang + "-speed.json", JSON.stringify(pool));
   for (const slug of Object.keys(local)) {
     if (!/^[a-z-]+$/.test(slug) || !pages.en[slug] || !pages.ar[slug])
       throw Error("Invalid or untranslated slug");
@@ -180,7 +185,9 @@ for (const file of [
     const css = read(file)
       .replace(/\/\*[\s\S]*?\*\//g, " ")
       .replace(/\s*\n\s*/g, " ")
-      .replace(/\s*([{};,])\s*/g, "$1");
+      .replace(/\s*([{};,])\s*/g, "$1")
+      .replace(/([;{][\w-]+:) +/g, "$1")
+      .replace(/;}/g, "}");
     write(file, css);
   } else if (file.endsWith(".js")) {
     // Only compress production assets. Keep the original sources readable for local review.
