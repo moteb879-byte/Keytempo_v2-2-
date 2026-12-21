@@ -818,3 +818,31 @@ test("timed data falls back to the catalog on invalid content and retries after 
   assert.equal(offline.el("quick-duration").hidden, false);
   assert.ok(offline.el("word-track").textContent);
 });
+
+test("finishing freezes the score before rendering and the skip link follows the visible view", async (t) => {
+  for (const lang of ["ar", "en"]) {
+    const app = setup(t, {}, "?lang=" + lang, false, true);
+    const skip = app.w.document.querySelector(".skip");
+    const prompt = app.el("word-track").textContent;
+    const template = app.el("results-template");
+    const mount = template.replaceWith.bind(template);
+    template.replaceWith = (...nodes) => {
+      app.time(90000);
+      mount(...nodes);
+    };
+    assert.equal(skip.hash, "#capture");
+    app.input(prompt[0]);
+    app.time(60000);
+    app.input(prompt);
+    await wait();
+    assert.equal(app.rows()[0].wpm, Math.round(prompt.length / 5));
+    assert.equal(skip.hash, "#results");
+    assert.equal(skip.textContent, app.el("page-heading").textContent);
+    assert.equal(app.el("results").getAttribute("tabindex"), "-1");
+    assert.equal(app.el("results").hidden, false);
+    app.click("restart");
+    assert.equal(skip.hash, "#capture");
+    assert.equal(app.el("capture").disabled, false);
+    assert.equal(skip.textContent, lang === "ar" ? "انتقل إلى التدريب" : "Skip to practice");
+  }
+});
