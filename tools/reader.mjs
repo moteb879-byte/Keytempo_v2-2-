@@ -172,5 +172,5 @@ ${controls ? '<div class="actions">' + controls + "</div>" : ""}</header>
 ${article ? '<aside hidden data-ad-slot="article-end" aria-label="' + t("Advertisement", "إعلان") + '"></aside>' : ""}</div>
 <aside class="rail">${sidenav}${training}</aside></div>
 </article><section class="more"><h2>${slug === "articles" ? t("All guides", "كل الأدلة") : t("Continue learning", "تابع التدريب")}</h2><ul class="links">${links}</ul></section></main>
-<footer class="site-footer"><nav aria-label="${t("Project information", "معلومات المنصة")}">${nav}</nav></footer></body></html>`;
+<footer class="site-footer"><nav aria-label="${t("Project information", "معلومات المنصة")}">${nav}<a class="jump-top" href="#main">${t("Back to top", "العودة للأعلى")} ↑</a></nav></footer></body></html>`;
 }

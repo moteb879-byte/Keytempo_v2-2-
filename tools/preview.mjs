@@ -1,4 +1,5 @@
 // Optional file:// review copy. Keep this tree separate from the HTTP distribution.
+import { minify } from "terser";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 const dir = "offline-preview";
@@ -11,7 +12,8 @@ function write(name, data) {
 const rows = Object.fromEntries(
   ["ar", "en"].map((lang) => [lang, JSON.parse(read("library/" + lang + ".json"))]),
 );
-const trainer = read("script.js")
+// Adapt the uncompressed source before bundling. The HTTP distribution is minified.
+const trainer = readFileSync("script.js", "utf8")
   .replace(
     /const response = await fetch\("library\/"[\s\S]+?const rows = await response.json\(\);/,
     () => "const rows = " + JSON.stringify(rows) + "[lang];",
@@ -54,12 +56,31 @@ for (const path of paths.slice(1)) {
   if (contents.includes('href="../')) throw Error("Unresolved link on " + route);
   portablePages.push('<template id="reader-' + route + '">' + contents + "</template>");
 }
+// Store data as inert JSON so opening the portable file does not compile both catalogs.
+const catalogs = Object.entries(rows)
+  .map(
+    ([lang, data]) =>
+      '<script type="application/json" id="review-passages-' +
+      lang +
+      '">' +
+      JSON.stringify(data).replaceAll("<", "\\u003c") +
+      "</script>",
+  )
+  .join("\n");
 const inline = trainer
+  .replace(
+    "const rows = " + JSON.stringify(rows) + "[lang];",
+    () => 'const rows = JSON.parse(document.getElementById("review-passages-" + lang).textContent);',
+  )
   .replace('language + "/" + a.dataset.page + "/index.html"', '"?read=" + language + "/" + a.dataset.page')
   .replace("const value = local ? code : link.href;", "const value = code;");
 if (!inline.includes('"?read=" + language') || !inline.includes("const value = code;"))
   throw Error("Review portable navigation and sharing");
-const runtime = [read("core.js"), read("settings.js"), inline].join("\n;\n");
+if (!inline.includes("review-passages-") || inline.includes(rows.ar[0].id))
+  throw Error("Portable catalog adapter did not isolate the data");
+const { code } = await minify(inline, { ecma: 2020, compress: { passes: 2 } });
+if (!code) throw Error("Empty portable trainer");
+const runtime = [read("core.js"), read("settings.js"), code].join("\n;\n");
 if (/<\/script/i.test(runtime)) throw Error("Unsafe inline script terminator");
 const entry = readFileSync(join(dir, "index.html"), "utf8")
   .replace(/<script src="(?:core|script)\.js" defer><\/script>/g, "")
@@ -80,5 +101,5 @@ const boot = [
   '}',
 ].join("\n");
 write("Keytempo-Preview.html", entry.replace("</body>", () =>
-  portablePages.join("\n") + "\n<script>\n" + boot + "\n</script></body>"));
+  catalogs + "\n" + portablePages.join("\n") + "\n<script>\n" + boot + "\n</script></body>"));
 console.log("Single-file review: offline-preview/Keytempo-Preview.html");

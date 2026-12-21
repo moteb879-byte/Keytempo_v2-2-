@@ -1,3 +1,4 @@
+import { minify } from "terser";
 import { headers } from "./headers.mjs";
 import { renderReader } from "./reader.mjs";
 import { readdirSync, readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
@@ -62,6 +63,7 @@ const initialWords = starter.text
 const details =
   starter.difficulty[0].toUpperCase() + starter.difficulty.slice(1) + " · " + starter.wordCount + " words";
 const index = read("index.html")
+  .replace(/^[ \t]+/gm, "")
   .replace(
     '<strong id="mode-name"></strong>',
     () => '<strong id="mode-name">' + html(starter.title) + "</strong>",
@@ -69,6 +71,10 @@ const index = read("index.html")
   .replace(
     '<span id="passage-info" hidden></span>',
     () => '<span id="passage-info">' + html(details) + "</span>",
+  )
+  .replace(
+    '<kbd id="next-key">—</kbd>',
+    () => '<kbd id="next-key">' + html(starter.text[0].toUpperCase()) + "</kbd>",
   )
   .replace('data-i18n="nextText" hidden></button>', 'data-i18n="nextText">Next text</button>')
   .replace(
@@ -177,12 +183,14 @@ for (const file of [
       .replace(/\s*([{};,])\s*/g, "$1");
     write(file, css);
   } else if (file.endsWith(".js")) {
-    // Keep line numbers for diagnostics. Preserve indentation for multiline strings.
-    const js = read(file);
-    write(
-      file,
-      js.includes(String.fromCharCode(96)) || /\\\r?\n/.test(js) ? js : js.replace(/^[ \t]+/gm, ""),
-    );
+    // Only compress production assets. Keep the original sources readable for local review.
+    const { code } = await minify(read(file), {
+      ecma: 2020,
+      compress: { passes: 2 },
+      mangle: true,
+    });
+    if (!code) throw Error("Empty script in build: " + file);
+    write(file, code);
   } else {
     generated.add(file);
     copyFileSync(file, "dist/" + file);

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { headers } from "./headers.mjs";
 import { gzipSync } from "node:zlib";
@@ -24,6 +25,8 @@ export function serve(port = 0, root = dist) {
     if (!type) continue;
     const path = "/" + file.replaceAll("\\", "/");
     const resource = { type, body: readFileSync(join(root, file)) };
+    // The same weak validator covers both the plain and compressed representations.
+    resource.etag = 'W/"' + createHash("sha256").update(resource.body).digest("base64url") + '"';
     if (type !== "image/png" && resource.body.length > 1024) resource.gzip = gzipSync(resource.body);
     files.set(path, resource);
     if (path.endsWith("/index.html")) files.set(path.slice(0, -10), resource);
@@ -36,8 +39,20 @@ export function serve(port = 0, root = dist) {
       if (!path.endsWith("/") && files.has(path + "/")) {
         return res.writeHead(308, { ...headers, Location: path + "/" + req.url.slice(path.length) }).end();
       }
-      const resource = files.get(path) || files.get("/404.html");
+      const found = files.get(path);
+      const resource = found || files.get("/404.html");
       if (!resource) return res.writeHead(404, headers).end();
+      const cache = { ...headers, Vary: "Accept-Encoding" };
+      if (found) {
+        cache.ETag = resource.etag;
+        const tags = req.headers["if-none-match"];
+        if (
+          tags &&
+          (tags.trim() === "*" ||
+            tags.split(",").some((tag) => tag.trim().replace(/^W\//, "") === resource.etag.slice(2)))
+        )
+          return res.writeHead(304, cache).end();
+      }
       const gzip =
         resource.gzip &&
         (req.headers["accept-encoding"] || "").split(",").some((entry) => {
@@ -45,10 +60,9 @@ export function serve(port = 0, root = dist) {
           return name.toLowerCase() === "gzip" && (quality === undefined || Number(quality) > 0);
         });
       const body = gzip ? resource.gzip : resource.body;
-      res.writeHead(files.has(path) ? 200 : 404, {
-        ...headers,
+      res.writeHead(found ? 200 : 404, {
+        ...cache,
         "Content-Type": resource.type + (resource.type.startsWith("text/") ? "; charset=utf-8" : ""),
-        Vary: "Accept-Encoding",
         ...(gzip ? { "Content-Encoding": "gzip" } : {}),
         "Content-Length": body.length,
       });
