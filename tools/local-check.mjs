@@ -71,7 +71,10 @@ function digest() {
 function write(name, data) {
   writeFileSync(join(dir, name), JSON.stringify(data, null, 2) + "\n");
 }
+// Two HTTP checks and seven trainer scenarios at each of three viewport widths.
+const requiredBrowserTests = 2 + 7 * 3;
 const report = {
+  requiredBrowserTests,
   started,
   directory: dir,
   project,
@@ -122,7 +125,7 @@ try {
     report.playwright =
       report.playwrightExit === 0 &&
       resolve(report.playwrightRoot) === resolve("tests") &&
-      stats.expected === 20 &&
+      stats.expected === requiredBrowserTests &&
       !stats.unexpected &&
       !stats.skipped &&
       !stats.flaky &&
@@ -208,7 +211,7 @@ const lines = [
   "",
   "المعاينة " + report.preview + " " + (report.url || report.previewError || ""),
   "",
-  "Playwright Chromium · " + report.playwright + " · " + (report.stats?.expected ?? 0) + "/20",
+  "Playwright Chromium · " + report.playwright + " · " + (report.stats?.expected ?? 0) + "/" + requiredBrowserTests,
   "",
   "Lighthouse · " + report.lighthouse + " · الحد الأدنى 95 في كل فئة لكل صفحة",
   "",
