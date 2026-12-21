@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-theme="slate">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -193,7 +193,7 @@
       <div class="intro">
         <div>
           <h1 id="page-heading">Typing studio</h1>
-          <p id="description">The timer starts with your first keystroke.</p>
+          <p id="description">Tap the text and type to start.</p>
         </div>
         <div class="round-tools studio-tools">
           <button class="studio-button" id="open-history" data-aria="progress" data-title="progress">
@@ -284,8 +284,12 @@
         <section class="guide-panel" aria-labelledby="key-guide-title">
           <div class="guide-meta">
             <div class="guide-title">
-              <svg class="icon" aria-hidden="true"><use href="#i-keyboard" /></svg>
-              <h2 id="key-guide-title" data-i18n="keyGuide">Key guide</h2>
+              <h2 id="key-guide-title">
+                <button type="button" id="toggle-guide" aria-controls="guide-keys" aria-expanded="true">
+                  <svg class="icon" aria-hidden="true"><use href="#i-keyboard" /></svg>
+                  <span data-i18n="keyGuide">Key guide</span>
+                </button>
+              </h2>
             </div>
             <div class="next-readout">
               <span class="legend-dot" aria-hidden="true"></span>
@@ -293,7 +297,7 @@
               <kbd id="next-key">—</kbd>
             </div>
           </div>
-          <div class="keyboard-wrap">
+          <div class="keyboard-wrap" id="guide-keys">
             <div class="keyboard" id="keyboard" dir="ltr" aria-hidden="true"></div>
           </div>
         </section>
@@ -369,11 +373,11 @@
     </main>
     <footer class="site-footer">
       <nav data-aria="siteNav" aria-label="Site links">
-        <a data-page="library" data-i18n="library" href="en/library/">Library</a>
+        <a data-page="library" data-i18n="library" href="en/library/">Text library</a>
         <a data-page="practice" data-i18n="trainer" href="en/practice/">Practice</a>
         <a data-page="lessons" data-i18n="lessons" href="en/lessons/">Lessons</a>
         <a data-page="articles" data-i18n="articles" href="en/articles/">Articles</a>
-        <a data-page="faq" data-i18n="faq" href="en/faq/">Faq</a>
+        <a data-page="faq" data-i18n="faq" href="en/faq/">FAQ</a>
         <a data-page="about" data-i18n="about" href="en/about/">About</a>
         <a data-page="privacy" data-i18n="privacy" href="en/privacy/">Privacy</a>
         <a data-page="terms" data-i18n="terms" href="en/terms/">Terms</a>

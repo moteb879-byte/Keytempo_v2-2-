@@ -1,4 +1,6 @@
 "use strict";
+// One reusable list per immutable catalog. No drafts, handlers or search terms are cached.
+const passageLists = new WeakMap();
 // Loaded on first use. Form edits remain local until explicit submission.
 window.keytempoSettings = function (
   {
@@ -27,7 +29,12 @@ window.keytempoSettings = function (
     const optionsLabel = element("summary");
     filtersPanel.open = !openLibrary || window.matchMedia("(min-width: 580px)").matches;
     filtersPanel.append(optionsLabel, grid);
-    const select = element("select");
+    let list = passageLists.get(rows);
+    if (!list) {
+      list = { select: element("select"), options: new Map(), matches: [] };
+      passageLists.set(rows, list);
+    }
+    const { select, options } = list;
     select.id = "passage-choice";
     select.required = true;
     const label = element("label", "field stacked", tr("passageTitle"));
@@ -65,8 +72,7 @@ window.keytempoSettings = function (
     const next = control("nextPassage", "next-passage", () => move(1));
     actions.append(prev, next, clear);
     group.append(filtersPanel, label, summary, actions, preview);
-    const options = new Map();
-    let matches = [];
+    let matches = list.matches;
     function show() {
       const passage = matches[select.selectedIndex];
       if (passage) draft[language + "Passage"] = passage.id;
@@ -91,19 +97,20 @@ window.keytempoSettings = function (
     }
     function update() {
       const results = Tempo.filter(rows, selection);
+      const id = selectedPassage(draft).id;
       // Retain the native select and its keyboard behavior. Rebuild only if the list changed.
       if (results.length !== matches.length || results.some((row, i) => row !== matches[i])) {
-        const id = selectedPassage(draft).id;
         select.replaceChildren();
-        const list = document.createDocumentFragment();
+        const fragment = document.createDocumentFragment();
         for (const row of results) {
           if (!options.has(row.id)) options.set(row.id, new Option(row.title, row.id));
-          list.append(options.get(row.id));
+          fragment.append(options.get(row.id));
         }
-        select.replaceChildren(list);
-        select.selectedIndex = results.length ? Math.max(0, results.findIndex((r) => r.id === id)) : -1;
-        matches = results;
+        select.replaceChildren(fragment);
+        list.matches = matches = results;
       }
+      // A cancelled visit may have selected a different row, even with identical filters.
+      select.selectedIndex = results.length ? Math.max(0, results.findIndex((r) => r.id === id)) : -1;
       show();
     }
     for (const [key, values] of Object.entries({
@@ -139,7 +146,7 @@ window.keytempoSettings = function (
         group.insertBefore(field, filtersPanel);
       }
     }
-    select.onchange = show;
+    label.addEventListener("change", show, true);
     update();
   }
   const form = $("training-form");
@@ -155,6 +162,7 @@ window.keytempoSettings = function (
   if (openLibrary === true) draft.format = "readyTexts";
   const selection = { ...filters[language] };
   function render() {
+    form.querySelector("#passage-choice")?.remove();
     form.replaceChildren();
     start.disabled = false;
     if (openLibrary) {

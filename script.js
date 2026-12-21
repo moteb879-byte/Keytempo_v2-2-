@@ -310,7 +310,8 @@
   if (!WebAudio) settings.sound = false;
 
   function displaySettings() {
-    document.documentElement.dataset.theme = settings.theme;
+    if (document.documentElement.dataset.theme !== settings.theme)
+      document.documentElement.dataset.theme = settings.theme;
     $("theme-select").value = settings.theme;
     $("zen-control").setAttribute("aria-pressed", String(settings.zen));
     $("keep-clock").checked = settings.clock;
@@ -439,6 +440,36 @@
     return lastDrawnWord;
   }
 
+  // A phone can show the next key without laying out the full keyboard.
+  // Remember each layout separately so rotating a device does not overwrite a preference.
+  const compactGuide = matchMedia("(max-width: 600px)");
+  const guideButton = $("toggle-guide");
+  const guideKeys = $("guide-keys");
+  const guidePreference = () => "keytempo.guide." + (compactGuide.matches ? "compact" : "wide");
+  function setGuide(open) {
+    guideButton.setAttribute("aria-expanded", String(open));
+    if (open && state) renderKeyboard();
+    guideKeys.hidden = !open;
+    guideButton.closest("section").classList.toggle("folded", !open);
+  }
+  function restoreGuide() {
+    let open = !compactGuide.matches;
+    try {
+      const saved = localStorage.getItem(guidePreference());
+      if (saved === "open" || saved === "closed") open = saved === "open";
+    } catch {}
+    setGuide(open);
+  }
+  guideButton.onclick = (event) => {
+    setGuide(guideKeys.hidden);
+    refocusAfterClick(event);
+    try {
+      localStorage.setItem(guidePreference(), guideKeys.hidden ? "closed" : "open");
+    } catch {}
+  };
+  restoreGuide();
+  compactGuide.addEventListener?.("change", restoreGuide);
+
   let keyboardLanguage;
   function buildKeyboard() {
     const layout = state.layout;
@@ -450,6 +481,16 @@
     keyEls.clear();
     keyForCharacter.clear();
     nextKeys = [];
+    keyForCharacter.set(" ", ["Space"]);
+    keyboardMap();
+    if (guideKeys.hidden) $("keyboard").replaceChildren();
+    else renderKeyboard();
+  }
+
+  // Scoring, drills and the next key use the layout map without needing any visual keys.
+  // Create the 61 keycaps only when a guide or an error heatmap actually needs them.
+  function renderKeyboard() {
+    if (keyEls.size) return;
     const fragment = document.createDocumentFragment();
     for (const row of keyboardRows) {
       const rowEl = document.createElement("div");
@@ -466,13 +507,13 @@
         el.style.setProperty("--units", units);
         el.textContent = label;
         rowEl.append(el);
+        const key = physical.get(label.toLowerCase());
+        if (key) el.style.setProperty("--zone", String(key.zone * 38 + 8));
+        if (nextKeys.includes(code)) el.classList.add("next");
         keyEls.set(code, el);
-        if (units === 1) keyForCharacter.set(label.toLowerCase(), [code]);
       }
       fragment.append(rowEl);
     }
-    keyForCharacter.set(" ", ["Space"]);
-    keyboardMap();
     $("keyboard").replaceChildren(fragment);
   }
 
@@ -487,7 +528,7 @@
 
   function flashKey(code, bad = false) {
     const el = keyEls.get(code);
-    if (!el) return;
+    if (!el || guideKeys.hidden || state.keyboardHidden) return;
     clearTimeout(flashTimers.get(code));
     el.classList.add("pressed");
     el.classList.toggle("bad", bad);
@@ -505,13 +546,16 @@
       if (el.textContent !== strings[el.dataset.i18n]) el.textContent = strings[el.dataset.i18n];
     });
     root.querySelectorAll("[data-aria]").forEach((el) => {
-      el.setAttribute("aria-label", strings[el.dataset.aria]);
+      const label = strings[el.dataset.aria];
+      if (el.getAttribute("aria-label") !== label) el.setAttribute("aria-label", label);
     });
     root.querySelectorAll("[data-title]").forEach((el) => {
-      el.title = strings[el.dataset.title];
+      const title = strings[el.dataset.title];
+      if (el.title !== title) el.title = title;
     });
     root.querySelectorAll("[data-lang]").forEach((el) => {
-      el.setAttribute("aria-pressed", String(el.dataset.lang === language));
+      const pressed = String(el.dataset.lang === language);
+      if (el.getAttribute("aria-pressed") !== pressed) el.setAttribute("aria-pressed", pressed);
     });
   }
   let localized;
@@ -526,11 +570,15 @@
       document.documentElement.lang = language;
       document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
     }
-    document.title =
+    const title =
       language === "en"
         ? "Typing practice and speed test | Keytempo"
         : "تدريب واختبار سرعة الكتابة | Keytempo";
-    document.querySelectorAll("[data-page]").forEach((a) => (a.href = language + "/" + a.dataset.page + "/"));
+    if (document.title !== title) document.title = title;
+    document.querySelectorAll("[data-page]").forEach((a) => {
+      const href = language + "/" + a.dataset.page + "/";
+      if (a.getAttribute("href") !== href) a.href = href;
+    });
     capture.lang = language;
     capture.dir = document.documentElement.dir;
     translateControls(document, strings);
@@ -576,7 +624,7 @@
       for (const button of durationGroup.children) button.disabled = phase !== "ready";
     }
     const strings = copy[language];
-    $("status-text").textContent = strings[phase];
+    if ($("status-text").textContent !== strings[phase]) $("status-text").textContent = strings[phase];
     if (phase === "running") {
       focusOnText();
       if (!finePointer() && settings.zen)
@@ -589,14 +637,16 @@
           }
         });
     } else revealControls();
-    $("page-heading").textContent = phase === "done" ? strings.resultTitle : strings.title;
+    const title = phase === "done" ? strings.resultTitle : strings.title;
+    if ($("page-heading").textContent !== title) $("page-heading").textContent = title;
 
-    $("description").textContent =
+    const description =
       phase === "done"
         ? tr(prefs.format)
         : phase === "ready"
           ? strings[finePointer() ? "readyHint" : "touchHint"]
           : strings.runningHint;
+    if ($("description").textContent !== description) $("description").textContent = description;
   }
 
   // Keep words as continuous text. Native text ranges color each glyph without separating
@@ -982,6 +1032,7 @@
       if (code) perKey.set(code, (perKey.get(code) || 0) + count);
     }
     const highest = Math.max(1, ...perKey.values());
+    renderKeyboard();
     for (const row of $("keyboard").children) board.append(row.cloneNode(true));
     for (const cap of board.querySelectorAll(".keycap")) {
       cap.classList.remove("next", "pressed", "bad");
@@ -1975,7 +2026,7 @@
     if (["readyTexts", "timed", "dailyWarm", "row", "hand"].includes(mode)) prefs.format = mode;
     if (mode === "timed") {
       const seconds = params.get("seconds");
-      prefs.durationChoice = ["15", "30", "60"].includes(seconds) ? seconds : "30";
+      prefs.durationChoice = Tempo.durations.includes(seconds) ? seconds : "30";
     }
     if (mode === "row" && params.get("row") === "home") prefs.row = "home";
     if (mode === "readyTexts" && params.has("id")) prefs[lang + "Passage"] = params.get("id");
@@ -2079,6 +2130,7 @@
     if (drawer.open) return;
     const form = $("training-form");
     form.onsubmit = null;
+    form.querySelector("#passage-choice")?.remove();
     form.replaceChildren();
   });
   let settingsRequest;
@@ -2198,7 +2250,6 @@
         const key = { code, base, zone, x: x + [0, 0.5, 0.75, 1.25][y], y };
         physical.set(base, key);
         keyForCharacter.set(base, [code]);
-        keyEls.get(code).style.setProperty("--zone", String(zone * 38 + 8));
         if (shift) {
           physical.set(shift, key);
           keyForCharacter.set(shift, [zone < 4 ? "ShiftRight" : "ShiftLeft", code]);

@@ -2104,6 +2104,12 @@ body.dictating .word-track.passage > .word {
   padding-block-end: 0.75rem;
   border-block-end: 1px solid var(--line);
 }
+/* The title picker fills its grid cell. Long lists need no intrinsic width measurement. */
+#passage-choice {
+  inline-size: 100%;
+  contain: inline-size;
+  text-overflow: ellipsis;
+}
 .library-browser .field {
   margin-block-start: 0;
 }
@@ -3082,4 +3088,53 @@ html[lang="ar"] .word-track[lang="en"] {
     min-height: 2.5rem;
     font-size: 0.85rem;
   }
+}
+
+/* Collapsing the full map leaves the next-key hint visible in both directions. */
+#toggle-guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: inherit;
+  font: inherit;
+  border-radius: 0.45rem;
+}
+#toggle-guide::after {
+  content: "";
+  width: 0.46rem;
+  height: 0.46rem;
+  border-inline-end: 2px solid var(--accent);
+  border-block-end: 2px solid var(--accent);
+  transform: translateY(0.1rem) rotate(225deg);
+  margin-inline: 0.18rem;
+}
+#toggle-guide[aria-expanded="false"]::after {
+  transform: translateY(-0.1rem) rotate(45deg);
+}
+html[dir="rtl"] #toggle-guide::after {
+  border-inline: 0;
+  border-right: 2px solid var(--accent);
+}
+#toggle-guide:hover { color: var(--accent); }
+#toggle-guide:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.guide-panel.folded {
+  display: block;
+  padding-block: 0.55rem;
+}
+.guide-panel.folded::before { display: none; }
+.guide-panel.folded .guide-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin: 0;
+}
+.guide-panel.folded .next-readout { margin: 0; }
+@media (max-width: 600px) {
+  body:not([data-phase]) .guide-panel { padding-block: 0.55rem; }
+  body:not([data-phase]) .guide-panel .guide-meta { margin: 0; }
+  body:not([data-phase]) #guide-keys { display: none; }
+  .guide-meta { flex-wrap: wrap; }
+  #toggle-guide { gap: 0.38rem; }
 }

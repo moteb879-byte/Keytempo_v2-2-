@@ -105,7 +105,13 @@ body.reader {
   margin-top: auto;
 }
 .reader .site-footer nav { justify-content: center; gap: 0.25rem 1.25rem; }
-.reader .site-footer a { font-size: 0.9rem; }
+.reader .site-footer a {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.9rem;
+  min-height: 2.75rem;
+}
+.reader .site-footer .jump-top { color: var(--accent); font-weight: 600; }
 @media (max-width: 580px) {
   .reader .brand { font-size: 1.25rem; }
   .reader .brand-key { width: 2rem; height: 1.8rem; }
@@ -291,17 +297,16 @@ body.reader {
   border-radius: 0.9rem;
   text-decoration: none;
 }
-/* Avoid laying out the full set of sample cards before a reader reaches them. */
-.reader .samples {
+/* Render sample text card by card as it approaches the viewport. */
+.reader .samples section {
   content-visibility: auto;
-  contain-intrinsic-block-size: auto 72rem;
+  contain-intrinsic-block-size: auto 11rem;
 }
 .reader .more {
   content-visibility: auto;
   contain-intrinsic-block-size: auto 21rem;
 }
 @media (max-width: 580px) {
-  .reader .samples { contain-intrinsic-block-size: auto 138rem; }
   .reader .more { contain-intrinsic-block-size: auto 34rem; }
 }
 .reader .samples section + section {
