@@ -30,7 +30,7 @@ function setup(t, prefs = {}, search = "", fail = false, built = false) {
   const requests = [];
   w.fetch = async (url) => {
     requests.push(url);
-    return { ok: !fail, json: async () => json(url) };
+    return { ok: !fail, json: async () => json((built ? "dist/" : "") + url) };
   };
   let startCount = 0;
   w.AudioContext = class AudioContext {
@@ -721,4 +721,100 @@ test("reading pages ship independent CSS without trainer assets", () => {
       assert.doesNotMatch(html, /href="[^"]*\/style\.css"|<script src=/);
     }
   }
+});
+
+test("standalone drills and non-text invitations can start with the catalog unavailable", async (t) => {
+  for (const lang of ["ar", "en"]) {
+    const saved = lang === "ar" ? "ar-daily-v3-1" : "en-daily-v3-1";
+    const urls = [
+      "?lang=" + lang + "&mode=row&row=home",
+      "?lang=" + lang + "&mode=hand",
+      ...["N", "C", "S"].map((k) => "#challenge=" + lang[0].toUpperCase() + k + "2-30-0428"),
+    ];
+    for (const search of urls) {
+      const app = setup(t, { [lang + "Passage"]: saved }, search, true, true);
+      await wait();
+      assert.deepEqual(app.requests, [], search);
+      assert.equal(app.phase(), "ready");
+      assert.equal(app.w.document.documentElement.lang, lang);
+      assert.equal(app.el("word-track").children.length, search.includes("mode=") ? 25 : 64);
+      assert.equal(app.el("retry").hidden, true);
+      assert.equal(app.el("result-wpm"), null);
+      app.click("restart");
+      assert.ok(app.el("word-track").textContent);
+      assert.deepEqual(app.requests, []);
+    }
+  }
+});
+
+test("timed exercises use only the published topic pools, then restore the saved passage", async (t) => {
+  for (const lang of ["en", "ar"]) {
+    const rows = json("library/" + lang + ".json");
+    const pool = json("dist/library/" + lang + "-speed.json");
+    for (const topic of ["daily", "science", "nature", "reading"]) {
+      assert.deepEqual(pool[topic], rows.filter((p) => p.source === topic).map((p) => p.text));
+    }
+    const last = rows.at(-1);
+    const app = setup(t, { [lang + "Passage"]: last.id }, "?lang=" + lang + "&mode=timed", false, true);
+    await wait();
+    const speed = "library/" + lang + "-speed.json";
+    assert.deepEqual(app.requests, [speed]);
+    assert.equal(app.phase(), "ready");
+    app.click("restart");
+    app.click("quick-test");
+    assert.deepEqual(app.requests, [speed]);
+    app.click("library");
+    await wait();
+    assert.deepEqual(app.requests, [speed, "library/" + lang + ".json"]);
+    assert.equal(app.el("passage-preview").textContent, last.text);
+    app.submit();
+    assert.equal(app.el("word-track").textContent, last.text);
+  }
+});
+
+test("results mount only at finish and repeated help and result visits stay localized", async (t) => {
+  const app = setup(t, {}, "", false, true);
+  const { click, el, input, w } = app;
+  assert.equal(el("result-wpm"), null);
+  assert.equal(w.document.querySelector('[data-i18n="guideTyping"]'), null);
+  for (const lang of ["en", "ar", "en"]) {
+    w.document.querySelector('[data-lang="' + lang + '"]').click();
+    await wait();
+    click("help");
+    const guide = w.document.querySelectorAll('[data-i18n="guideTyping"]');
+    assert.equal(guide.length, 1);
+    assert.equal(/[ء-ي]/u.test(guide[0].textContent), lang === "ar");
+    click("close-help");
+    input(el("word-track").textContent);
+    await wait();
+    assert.equal(el("result-accuracy").textContent, lang === "ar" ? "١٠٠٪" : "100%");
+    assert.equal(w.document.querySelectorAll("#result-wpm").length, 1);
+    click("restart");
+    assert.equal(app.phase(), "ready");
+  }
+});
+
+test("timed data falls back to the catalog on invalid content and retries after a full outage", async (t) => {
+  const app = setup(t, {}, "", false, true);
+  const requests = [];
+  app.w.fetch = async (url) => {
+    requests.push(url);
+    return { ok: true, json: async () => (url.endsWith("-speed.json") ? { daily: [] } : json(url)) };
+  };
+  app.click("quick-test");
+  await wait();
+  assert.deepEqual(requests, ["library/en-speed.json", "library/en.json"]);
+  assert.equal(app.el("quick-duration").hidden, false);
+  assert.equal(app.el("retry").hidden, true);
+  const offline = setup(t, {}, "", true, true);
+  offline.click("quick-test");
+  await wait();
+  assert.deepEqual(offline.requests, requests);
+  assert.equal(offline.el("retry").hidden, false);
+  offline.w.fetch = async (url) => ({ ok: true, json: async () => json("dist/" + url) });
+  offline.click("retry");
+  await wait();
+  assert.equal(offline.el("retry").hidden, true);
+  assert.equal(offline.el("quick-duration").hidden, false);
+  assert.ok(offline.el("word-track").textContent);
 });

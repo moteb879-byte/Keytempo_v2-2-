@@ -22,6 +22,8 @@ test("all sitemap routes, robots, libraries and social image over loopback", asy
     "icon-512.png",
     "library/en.json",
     "library/ar.json",
+    "library/ar-speed.json",
+    "library/en-speed.json",
     "share.png",
     "script.js",
     "settings.js",
@@ -53,6 +55,22 @@ test("protected preview headers, correct relative links and missing pages", asyn
     Number(plain.headers()["content-length"]),
   );
   const tag = plain.headers().etag;
+  for (const [accepted, expected] of [
+    ["gzip, br", "br"],
+    ["br;q=0.2, gzip;q=0.8", "gzip"],
+    ["br;q=0, gzip", "gzip"],
+    ["gzip;q=0, br;q=0", undefined],
+    ["br;q=0.2, identity;q=1", undefined],
+  ]) {
+    const headers = { "Accept-Encoding": accepted };
+    const result = await request.get("/script.js", { headers });
+    expect(result.headers()["content-encoding"]).toBe(expected);
+    expect(result.headers().etag).toBe(tag);
+    expect(await result.text()).toEqual(await plain.text());
+    const head = await request.head("/script.js", { headers });
+    expect(head.headers()["content-length"]).toBe(result.headers()["content-length"]);
+    expect(head.headers().vary).toBe("Accept-Encoding");
+  }
   expect(compressed.headers().etag).toBe(tag);
   const conditional = (value) => ({ headers: { "If-None-Match": value } });
   const again = await request.head("/script.js", conditional('"stale", ' + tag.slice(2)));

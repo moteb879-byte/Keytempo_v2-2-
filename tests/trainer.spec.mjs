@@ -119,23 +119,35 @@ test("library deep links, article reflow, hidden slots and keyboard focus", asyn
   }
 });
 test("skip navigation, language state, progress and speed links", async ({ page }) => {
+  const materials = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/library/")) materials.push(path);
+  });
   await page.goto("/ar/arabic-test/");
   await page.locator(".skip").press("Enter");
   await expect(page.locator("main")).toBeFocused();
   await page.locator('a[href*="seconds=15"]').click();
   await expect(page.locator("#clock")).toHaveText("١٥ ث");
   await expect(page.locator("[data-lang=ar]")).toHaveAttribute("aria-pressed", "true");
+  expect(materials).toEqual(["/library/ar-speed.json"]);
   await page.goto("/?lang=en&mode=readyTexts");
   await expect(page.locator("#word-track")).not.toBeEmpty();
   await page.locator(".skip").press("Enter");
   await expect(page.locator("#capture")).toBeFocused();
   const text = await page.locator("#word-track").textContent();
+  const supportsHighlights = await page.evaluate(() => !!(window.CSS?.highlights && window.Highlight));
+  if (supportsHighlights) await expect(page.locator("#word-track .word > span")).toHaveCount(0);
   await page.keyboard.type(text.slice(0, 3));
   await expect(page.locator("#passage-progress")).toHaveJSProperty("value", 3);
   await page.keyboard.press("Escape");
   await page.locator("#quick-test").click();
   await expect(page.locator("#passage-progress")).toBeHidden();
   await expect(page.locator("body")).toHaveAttribute("data-phase", "ready");
+  expect(materials).toEqual(["/library/ar-speed.json", "/library/en-speed.json"]);
+  await page.goto("/?lang=ar&mode=row&row=home");
+  await expect(page.locator("#workspace:not([inert]) #word-track")).not.toBeEmpty();
+  expect(materials).toEqual(["/library/ar-speed.json", "/library/en-speed.json"]);
 });
 
 test("mobile-friendly Arabic number race, local ranking, friend pace and exact replay", async ({
