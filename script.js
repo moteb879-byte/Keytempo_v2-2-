@@ -637,6 +637,14 @@
           }
         });
     } else revealControls();
+    const skip = document.querySelector(".skip");
+    if (phase === "done") {
+      skip.setAttribute("href", "#results");
+      skip.textContent = strings.resultTitle;
+    } else if (skip.getAttribute("href") !== "#capture") {
+      skip.setAttribute("href", "#capture");
+      skip.textContent = strings.skip;
+    }
     const title = phase === "done" ? strings.resultTitle : strings.title;
     if ($("page-heading").textContent !== title) $("page-heading").textContent = title;
 
@@ -1103,6 +1111,7 @@
     const template = $("results-template");
     if (template) {
       template.replaceWith(template.content);
+      $("results").tabIndex = -1;
       translateControls($("results"), copy[language]);
       $("try-again").onclick = () => (prefs.format === "readyTexts" ? nextText() : reset(true));
     }
@@ -1113,6 +1122,9 @@
 
   function finish() {
     if (state.phase !== "running") return;
+    // Freeze the score before mounting results, including on slower phones.
+    const ended = state.timed ? state.deadline : performance.now(),
+      duration = Math.max(!state.timed && state.batch < 2 ? 1 : 0.001, elapsedAt(ended));
     const tail = state.records.at(-1),
       expected = words[state.records.length - 1]?.glyphs[tail.letters.length - 1];
     if (tail.letters.length && partialGlyph(tail.letters.at(-1), expected)) {
@@ -1131,8 +1143,6 @@
     if (dialog.open) dialog.close();
     prepareResults();
     setPhase("done");
-    const ended = state.timed ? state.deadline : performance.now(),
-      duration = Math.max(!state.timed && state.batch < 2 ? 1 : 0.001, elapsedAt(ended));
     updateReadouts(ended);
     stopDictation();
     capture.disabled = true;
