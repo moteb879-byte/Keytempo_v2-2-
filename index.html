@@ -304,60 +304,62 @@
       </div>
 
       <section id="results" class="results-card" hidden aria-labelledby="page-heading">
-        <div class="score-grid">
-          <div class="score">
-            <div class="score-label">
-              <svg class="icon" aria-hidden="true"><use href="#i-speed" /></svg
-              ><span data-i18n="speedName">Words per minute</span>
+        <template id="results-template">
+          <div class="score-grid">
+            <div class="score">
+              <div class="score-label">
+                <svg class="icon" aria-hidden="true"><use href="#i-speed" /></svg
+                ><span data-i18n="speedName"></span>
+              </div>
+              <strong id="result-wpm" class="score-value amber">0</strong>
             </div>
-            <strong id="result-wpm" class="score-value amber">0</strong>
-          </div>
-          <div class="score">
-            <div class="score-label">
-              <svg class="icon" aria-hidden="true"><use href="#i-target" /></svg
-              ><span data-i18n="accuracy">Accuracy</span>
-            </div>
-            <strong id="result-accuracy" class="score-value">0%</strong>
-          </div>
-        </div>
-        <div class="result-counts">
-          <div>
-            <span class="count-dot correct"></span><span data-i18n="correct">Correct characters</span
-            ><strong id="result-correct">0</strong>
-          </div>
-          <div>
-            <span class="count-dot incorrect"></span><span data-i18n="incorrect">Incorrect characters</span
-            ><strong id="result-incorrect">0</strong>
-          </div>
-        </div>
-        <section id="race-outcome" hidden data-aria="race"></section>
-        <section class="weak-keys" aria-labelledby="weak-title">
-          <div class="weak-header">
-            <h2 id="weak-title">
-              <svg class="icon" aria-hidden="true"><use href="#i-keyboard" /></svg
-              ><span data-i18n="weakKeys">Weakest Keys</span>
-            </h2>
-            <div id="heat-scale" class="heat-scale" hidden aria-hidden="true">
-              <span data-i18n="few">Fewer</span><i data-level="1"></i><i data-level="2"></i
-              ><i data-level="3"></i><i data-level="4"></i><span data-i18n="many">More misses</span>
+            <div class="score">
+              <div class="score-label">
+                <svg class="icon" aria-hidden="true"><use href="#i-target" /></svg
+                ><span data-i18n="accuracy"></span>
+              </div>
+              <strong id="result-accuracy" class="score-value">0%</strong>
             </div>
           </div>
-          <p id="no-misses" class="no-misses">
-            <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg
-            ><span data-i18n="cleanRun">No missed keys this round.</span>
-          </p>
-          <div class="weak-details" id="weak-details" hidden>
-            <ol id="miss-ranking" aria-labelledby="weak-title"></ol>
-            <div class="keyboard-wrap">
-              <div id="result-keyboard" class="keyboard heatmap" dir="ltr" aria-hidden="true"></div>
+          <div class="result-counts">
+            <div>
+              <span class="count-dot correct"></span><span data-i18n="correct"></span
+              ><strong id="result-correct">0</strong>
+            </div>
+            <div>
+              <span class="count-dot incorrect"></span><span data-i18n="incorrect"></span
+              ><strong id="result-incorrect">0</strong>
             </div>
           </div>
-        </section>
-        <section id="diagnostics"></section>
-        <button class="primary" id="try-again" type="button">
-          <svg class="icon" aria-hidden="true"><use href="#i-restart" /></svg
-          ><span data-i18n="tryAgain">Try again</span>
-        </button>
+          <section id="race-outcome" hidden data-aria="race"></section>
+          <section class="weak-keys" aria-labelledby="weak-title">
+            <div class="weak-header">
+              <h2 id="weak-title">
+                <svg class="icon" aria-hidden="true"><use href="#i-keyboard" /></svg
+                ><span data-i18n="weakKeys"></span>
+              </h2>
+              <div id="heat-scale" class="heat-scale" hidden aria-hidden="true">
+                <span data-i18n="few"></span><i data-level="1"></i><i data-level="2"></i
+                ><i data-level="3"></i><i data-level="4"></i><span data-i18n="many"></span>
+              </div>
+            </div>
+            <p id="no-misses" class="no-misses">
+              <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg
+              ><span data-i18n="cleanRun"></span>
+            </p>
+            <div class="weak-details" id="weak-details" hidden>
+              <ol id="miss-ranking" aria-labelledby="weak-title"></ol>
+              <div class="keyboard-wrap">
+                <div id="result-keyboard" class="keyboard heatmap" dir="ltr" aria-hidden="true"></div>
+              </div>
+            </div>
+          </section>
+          <section id="diagnostics"></section>
+          <button class="primary" id="try-again" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-restart" /></svg
+            ><span data-i18n="tryAgain"></span>
+          </button>
+        </template>
       </section>
 
       <footer class="workspace-footer">
@@ -463,41 +465,30 @@
           <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
         </button>
       </div>
-      <p data-i18n="guideTyping">
-        Type each word and press Space to move on. Use Backspace to fix a mistake, even in the previous word.
-      </p>
-      <p class="arabic-passage-help" lang="ar" dir="rtl">
-        في وضع المقاطع، اكتب علامات الترقيم كما تظهر. اضغط مفتاح المسافة مرة واحدة بعد الكلمة، حتى عند
-        الانتقال إلى فقرة جديدة.
-      </p>
-      <h3 data-i18n="speedName">Words per minute</h3>
-      <p data-i18n="guideSpeed">
-        Every five correct characters left in your text count as one word. Spaces count too.
-      </p>
-      <h3 data-i18n="accuracy">Accuracy</h3>
-      <p data-i18n="guideAccuracy">
-        Accuracy is the percentage of typed characters that were correct. The counts include attempts you
-        later erased.
-      </p>
-      <h3 data-i18n="weakKeys">Weakest Keys</h3>
-      <p data-i18n="missGuide">
-        Each mistype counts against the character the prompt expected, including Space. Correcting it keeps
-        the miss in your heatmap.
-      </p>
-      <h3 data-i18n="zenMode">Zen mode</h3>
-      <p data-i18n="zenGuide">
-        Use the focus icon to turn Zen mode on or off. Move the pointer, tap the screen, or press Escape to
-        reveal the controls while typing.
-      </p>
-      <p data-i18n="sessionHelp"></p>
-      <p>
-        <a
-          href="https://userinterfaces.aalto.fi/136Mkeystrokes/"
-          target="_blank"
-          rel="noopener"
-          data-i18n="study"
-        ></a>
-      </p>
+      <template id="help-template">
+        <p data-i18n="guideTyping"></p>
+        <p class="arabic-passage-help" lang="ar" dir="rtl">
+          في وضع المقاطع، اكتب علامات الترقيم كما تظهر. اضغط مفتاح المسافة مرة واحدة بعد الكلمة، حتى عند
+          الانتقال إلى فقرة جديدة.
+        </p>
+        <h3 data-i18n="speedName"></h3>
+        <p data-i18n="guideSpeed"></p>
+        <h3 data-i18n="accuracy"></h3>
+        <p data-i18n="guideAccuracy"></p>
+        <h3 data-i18n="weakKeys"></h3>
+        <p data-i18n="missGuide"></p>
+        <h3 data-i18n="zenMode"></h3>
+        <p data-i18n="zenGuide"></p>
+        <p data-i18n="sessionHelp"></p>
+        <p>
+          <a
+            href="https://userinterfaces.aalto.fi/136Mkeystrokes/"
+            target="_blank"
+            rel="noopener"
+            data-i18n="study"
+          ></a>
+        </p>
+      </template>
       <label class="clock-choice"
         ><input type="checkbox" id="keep-clock" /><span data-i18n="keepClock"
           >Keep the timer visible in Zen mode</span

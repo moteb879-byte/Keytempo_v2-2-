@@ -340,6 +340,19 @@ const Tempo = (() => {
   const speed = (retained, seconds) => (seconds > 0 ? Math.round((retained * 12) / seconds) : 0);
   const accuracy = (correct, incorrect) =>
     correct + incorrect ? Math.round((100 * correct) / (correct + incorrect)) : 0;
+  // Speed tests draw only from the original themed passages. Keep their order and text intact.
+  const speedTopics = ["daily", "science", "nature", "reading"];
+  function speedPool(rows) {
+    return Object.fromEntries(
+      speedTopics.map((topic) => [topic, rows.filter((row) => row.source === topic).map((row) => row.text)]),
+    );
+  }
+  function validSpeedPool(pool) {
+    return speedTopics.every((topic) => {
+      const texts = pool?.[topic];
+      return Array.isArray(texts) && texts.length && texts.every((text) => typeof text === "string" && text.trim());
+    });
+  }
   const searchable = new WeakMap();
   const normalizeSearch = (s) =>
     s.normalize("NFD").replace(/[\p{M}\u0640]/gu, "").toLowerCase().replace(/\s+/gu, " ").trim();
@@ -375,6 +388,8 @@ const Tempo = (() => {
     restore,
     speed,
     accuracy,
+    speedPool,
+    validSpeedPool,
     filter,
   };
 })();

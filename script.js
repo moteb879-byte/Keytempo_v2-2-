@@ -668,13 +668,17 @@
       const stops = [0];
       for (const ch of glyphs) stops.push(stops[stops.length - 1] + ch.length);
       const element = existing?.[words.length] || document.createElement("span");
-      const base = element.firstElementChild || document.createElement("span");
-      const node = base.firstChild || document.createTextNode(text);
+      // Highlights use a Range over the text directly. Only the fallback needs a separate
+      // container so replacing colored runs leaves any extra characters intact.
+      const node = element.firstChild || document.createTextNode(text);
+      const base = nativeHighlights ? element : document.createElement("span");
+      if (base !== element) {
+        base.append(node);
+        element.append(base);
+      } else if (!existing) element.append(node);
       if (!existing) {
         element.className = glyphs.length > 12 ? "word long-token" : "word";
         element.dir = "auto";
-        base.append(node);
-        element.append(base);
         if (passageStream && words.length) {
           // A visual paragraph break takes one ordinary Space, just like any word boundary.
           fragment.append(startsParagraph ? document.createElement("br") : document.createTextNode(" "));
@@ -1095,6 +1099,18 @@
     if ($("live-accuracy").textContent !== score) $("live-accuracy").textContent = score;
   }
 
+  function prepareResults() {
+    const template = $("results-template");
+    if (template) {
+      template.replaceWith(template.content);
+      translateControls($("results"), copy[language]);
+      $("try-again").onclick = () => (prefs.format === "readyTexts" ? nextText() : reset(true));
+    }
+    $("try-again").querySelector("span").textContent = tr(
+      state.passageWords && !$("next-text").hidden ? "nextText" : "tryAgain",
+    );
+  }
+
   function finish() {
     if (state.phase !== "running") return;
     const tail = state.records.at(-1),
@@ -1113,6 +1129,7 @@
     }
     clearInterval(timerId);
     if (dialog.open) dialog.close();
+    prepareResults();
     setPhase("done");
     const ended = state.timed ? state.deadline : performance.now(),
       duration = Math.max(!state.timed && state.batch < 2 ? 1 : 0.001, elapsedAt(ended));
@@ -1239,9 +1256,15 @@
       prefs.dict = false;
     $("notice").textContent = "";
     $("history-content").replaceChildren();
-    $("diagnostics").replaceChildren();
-    $("miss-ranking").replaceChildren();
-    $("result-keyboard").replaceChildren();
+    if (!$("results-template")) {
+      $("diagnostics").replaceChildren();
+      $("miss-ranking").replaceChildren();
+      $("result-keyboard").replaceChildren();
+      const outcome = $("race-outcome");
+      outcome.hidden = true;
+      if (outcome.contains($("race-invite"))) $("practice").before($("race-invite"));
+      outcome.replaceChildren();
+    }
     $("training-form").replaceChildren();
     clearInterval(timerId);
     clearTimeout(burstTimer);
@@ -1313,10 +1336,7 @@
     $("time-progress").max = seconds;
     $("time-progress").value = 0;
     $("race-invite").hidden = true;
-    $("race-outcome").hidden = true;
-    if ($("race-outcome").contains($("race-invite"))) $("practice").before($("race-invite"));
     $("invite-text").value = "";
-    if ($("race-outcome").childElementCount) $("race-outcome").replaceChildren();
     $("copy-race").hidden = !race;
     for (const button of document.querySelectorAll("[data-mode]"))
       button.setAttribute("aria-pressed", String(prefs.format === button.dataset.mode));
@@ -1384,9 +1404,6 @@
       )
         $("next-text").hidden = true;
     }
-    $("try-again").querySelector("span").textContent = tr(
-      state.passageWords && !$("next-text").hidden ? "nextText" : "tryAgain",
-    );
     ensureWords(state.passageWords?.length ?? 64, existing);
     updateReadouts();
     jumpCaret = true;
@@ -1457,13 +1474,15 @@
       loadLanguage(button.dataset.lang);
     } else if (finePointer() && state && state.phase !== "done") capture.focus({ preventScroll: true });
   });
-  for (const id of ["restart", "try-again", "shortcut"]) {
-    $(id).addEventListener("click", () => {
-      if (id === "try-again" && prefs.format === "readyTexts") nextText();
-      else reset(true);
-    });
-  }
-  $("help").addEventListener("click", () => dialog.showModal());
+  for (const id of ["restart", "shortcut"]) $(id).addEventListener("click", () => reset(true));
+  $("help").addEventListener("click", () => {
+    const template = $("help-template");
+    if (template) {
+      template.replaceWith(template.content);
+      translateControls(dialog, copy[language]);
+    }
+    dialog.showModal();
+  });
   $("close-help").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => {
     if (event.target !== dialog) return;
@@ -1958,8 +1977,34 @@
       pendingLibraries.delete(lang);
     }
   }
+  const speedPools = new Map();
+  const pendingSpeed = new Map();
+  async function ensureSpeed(lang) {
+    if (speedPools.has(lang) || library.has(lang)) return;
+    // The portable copy embeds the full catalog. Also reuse an in-flight catalog request.
+    if (location.protocol === "file:" || pendingLibraries.has(lang)) return ensureLibrary(lang);
+    if (pendingSpeed.has(lang)) return pendingSpeed.get(lang);
+    const pending = (async () => {
+      try {
+        const path = "library/" + lang + "-speed.json";
+        const response = await fetch(path);
+        const pool = response.ok && (await response.json());
+        if (!Tempo.validSpeedPool(pool)) throw Error("Incomplete speed pool");
+        speedPools.set(lang, pool);
+      } catch {
+        // A missing or stale compact file must not block an otherwise usable trainer.
+        await ensureLibrary(lang);
+      }
+    })();
+    pendingSpeed.set(lang, pending);
+    try {
+      await pending;
+    } finally {
+      pendingSpeed.delete(lang);
+    }
+  }
   // Keep normal actions synchronous once loaded. Ignore superseded requests.
-  async function withLibrary(action, includeSettings = false) {
+  async function withLibrary(action, includeSettings = false, load = ensureLibrary) {
     const current = ++lastRequest;
     const message = $("load-message");
     const lang = language;
@@ -1968,14 +2013,14 @@
     $("retry").hidden = true;
     try {
       await Promise.all([
-        ensureLibrary(lang),
+        load(lang),
         includeSettings && !window.keytempoSettings ? loadSettings() : null,
       ]);
     } catch {
       if (current !== lastRequest) return;
       message.textContent = copy[lang].loadError;
       $("retry").hidden = false;
-      $("retry").onclick = () => withLibrary(action, includeSettings);
+      $("retry").onclick = () => withLibrary(action, includeSettings, load);
       return;
     }
     if (current !== lastRequest) return;
@@ -1989,19 +2034,26 @@
     message.textContent = copy[lang].loading;
     $("retry").hidden = true;
     $("workspace").inert = true;
+    const requestedMode = initial && params.get("mode");
+    const mode = ["readyTexts", "timed", "dailyWarm", "row", "hand"].includes(requestedMode) ? requestedMode : null;
     try {
-      const requested = (initial && params.get("id")) || prefs[lang + "Passage"];
+      const requested = (mode === "readyTexts" && params.get("id")) || prefs[lang + "Passage"];
       const starter = starters[lang];
-      const canStart =
-        !race &&
-        starter &&
-        (requested === starter.id || lang + "-" + requested === starter.id) &&
-        ((initial && params.get("mode")) || prefs.format) === "readyTexts" &&
-        !(initial && params.get("picker") === "1") &&
-        !Object.keys(filters[lang]).length;
-      if (!library.has(lang) && !canStart) {
+      const format = mode || prefs.format;
+      const track = race || (format === "race" && activeRace);
+      const picker = initial && params.get("picker") === "1";
+      const standalone = track
+        ? track.topic !== "T"
+        : format === "row" ||
+          format === "hand" ||
+          (format === "readyTexts" &&
+            (requested === starter?.id || lang + "-" + requested === starter?.id) &&
+            !Object.keys(filters[lang]).length);
+      if (!library.has(lang) && (!starter || picker || !standalone)) {
+        const timed = !track && !picker && starter && ["timed", "count", "burst"].includes(format);
         message.hidden = false;
-        await ensureLibrary(lang);
+        if (timed) await ensureSpeed(lang);
+        else await ensureLibrary(lang);
       }
     } catch {
       if (request !== lastRequest) return;
@@ -2022,15 +2074,16 @@
     try {
       localStorage.setItem("keytempo.language", JSON.stringify(language));
     } catch {}
-    const mode = initial && params.get("mode");
-    if (["readyTexts", "timed", "dailyWarm", "row", "hand"].includes(mode)) prefs.format = mode;
+    if (mode) prefs.format = mode;
     if (mode === "timed") {
       const seconds = params.get("seconds");
       prefs.durationChoice = Tempo.durations.includes(seconds) ? seconds : "30";
     }
     if (mode === "row" && params.get("row") === "home") prefs.row = "home";
     if (mode === "readyTexts" && params.has("id")) prefs[lang + "Passage"] = params.get("id");
-    prefs[lang + "Passage"] = selectedPassage(prefs).id;
+    // A drill that skipped the catalog must not replace a saved choice with the starter.
+    if (library.has(lang) || (!race && prefs.format === "readyTexts"))
+      prefs[lang + "Passage"] = selectedPassage(prefs).id;
     $("workspace").inert = false;
     message.hidden = true;
     if (race) {
@@ -2257,7 +2310,12 @@
       }),
     );
   }
-  function isolatedWord() {
+  // Only built-in words and keyboard layouts are cached. Never retain a custom passage.
+  const drillPickers = new Map();
+  function makeDrillPicker() {
+    const group = prefs.format === "hand" ? prefs.hand : prefs.row;
+    const key = [language, keyboardLanguage, prefs.format, group].join("/");
+    if (drillPickers.has(key)) return drillPickers.get(key);
     let pool = [...new Set(physical.values())].filter((k) =>
       prefs.format === "hand"
         ? prefs.hand === "outer"
@@ -2275,9 +2333,12 @@
         if (pool.includes(k) && /[^\p{L}\p{M}]/u.test(glyph)) choices.push(glyph);
     const allowed = new Set(choices.filter((g) => g.length === 1));
     const real = wordBanks[language].filter((w) => graphemes(w).every((g) => allowed.has(g)));
-    return real.length && Math.random() < 0.65
-      ? pick(real)
-      : Array.from({ length: 3 + Math.floor(Math.random() * 3) }, () => pick(choices)).join("");
+    const draw = () =>
+      real.length && Math.random() < 0.65
+        ? pick(real)
+        : Array.from({ length: 3 + Math.floor(Math.random() * 3) }, () => pick(choices)).join("");
+    drillPickers.set(key, draw);
+    return draw;
   }
   function localVoice() {
     try {
@@ -2478,6 +2539,12 @@
       for (const text of Tempo.challengeWords(state.race, library.get(language))) yield { text };
       return;
     }
+    // Compute eligible keys and words once per exercise, never once per emitted word.
+    if (prefs.format === "row" || prefs.format === "hand") {
+      const next = makeDrillPicker();
+      while (true) yield { text: next() };
+    }
+    const targetPools = new Map();
     const warmup = connectedDailyPassages(language, dailyRandom());
 
     let i = 0,
@@ -2493,10 +2560,10 @@
       if (state.passageWords) text = state.passageWords[i];
       else if (prefs.format === "custom") text = custom[i] ?? "";
       else if (prefs.format === "dailyWarm") text = warmup.next().value;
-      else if (["row", "hand"].includes(prefs.format)) text = isolatedWord();
       else if (prefs.format === "targeted") {
         const token = targets[i % targets.length];
-        const bank = wordBanks[language].filter((w) => w.includes(token));
+        if (!targetPools.has(token)) targetPools.set(token, wordBanks[language].filter((w) => w.includes(token)));
+        const bank = targetPools.get(token);
         text = bank.length ? pick(bank) : token.trim() || drawWord();
       } else {
         if (!queue.length) {
@@ -2510,13 +2577,8 @@
             if (prefs.marks === "partial")
               material = material.replace(/[\u064b-\u0652]/gu, (g, n) => (n % 3 ? "" : g));
           } else {
-            if (!topicDecks[topic]?.length)
-              topicDecks[topic] = shuffledDeck(
-                library
-                  .get(language)
-                  .filter((p) => p.source === topic)
-                  .map((p) => p.text),
-              );
+            if (!speedPools.has(language)) speedPools.set(language, Tempo.speedPool(library.get(language)));
+            if (!topicDecks[topic]?.length) topicDecks[topic] = shuffledDeck(speedPools.get(language)[topic]);
             material = topicDecks[topic].pop();
           }
           if (language === "en" && !prefs.code) {
@@ -3127,7 +3189,8 @@
   function startRace(race) {
     if (raceDialog.open) raceDialog.close();
     if (historyDialog.open) historyDialog.close();
-    if (race.lang !== language || !library.has(race.lang)) return loadLanguage(race.lang, race);
+    if (race.lang !== language || (race.topic === "T" && !library.has(race.lang)))
+      return loadLanguage(race.lang, race);
     activeRace = race;
     prefs.format = "race";
     reset(true);
@@ -3332,7 +3395,7 @@
   $("open-race").onclick = () => openRace();
 
   $("quick-test").onclick = function quickTest() {
-    if (!library.has(language)) return withLibrary(quickTest);
+    if (!library.has(language) && !speedPools.has(language)) return withLibrary(quickTest, false, ensureSpeed);
     prefs.format = "timed";
     reset(true);
   };
