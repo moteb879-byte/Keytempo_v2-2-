@@ -535,7 +535,12 @@ test("built starter is exact in both languages and opens the full catalog only o
     assert.equal(el("word-track").textContent, rows[0].text);
     assert.equal(el("mode-name").textContent, rows[0].title);
     assert.deepEqual(requests, []);
+    assert.equal(el("keyboard").childElementCount, 0);
+    assert.notEqual(el("next-key").textContent, "—");
+    click("toggle-guide");
     const firstKey = el("keyboard").querySelector(".keycap");
+    assert.ok(firstKey);
+    assert.ok(el("keyboard").querySelector(".keycap.next"));
     click("restart");
     assert.equal(el("keyboard").querySelector(".keycap"), firstKey);
     click("next-text");
@@ -663,6 +668,31 @@ test("passage browser preserves the selection after a failed search and wraps bo
   assert.equal(el("word-track").textContent, preview);
 });
 
+test("reopening a catalog reuses options and discards cancelled filters and selections", async (t) => {
+  const { click, el, input, submit } = setup(t, {}, "?lang=ar");
+  await wait();
+  click("library");
+  const option = el("passage-choice").options[1];
+  click("next-passage");
+  const expected = el("passage-preview").textContent;
+  submit();
+  click("library");
+  assert.equal(el("passage-choice").options[1], option);
+  click("next-passage");
+  el("training-dialog").close();
+  click("library");
+  assert.equal(el("passage-preview").textContent, expected);
+  input("none999", "filter-query");
+  assert.equal(el("passage-choice").options.length, 0);
+  el("training-dialog").close();
+  click("library");
+  assert.equal(el("filter-query").value, "");
+  assert.equal(el("passage-choice").options.length, 344);
+  assert.equal(el("passage-choice").value, option.value);
+  assert.ok(el("passage-choice").checkValidity());
+  assert.equal(el("passage-preview").textContent, expected);
+});
+
 test("overlapping catalog requests use one fetch and perform only the last action", async (t) => {
   const { w, el, click } = setup(t, {}, "", false, true);
   let attempts = 0;
@@ -686,6 +716,7 @@ test("reading pages ship independent CSS without trainer assets", () => {
   for (const lang of ["ar", "en"]) {
     for (const slug of Object.keys(json("content/pages.json")[lang])) {
       const html = read("dist/" + lang + "/" + slug + "/index.html");
+      assert.ok(html.includes('class="jump-top" href="#main"'));
       assert.match(html, /href="\.\.\/\.\.\/reader\.css"/);
       assert.doesNotMatch(html, /href="[^"]*\/style\.css"|<script src=/);
     }

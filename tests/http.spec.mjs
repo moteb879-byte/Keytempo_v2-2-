@@ -8,6 +8,12 @@ test("all sitemap routes, robots, libraries and social image over loopback", asy
     const response = await request.get(new URL(url).pathname);
     expect(response.status()).toBe(200);
     expect(await response.text()).toContain("<h1");
+    const etag = response.headers().etag;
+    expect(etag).toMatch(/^W\/"[A-Za-z0-9_-]+"$/);
+    const repeat = await request.get(new URL(url).pathname, { headers: { "If-None-Match": etag } });
+    expect(repeat.status()).toBe(304);
+    expect(repeat.headers().etag).toBe(etag);
+    expect(await repeat.body()).toHaveLength(0);
   }
   for (const path of [
     "robots.txt",
@@ -46,5 +52,15 @@ test("protected preview headers, correct relative links and missing pages", asyn
   expect(Number(compressed.headers()["content-length"])).toBeLessThan(
     Number(plain.headers()["content-length"]),
   );
+  const tag = plain.headers().etag;
+  expect(compressed.headers().etag).toBe(tag);
+  const conditional = (value) => ({ headers: { "If-None-Match": value } });
+  const again = await request.head("/script.js", conditional('"stale", ' + tag.slice(2)));
+  expect(again.status()).toBe(304);
+  expect(again.headers().vary).toBe("Accept-Encoding");
+  expect((await request.get("/script.js", conditional('"stale"'))).status()).toBe(200);
+  expect((await request.get("/index.html?lang=ar", conditional(home.headers().etag))).status()).toBe(304);
+  expect((await request.get("/missing", conditional("*"))).status()).toBe(404);
+  expect((await request.post("/", conditional("*"))).status()).toBe(405);
   expect((await request.post("/")).status()).toBe(405);
 });

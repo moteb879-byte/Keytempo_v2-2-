@@ -11,8 +11,23 @@ test("keyboard, mobile, language, exact passage, Zen, scores, progress and trans
   });
   await page.goto("/");
   await expect(page).toHaveTitle(/Keytempo$/);
-  await expect(page.locator("#keyboard .keycap")).toHaveCount(61);
   const id = (k) => page.locator("#" + k);
+  const guide = id("toggle-guide");
+  const compact = page.viewportSize().width <= 600;
+  await expect(guide).toHaveAttribute("aria-expanded", String(!compact));
+  await expect(id("guide-keys")).toBeVisible({ visible: !compact });
+  await expect(page.locator("#keyboard .keycap")).toHaveCount(compact ? 0 : 61);
+  await expect(id("next-key")).toBeVisible();
+  await guide.press("Enter");
+  await expect(guide).toHaveAttribute("aria-expanded", String(compact));
+  await expect(page.locator("#keyboard .keycap")).toHaveCount(61);
+  await expect(page.locator("#keyboard .keycap.next")).toHaveCount(2);
+  await page.reload();
+  await expect(guide).toHaveAttribute("aria-expanded", String(compact));
+  await expect(id("guide-keys")).toBeVisible({ visible: compact });
+  await guide.press("Space");
+  await expect(guide).toHaveAttribute("aria-expanded", String(!compact));
+  await expect(id("next-key")).toBeVisible();
   await expect(id("word-track")).not.toBeEmpty();
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   await page.getByRole("button", { name: "العربية" }).click();
@@ -66,6 +81,8 @@ test("timed test and local error review", async ({ page }) => {
   await expect(page.locator("#result-wpm")).toHaveText("10");
   await expect(page.locator("#result-accuracy")).toHaveText("96%");
   await expect(page.locator("#miss-ranking li")).toHaveCount(1);
+  await expect(page.locator("#result-keyboard .keycap")).toHaveCount(61);
+  await expect(page.locator("#result-keyboard [data-level]")).toHaveCount(1);
   await page.locator("[data-i18n=weakDrill]").click();
   await expect(page.locator("#mode-name")).toHaveText("Targeted practice");
 });
@@ -77,6 +94,8 @@ test("library deep links, article reflow, hidden slots and keyboard focus", asyn
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
     ).toBeTruthy();
+    await page.locator(".jump-top").click();
+    await expect(page.locator("#main")).toBeFocused();
     await page.goto("/" + lang + "/library/");
     const sample = page.locator("section h2 a").first();
     const title = await sample.innerText();
@@ -189,6 +208,7 @@ test("challenge link, invalid invitation, code keyboard and resuming normal prac
   await page.goto("/#challenge=AC3-60-2042-35");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator("#capture")).toHaveAttribute("dir", "ltr");
+  if (page.viewportSize().width <= 600) await page.locator("#toggle-guide").click();
   await expect(page.locator("#keyboard [data-code=KeyQ]")).toHaveText(/q/i);
   const prompt = await page.locator("#word-track").textContent();
   await page.locator("#open-race").click();
@@ -214,6 +234,8 @@ test("challenge link, invalid invitation, code keyboard and resuming normal prac
 });
 
 test("quick timer, Arabic search, clear and passage navigation", async ({ page }) => {
+  await page.goto("/?lang=ar&mode=timed&seconds=600");
+  await expect(page.locator("#clock")).toHaveText("١٠:٠٠");
   await page.goto("/?lang=ar&mode=timed&seconds=15");
   const text = page.locator("#word-track");
   const duration = page.locator("#quick-duration");
