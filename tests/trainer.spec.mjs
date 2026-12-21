@@ -81,6 +81,9 @@ test("library deep links, article reflow, hidden slots and keyboard focus", asyn
     const sample = page.locator("section h2 a").first();
     const title = await sample.innerText();
     await sample.click();
+    // The static starter title is present while the linked passage is still loading.
+    await page.locator("#workspace:not([inert])").waitFor();
+    await expect(page.locator("#load-message")).toBeHidden();
     await expect(page.locator("#mode-name")).toHaveText(title);
     await page.locator("#library").press("Enter");
     await expect(page.locator("#training-dialog")).toBeVisible();
@@ -126,7 +129,8 @@ test("mobile-friendly Arabic number race, local ranking, friend pace and exact r
   page.on("request", (r) => {
     if (!r.url().startsWith(baseURL)) remote.push(r.url());
   });
-  await page.clock.install();
+  const start = new Date("2026-06-15T12:00:00Z");
+  await page.clock.install({ time: start });
   await page.goto("/?lang=ar");
   await page.locator("#open-race").click();
   await page.locator('[data-topic="N"]').click();
@@ -142,6 +146,8 @@ test("mobile-friendly Arabic number race, local ranking, friend pace and exact r
   await expect(page.locator("body")).toHaveAttribute("data-phase", "ready");
   await page.locator("#capture").focus();
   const typed = text.slice(0, 20).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
+  // Isolate the measured interval from time spent waiting for browser commands.
+  await page.clock.pauseAt(new Date(start.getTime() + 120000));
   await page.keyboard.insertText(typed);
   await page.clock.fastForward(5000);
   await expect(page.locator("#time-progress")).toBeVisible();
@@ -149,6 +155,7 @@ test("mobile-friendly Arabic number race, local ranking, friend pace and exact r
   expect(progress).toBeGreaterThanOrEqual(4.9);
   expect(progress).toBeLessThan(6);
   await page.clock.fastForward(5200);
+  await page.clock.resume();
   await expect(page.locator("#result-wpm")).toHaveText("٢٤");
   await expect(page.locator("#result-accuracy")).toHaveText("١٠٠٪");
   await page.locator("[data-i18n=challengeFriend]").click();
@@ -204,4 +211,42 @@ test("challenge link, invalid invitation, code keyboard and resuming normal prac
   await expect(page.locator("#mode-name")).toHaveText(/Spelling.*Medium/);
   await expect(page.locator("#clock")).toHaveText("30s");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+});
+
+test("quick timer, Arabic search, clear and passage navigation", async ({ page }) => {
+  await page.goto("/?lang=ar&mode=timed&seconds=15");
+  const text = page.locator("#word-track");
+  const duration = page.locator("#quick-duration");
+  await expect(duration).toBeVisible();
+  const prompt = await text.textContent();
+  await duration.locator('button[value="300"]').click();
+  await expect(page.locator("#clock")).toHaveText("٥:٠٠");
+  await expect(text).toHaveText(prompt);
+  await expect(page.locator("#capture")).toBeFocused();
+  await page.reload();
+  await expect(page.locator("#clock")).toHaveText("٥:٠٠");
+  await page.locator("#library").click();
+  await expect(page.locator("#training-dialog-title")).toHaveText("مكتبة النصوص");
+  await expect(page.locator("#opt-format")).toHaveCount(0);
+  if (page.viewportSize().width < 580) {
+    await expect(page.locator("#filter-category")).toBeHidden();
+    await expect(page.locator("#passage-preview")).toBeInViewport();
+    await page.locator(".filter-panel summary").click();
+  }
+  await page.locator("#filter-category").selectOption("science");
+  await expect(page.locator(".filter-panel summary")).toContainText("١");
+  await page.locator("#clear-filters").click();
+  await page.locator("#filter-query").fill("شاي الصباح");
+  await expect(page.locator("#passage-preview")).toHaveText(/^أحب/);
+  await page.locator("#filter-query").fill("nothing0000");
+  await expect(page.locator("#next-passage")).toBeDisabled();
+  await expect(page.locator(".training-actions button")).toBeDisabled();
+  await page.locator("#clear-filters").click();
+  await expect(page.locator("#filter-query")).toBeFocused();
+  await page.locator("#next-passage").click();
+  await page.locator("#previous-passage").click();
+  await expect(page.locator("#passage-preview")).toHaveText(/^أحب/);
+  await page.locator(".training-actions button").click();
+  await expect(duration).toBeHidden();
+  await expect(text).toHaveText(/^أحب/);
 });

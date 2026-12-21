@@ -606,3 +606,88 @@ test("typing preferences persist, and the challenge picker stays dormant until r
   assert.equal(el("capture").dir, "rtl");
   assert.equal(el("clock").textContent, "٣٠ ث");
 });
+
+test("quick time limits keep the prompt, persist and lock until restart", async (t) => {
+  const { w, el, click, input, phase } = setup(t, {}, "?lang=ar&mode=timed");
+  await wait();
+  const group = el("quick-duration");
+  const buttons = [...group.children];
+  assert.equal(group.hidden, false);
+  assert.deepEqual(buttons.map((b) => b.value), ["15", "30", "60", "180", "300", "600"]);
+  const prompt = el("word-track").textContent;
+  for (const button of buttons) {
+    button.click();
+    assert.equal(phase(), "ready");
+    assert.equal(el("word-track").textContent, prompt);
+    assert.equal(group.querySelectorAll('[aria-pressed="true"]').length, 1);
+    assert.equal(button.getAttribute("aria-pressed"), "true");
+    assert.equal(el("time-progress").max, +button.value);
+  }
+  assert.equal(el("clock").textContent, "١٠:٠٠");
+  assert.equal(JSON.parse(w.localStorage.getItem(training)).durationChoice, "600");
+  input(prompt[0]);
+  assert.equal(phase(), "running");
+  buttons[0].click();
+  assert.equal(el("time-progress").max, 600);
+  assert.ok(buttons.every((b) => b.disabled));
+  click("restart");
+  assert.ok(buttons.every((b) => !b.disabled));
+  click("daily");
+  assert.ok(group.hidden);
+});
+
+test("passage browser preserves the selection after a failed search and wraps both ways", async (t) => {
+  const { el, input, click, submit } = setup(t, {}, "?lang=ar");
+  await wait();
+  click("library");
+  assert.equal(el("training-dialog-title").textContent, "مكتبة النصوص");
+  assert.equal(el("opt-format"), null);
+  const list = el("passage-choice");
+  const first = list.options[0];
+  click("previous-passage");
+  assert.equal(list.selectedIndex, list.options.length - 1);
+  click("next-passage");
+  assert.equal(list.selectedIndex, 0);
+  input("شَــاي   الصَّبَاح", "filter-query");
+  assert.match(el("passage-preview").textContent, /^أحب/);
+  const selected = list.value;
+  input("zz999missing", "filter-query");
+  assert.equal(list.checkValidity(), false);
+  assert.ok(el("next-passage").disabled && el("previous-passage").disabled);
+  click("clear-filters");
+  assert.equal(list.value, selected);
+  assert.equal(first, list.options[0]);
+  assert.equal(list.options.length, 344);
+  const preview = el("passage-preview").textContent;
+  submit();
+  assert.equal(el("word-track").textContent, preview);
+});
+
+test("overlapping catalog requests use one fetch and perform only the last action", async (t) => {
+  const { w, el, click } = setup(t, {}, "", false, true);
+  let attempts = 0;
+  let respond;
+  w.fetch = () => {
+    attempts++;
+    return new Promise((resolve) => { respond = resolve; });
+  };
+  click("library");
+  click("quick-test");
+  click("quick-test");
+  assert.equal(attempts, 1);
+  respond({ ok: true, json: async () => json("library/en.json") });
+  await wait();
+  assert.equal(el("quick-duration").hidden, false);
+  assert.equal(el("training-dialog").open, false);
+  assert.equal(el("load-message").hidden, true);
+});
+
+test("reading pages ship independent CSS without trainer assets", () => {
+  for (const lang of ["ar", "en"]) {
+    for (const slug of Object.keys(json("content/pages.json")[lang])) {
+      const html = read("dist/" + lang + "/" + slug + "/index.html");
+      assert.match(html, /href="\.\.\/\.\.\/reader\.css"/);
+      assert.doesNotMatch(html, /href="[^"]*\/style\.css"|<script src=/);
+    }
+  }
+});
