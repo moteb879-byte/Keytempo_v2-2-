@@ -3138,3 +3138,21 @@ html[dir="rtl"] #toggle-guide::after {
   .guide-meta { flex-wrap: wrap; }
   #toggle-guide { gap: 0.38rem; }
 }
+
+.mode-bar { grid-template-columns:repeat(5,minmax(0,1fr)); }
+#open-leaders, #rank-note, .rank-status { color:var(--accent); font-weight:700 }
+#leaders { width:min(36rem,95vw); padding:clamp(.85rem,3vw,1.5rem); max-height:88dvh; overflow:auto; overscroll-behavior:contain }
+#leaders .dialog-header { padding:0; position:static }
+#leaders p { color:var(--muted); line-height:1.65; font-size:.92rem; margin:.8rem 0 }
+#leaders #rank-privacy { font-size:.82rem }
+#rank-note { display:block; padding:.85rem; background:var(--guide); border-radius:.8rem; margin-bottom:.85rem }
+.rank-table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:clamp(.79rem,2.6vw,1rem) }
+.rank-table :is(td,th) { padding:.65rem .16rem; border-bottom:1px solid var(--line); text-align:center }
+.rank-table th { color:var(--muted); font-size:.9em }
+.rank-table td:nth-child(3) { font-weight:700 }
+.rank-table .is-mine { background:var(--guide); color:var(--accent) }
+.place { display:inline-grid; place-items:center; width:2em; height:2em; font-weight:700; border-radius:50% }
+.rank-table tbody tr:nth-child(-n+3) .place { color:#231e1a; background:#ffce69 }
+.rank-table tbody tr:nth-child(2) .place { background:#cedaea }
+.rank-table tbody tr:nth-child(3) .place { background:#eda978 }
+@media(max-width:760px) { .mode-bar button {flex-direction:column; font-size:clamp(.66rem,2.85vw,.8rem); padding-inline:0; gap:.24rem; overflow-wrap:anywhere} }

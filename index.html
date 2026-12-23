@@ -217,6 +217,9 @@
         <button id="open-race" data-mode="race" aria-haspopup="dialog" aria-pressed="false">
           <svg class="icon" aria-hidden="true"><use href="#i-trophy" /></svg><span data-i18n="challenges">Challenges</span>
         </button>
+        <button id="open-leaders" aria-haspopup="dialog" data-aria="leaders">
+          <svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg><span data-i18n="leaders">Leaders</span>
+        </button>
       </div>
       <div class="round-title">
         <div class="round-tools">
@@ -386,6 +389,14 @@
         <a data-page="contact" data-i18n="contact" href="en/contact/">Contact</a>
       </nav>
     </footer>
+    <dialog class="studio-dialog" id="leaders" aria-labelledby="rank-title">
+      <div class="dialog-header"><h2 id="rank-title"></h2><button id="rank-close" class="close" data-aria="close">×</button></div>
+      <p id="rank-rules"></p>
+      <strong id="rank-note" role="status"></strong>
+      <div class="transfer"><button id="rank-go" class="primary" data-i18n="rankGo">Compete</button><button id="rank-refresh" class="studio-button" data-i18n="rankRefresh">Refresh</button></div>
+      <p id="rank-privacy"></p>
+      <div id="rank-list"></div>
+    </dialog>
     <dialog class="studio-dialog" id="race-dialog" aria-labelledby="race-title">
       <template id="race-template">
         <div class="dialog-header">

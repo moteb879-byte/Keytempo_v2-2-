@@ -669,7 +669,7 @@
   function ensureWords(count, existing = null) {
     if (words.length >= count) return;
     const fragment = document.createDocumentFragment();
-    const wanted = Math.min(state.limit, Math.max(count, words.length + 48));
+    const wanted = Math.min(state.limit, Math.max(count, words.length + (compactGuide.matches ? 24 : 40)));
     while (words.length < wanted) {
       const { text, startsParagraph } = passageStream ? passageStream.next().value : { text: drawWord() };
       const glyphs = graphemes(text);
@@ -1098,7 +1098,9 @@
     if ($("clock").textContent !== stamp) $("clock").textContent = stamp;
     const lit = state.timed ? Math.ceil((ticks.length * remaining) / seconds) : 0;
     if (state.lit !== lit) {
-      ticks.forEach((tick, i) => tick.classList.toggle("spent", i >= lit));
+      const previous = state.lit < 0 ? (lit ? 0 : ticks.length) : state.lit;
+      for (let i = Math.min(previous, lit); i < Math.max(previous, lit); i++)
+        ticks[i].classList.toggle("spent", i >= lit);
       state.lit = lit;
     }
     const speed = digits(elapsed >= 1 ? wpm(elapsed) : 0),
@@ -1191,6 +1193,10 @@
     state.startedAt = performance.now();
     state.deadline = state.timed ? state.startedAt + seconds * 1000 : Infinity;
     wakeSound();
+    if (state.ranked) {
+      state.ticket=rankTicket();
+      state.accepted=state.ticket && rankRequest("start",state.ticket).catch(()=>false);
+    }
     setPhase("running");
     // Recompute from a monotonic deadline, including after throttling in a background tab.
     timerId = setInterval(() => {
@@ -1414,7 +1420,7 @@
       )
         $("next-text").hidden = true;
     }
-    ensureWords(state.passageWords?.length ?? 64, existing);
+    ensureWords(state.passageWords?.length ?? (race && race.topic !== "T" ? 64 : compactGuide.matches ? 36 : 52), existing);
     updateReadouts();
     jumpCaret = true;
     paint();
@@ -1534,6 +1540,7 @@
   // Pasting supplies a new practice prompt. It never counts as timed keystrokes.
   let pasteSelection;
   capture.addEventListener("paste", () => {
+    if (state.ranked) state.pasted=true;
     pasteSelection = [capture.selectionStart, capture.selectionEnd];
     setTimeout(() => {
       pasteSelection = null;
@@ -1630,6 +1637,7 @@
       $("workspace").inert ||
       drawer.open ||
       historyDialog.open ||
+      board.open ||
       raceDialog.open ||
       dialog.open ||
       event.isComposing ||
@@ -1744,6 +1752,9 @@
       "Personal scores on this device for these settings. Choose a score to race against it.",
       "أفضل نتائجك على هذا الجهاز بنفس الإعدادات. اضغط على نتيجة لتتحدّاها.",
     ],
+    leaders: ["Leaders","الصدارة"],
+    rankGo: ["Compete · 60 s","نافس · ٦٠ ثانية"],
+    rankRefresh: ["Refresh","تحديث"],
     raceTop: ["My top 3", "أرقامي"],
     numericStarter: ["Two and three digits", "أعداد من خانتين وثلاث"],
     numericExpert: ["Dates, prices and percentages", "تواريخ وأسعار ونسب مئوية"],
@@ -3279,12 +3290,114 @@
     copy.classList.add("primary");
     actions.append(
       copy,
-      action("raceAgain", () => reset(true)),
+      action("raceAgain", () => { const ranked=state.ranked; reset(true); state.ranked=ranked; if(ranked) $("mode-name").textContent=tr("leaders"); }),
       action("raceNext", () => startRace(nextEdition(race))),
       action("raceBoard", () => openRace("scores", race)),
     );
     result.replaceChildren(element("strong", "", title), actions);
     result.append($("race-invite"));
+    actions.append(action("leaders",()=>openLeaders()));
+    if(state.ranked) submitRank(state,result);
+  }
+
+  // A ranked run is opt-in. No text, key events, name or practice history leaves the page.
+  const board = $("leaders");
+  const rankText = (en, ar) => language === "ar" ? ar : en;
+  const rankKey = "keytempo.rank.v1";
+  let boardView = 0;
+  function rankTicket(create = false) {
+    try {
+      let id = localStorage.getItem(rankKey);
+      if (!id && create) {
+        id = crypto.randomUUID();
+        localStorage.setItem(rankKey, id);
+      }
+      return id;
+    } catch { return null; }
+  }
+  async function rankRequest(op, ticket, counts = {}) {
+    if (location.protocol === "file:") throw Error("Offline");
+    const requestScores = window.fetch.bind(window);
+    const response = await requestScores("https://ixdedhrjwacbongfeqtx.supabase.co/rest/v1/rpc/kt_rank", {
+      method: "POST", credentials:"omit", referrerPolicy:"no-referrer",
+      signal: AbortSignal.timeout(10000),
+      headers: {apikey: "sb_publishable_K8vTKMQhceCRkkyJ4WvzAQ_Ru_UkxG1", "Content-Type":"application/json"},
+      body: JSON.stringify({op,locale:language,ticket,...counts})
+    });
+    if (!response.ok) throw Error("Ranking unavailable");
+    return response.json();
+  }
+  function drawLeaders(rows) {
+    const list = $("rank-list");
+    list.replaceChildren();
+    const me = rows.find(row=>row.mine);
+    const name = row => rankText("Trainee ", "متدرّب ") + digits(row.tag);
+    $("rank-note").textContent = !rows.length ? rankText("No scores yet. Set the first record!","لا توجد نتائج بعد. سجّل أول رقم!") :
+      me ? rankText("Your best · #","أفضل نتيجة لك · المركز ") + digits(me.rank) + " · " + digits(me.wpm) + " " + tr("wpm") :
+      rankText("Fastest · ","الأسرع · ") + name(rows[0]) + " · " + digits(rows[0].wpm) + " " + tr("wpm");
+    if (!rows.length) return;
+    const table=element("table","rank-table");
+    const head=table.createTHead().insertRow();
+    for (const label of [rankText("Rank","المركز"),rankText("Trainee","المتدرّب"),tr("wpm"),rankText("Accuracy","الدقة")])
+      head.append(element("th","",label));
+    const body=table.createTBody();
+    for (const row of rows) {
+      const line=body.insertRow();
+      if(row.mine) line.className="is-mine";
+      line.insertCell().append(element("span","place",digits(row.rank)));
+      line.insertCell().textContent=name(row)+(row.mine ? rankText(" · You"," · أنت") : "");
+      line.insertCell().textContent=digits(row.wpm);
+      line.insertCell().textContent=percent(row.accuracy);
+    }
+    list.append(table);
+  }
+  async function openLeaders(saved) {
+    const view=++boardView;
+    $("rank-title").textContent=rankText("Fastest typists · English","أسرع الكتّاب · العربية");
+    $("rank-rules").textContent=rankText("Top 20 · Same passage for 60 seconds. Aim for at least 95% accuracy. Ties go to higher accuracy, then the earlier score.","أفضل ٢٠ متدرّبًا · نص موحّد لمدة دقيقة ودقة ٩٥٪ على الأقل. عند تساوي السرعة تتقدم الدقة الأعلى ثم النتيجة الأسبق.");
+    $("rank-privacy").textContent=rankText("Optional. Supabase receives a random browser ID, language and totals. Your best speed and accuracy appear under a number. Clearing browser data resets your ID, not the public score.","المشاركة اختيارية. نرسل إلى Supabase معرّفًا عشوائيًا للمتصفح واللغة وإجماليات المحاولة. تظهر أفضل سرعة ودقة برقم مستعار. مسح بيانات المتصفح يفصلك عن النتيجة المنشورة ولا يحذفها.");
+    $("rank-list").replaceChildren();
+    $("rank-note").textContent=rankText("Loading…","جارٍ التحميل…");
+    if(!board.open) board.showModal();
+    board.scrollTop=0;
+    try {
+      const rows=saved || await rankRequest("board",rankTicket());
+      if(view===boardView) drawLeaders(rows);
+    } catch {
+      if(view===boardView) $("rank-note").textContent=rankText("Could not load scores. Refresh to retry.","تعذّر تحميل الترتيب. اضغط تحديث للمحاولة مجددًا.");
+    }
+  }
+  $("open-leaders").onclick=$("rank-refresh").onclick=()=>openLeaders();
+  $("rank-close").onclick=()=>board.close();
+  $("rank-go").onclick=()=>{
+    if(!rankTicket(true)){
+      $("rank-note").textContent=rankText("Allow browser storage to compete.","فعّل التخزين في المتصفح للمشاركة.");
+      return;
+    }
+    board.close();
+    withLibrary(()=>{
+      startRace(Tempo.parseChallenge(editionCode("T",1,60,2026)));
+      state.ranked=true;
+      $("mode-name").textContent=tr("leaders");
+    });
+  };
+  async function submitRank(run, result) {
+    const message=element("p","rank-status",rankText("Saving score…","جارٍ تسجيل النتيجة…"));
+    message.setAttribute("role","status");
+    result.prepend(message);
+    const {retained:kept,correct:hits,incorrect:misses}=run;
+    if (kept<5 || kept>1250 || hits*100<(hits+misses)*95 || run.batch<5 || run.pasted) {
+      message.textContent=rankText("Unranked. Type at least five characters without pasting and reach 95% accuracy.","لم تدخل الترتيب. اكتب خمسة أحرف على الأقل دون لصق وبدقة ٩٥٪ أو أكثر.");
+      return;
+    }
+    try {
+      if(!await run.accepted || state!==run) throw Error("Expired");
+      const rows=await rankRequest("finish",run.ticket,{kept,hits,misses});
+      const me=rows.find(row=>row.mine);
+      message.textContent=rankText("Your rank · #","مركزك · ")+digits(me.rank)+" · "+digits(me.wpm)+" "+tr("wpm")+" · "+percent(me.accuracy);
+    } catch {
+      message.textContent=rankText("Score not confirmed. Try a new ranked round.","تعذّر تأكيد تسجيل النتيجة. جرّب جولة صدارة جديدة.");
+    }
   }
 
   let periodDays = 7;
