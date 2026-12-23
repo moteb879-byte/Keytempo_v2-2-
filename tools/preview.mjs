@@ -31,7 +31,7 @@ if (
   !trainer.includes(rows.ar[0].id)
 )
   throw Error("Check the offline trainer adapter");
-for (const asset of ["style.css", "reader.css", "core.js", "settings.js"]) write(asset, read(asset));
+for (const asset of ["style.css", "reader.css", "core.js", "settings.js", "leaders.js"]) write(asset, read(asset));
 write("script.js", trainer);
 const paths = [...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 for (const path of paths) {
@@ -85,7 +85,7 @@ if (!inline.includes("review-passages-") || inline.includes(rows.ar[0].id))
   throw Error("Portable catalog adapter did not isolate the data");
 const { code } = await minify(inline, { ecma: 2020, compress: { passes: 2 } });
 if (!code) throw Error("Empty portable trainer");
-const runtime = [read("core.js"), read("settings.js"), code].join("\n;\n");
+const runtime = [read("core.js"), read("settings.js"), read("leaders.js"), code].join("\n;\n");
 if (/<\/script/i.test(runtime)) throw Error("Unsafe inline script terminator");
 const entry = readFileSync(join(dir, "index.html"), "utf8")
   .replace(/<script src="(?:core|script)\.js" defer><\/script>/g, "")

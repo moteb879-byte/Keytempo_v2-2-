@@ -173,6 +173,7 @@ for (const file of [
   "core.js",
   "script.js",
   "settings.js",
+  "leaders.js",
   "share.png",
   "manifest.webmanifest",
   "icon-192.png",
