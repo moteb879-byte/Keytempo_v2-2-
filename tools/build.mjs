@@ -38,6 +38,62 @@ const write = (path, body) => {
 };
 const pages = JSON.parse(read("content/pages.json"));
 
+// The small deferred scoring bundle runs before the trainer. Paint the real starter
+// during a slow download, leaving input inert until the trainer binds its handlers.
+function showStarter() {
+  if (typeof document === "undefined" || location.protocol === "file:") return;
+  const get = id => document.getElementById(id);
+  const data = get("starter-passages");
+  if (!data || !get("workspace") || document.body.dataset.phase) return;
+  const params = new URLSearchParams(location.search);
+  if (params.has("mode") || params.has("challenge") || params.has("picker") || location.hash.includes("challenge=")) return;
+  let lang = params.get("lang");
+  if (lang !== "ar" && lang !== "en") {
+    try { lang = JSON.parse(localStorage.getItem("keytempo.language")); } catch { lang = "en"; }
+  }
+  if (lang === "ar") {
+    const row = JSON.parse(data.textContent).ar;
+    document.documentElement.lang = "ar";
+    document.documentElement.dir = "rtl";
+    const labels = {
+      lessons:"الدروس", articles:"المقالات", restart:"إعادة البدء", progress:"التقدم",
+      darkSlate:"أردوازي داكن", retroTerminal:"شاشة طرفية قديمة", lightPaper:"ورق فاتح",
+      setup:"إعدادات التدريب", library:"مكتبة النصوص", quickTest:"اختبار السرعة",
+      today:"تحدي اليوم", dailyShort:"تحدي اليوم", challenges:"التحديات", leaders:"الصدارة",
+      nextText:"النص التالي", wpm:"كلمة/د", accuracy:"الدقة", keyGuide:"دليل المفاتيح", nextKey:"المفتاح التالي",
+      guide:"دليل الاختبار", toRestart:"لإعادة البدء", trainer:"تدريب", faq:"الأسئلة الشائعة",
+      about:"عن المنصة", privacy:"الخصوصية", terms:"الشروط", contact:"التواصل"
+    };
+    for (const el of document.querySelectorAll("[data-i18n]")) {
+      const label = labels[el.dataset.i18n];
+      if (label) el.textContent = label;
+    }
+    for (const link of document.querySelectorAll("[data-page]")) link.href = "ar/" + link.dataset.page + "/";
+    for (const el of document.querySelectorAll("[data-lang]")) el.setAttribute("aria-pressed",String(el.dataset.lang==="ar"));
+    get("page-heading").textContent = "استوديو الكتابة";
+    get("description").textContent = matchMedia("(pointer: fine)").matches ? "يبدأ الوقت مع أول حرف." : "المس النص واكتب أول حرف للبدء.";
+    get("mode-name").textContent = row.title;
+    get("status-text").textContent = "جاهز";
+    get("clock").textContent = "٠ ث";
+    get("live-wpm").textContent = "٠";
+    get("passage-info").textContent = "متقدم · " + row.wordCount.toLocaleString("ar-SA-u-nu-arab") + " كلمة";
+    get("next-key").textContent = row.text[0];
+    const track = get("word-track");
+    track.lang = "ar";
+    track.dir = "rtl";
+    track.replaceChildren();
+    for (const word of row.text.split(" ")) {
+      const span = document.createElement("span");
+      span.className = track.firstChild ? "word" : "word current";
+      span.dir = "auto";
+      span.textContent = word;
+      if (track.firstChild) track.append(" ");
+      track.append(span);
+    }
+  }
+  document.body.classList.add("starter-visible");
+}
+
 const urls = [];
 // The two starting prompts are generated from the canonical rows, never a duplicate source.
 const starters = Object.fromEntries(
@@ -189,10 +245,12 @@ for (const file of [
       .replace(/\s*([{};,])\s*/g, "$1")
       .replace(/([;{][\w-]+:) +/g, "$1")
       .replace(/;}/g, "}");
-    write(file, css);
+    write(file, file === "style.css" ? css +
+      "body.starter-visible:not([data-phase])>:is(.topbar,.workspace,.site-footer){display:revert}body.starter-visible:not([data-phase])>.boot{inset:auto 0 1rem;z-index:5}body.starter-visible>.boot strong{display:none}body.starter-visible>.boot{pointer-events:none}body.starter-visible>.boot a{pointer-events:auto}" : css);
   } else if (file.endsWith(".js")) {
     // Only compress production assets. Keep the original sources readable for local review.
-    const { code } = await minify(read(file), {
+    const source = file === "core.js" ? read(file) + "\n;(" + showStarter.toString() + ")();" : read(file);
+    const { code } = await minify(source, {
       ecma: 2020,
       compress: { passes: 2 },
       mangle: true,
