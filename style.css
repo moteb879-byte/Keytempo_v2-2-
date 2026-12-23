@@ -1924,6 +1924,12 @@ nav a:hover {
   box-shadow: 0 0.5rem 3rem #0004;
   text-align: center;
 }
+.load:has(#load-message:not([hidden])):has(#retry[hidden]) {
+  top: auto;
+  bottom: 1rem;
+  padding: .6rem;
+  pointer-events: none;
+}
 #notice:not(:empty) {
   text-align: center;
   padding: 1rem;
@@ -3156,3 +3162,17 @@ html[dir="rtl"] #toggle-guide::after {
 .rank-table tbody tr:nth-child(2) .place { background:#cedaea }
 .rank-table tbody tr:nth-child(3) .place { background:#eda978 }
 @media(max-width:760px) { .mode-bar button {flex-direction:column; font-size:clamp(.66rem,2.85vw,.8rem); padding-inline:0; gap:.24rem; overflow-wrap:anywhere} }
+
+/* Keep the trainer out of the layout until the initial language is applied.
+   Preserve the no-script page and leave network retries outside the trainer. */
+.boot { display:none }
+@media (scripting: enabled) {
+  body:not([data-phase]) > :is(.topbar, .workspace, .site-footer, .skip) { display:none }
+  body:not([data-phase]) > .boot {
+    display:flex; flex-wrap:wrap; justify-content:center; gap:1rem;
+    position:fixed; inset:38% 0 auto; text-align:center;
+  }
+  .boot strong { width:100%; font:700 1.6rem var(--mono); color:var(--accent) }
+  .boot a { color:inherit; animation:offer-reload 0s 5s backwards }
+}
+@keyframes offer-reload { from {visibility:hidden} to {visibility:visible} }

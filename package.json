@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node tools/server.mjs",
     "build": "node tools/build.mjs",
-    "check": "eslint script.js settings.js core.js *.mjs content/*.mjs tools tests && tsc --allowJs --checkJs --noEmit --target ES2022 --skipLibCheck core.js",
+    "check": "eslint script.js leaders.js settings.js core.js *.mjs content/*.mjs tools tests && tsc --allowJs --checkJs --noEmit --target ES2022 --skipLibCheck core.js",
     "test": "node --test tests/*.test.mjs",
     "e2e": "playwright test",
     "audit:page": "node tools/audit.mjs",
