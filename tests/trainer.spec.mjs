@@ -284,3 +284,87 @@ test("quick timer, Arabic search, clear and passage navigation", async ({ page }
   await expect(duration).toBeHidden();
   await expect(text).toHaveText(/^أحب/);
 });
+
+test("ranked restart retains opt-in, starts a new attempt and exits on practice", async ({page})=>{
+  const calls=[];
+  await page.route("https://*.supabase.co/**", async route=>{
+    const {op}=route.request().postDataJSON();
+    calls.push(op);
+    await route.fulfill({json: op==="start"?true:op==="finish"?[{mine:true,rank:1,tag:1,wpm:3,accuracy:100}]:[],headers:{"access-control-allow-origin":"*"}});
+  });
+  await page.clock.install();
+  await page.goto("/?lang=ar");
+  await page.click("#open-leaders");
+  await page.click("#rank-go");
+  await expect(page.locator("#mode-name")).toHaveText("الصدارة");
+  const text=await page.locator("#word-track").textContent();
+  await page.focus("#capture");
+  await page.keyboard.insertText(text[0]);
+  await expect.poll(()=>calls.filter(x=>x==="start").length).toBe(1);
+  await page.clock.fastForward(5000);
+  await page.click("#restart");
+  await expect(page.locator("#mode-name")).toHaveText("الصدارة");
+  await page.focus("#capture");
+  for(const c of text.slice(0,15))await page.keyboard.insertText(c);
+  await page.clock.fastForward(4100);
+  await expect.poll(()=>calls.filter(x=>x==="start").length).toBe(2);
+  await page.clock.fastForward(56500);
+  await expect(page.locator(".rank-status")).toContainText("مركزك");
+  await page.click("#try-again");
+  await expect(page.locator("#mode-name")).toHaveText("الصدارة");
+  await page.click("#quick-test");
+  await expect(page.locator("#quick-test")).toHaveAttribute("aria-pressed","true");
+  await page.focus("#capture");
+  await page.keyboard.insertText("a");
+  expect(calls.filter(x=>x==="start")).toHaveLength(2);
+});
+
+test("a late daily catalog cannot replace an already loaded speed test",async({page})=>{
+  await page.goto("/?lang=en&mode=timed");
+  await expect(page.locator("#quick-test")).toHaveAttribute("aria-pressed","true");
+  let release;
+  const held=new Promise(resolve=>{release=resolve});
+  await page.route("**/library/en.json",async route=>{await held;await route.continue()});
+  const requested=page.waitForRequest("**/library/en.json");
+  await page.click("#daily");
+  await requested;
+  const loaded=page.waitForResponse("**/library/en.json");
+  await page.click("#quick-test");
+  const loading=await page.locator("#load-message").isVisible();
+  release();
+  await (await loaded).finished();
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
+  await expect(page.locator("#quick-test")).toHaveAttribute("aria-pressed","true",{timeout:1200});
+  expect(loading).toBe(false);
+});
+
+test("Arabic startup never paints the English trainer while scripts are delayed",async({page})=>{
+  let release;
+  const held=new Promise(resolve=>{release=resolve});
+  await page.route("**/script.js",async route=>{await held;await route.continue()});
+  await page.goto("/?lang=ar",{waitUntil:"commit"});
+  await page.locator("#page-heading").waitFor({state:"attached"});
+  const english=await page.locator("#page-heading").isVisible() && await page.locator("#page-heading").textContent()==="Typing studio";
+  release();
+  await expect(page.locator("#workspace")).not.toHaveAttribute("inert","");
+  await expect(page.locator("html")).toHaveAttribute("dir","rtl");
+  await expect(page.locator("#page-heading")).toBeVisible();
+  expect(english).toBe(false);
+});
+
+test("leaderboard code loads only on demand and recovers from a failed download", async({page})=>{
+  let downloads=0;
+  await page.route("**/leaders.js",route=>++downloads===1?route.abort():route.continue());
+  await page.route("https://*.supabase.co/**",route=>route.fulfill({json:[],headers:{"access-control-allow-origin":"*"}}));
+  await page.goto("/");
+  await expect(page.locator("#workspace:not([inert])")).toBeVisible();
+  expect(downloads).toBe(0);
+  await page.click("#open-leaders");
+  await expect(page.locator("#retry")).toBeVisible();
+  await page.click("#retry");
+  await expect(page.locator("#rank-note")).toContainText("No scores");
+  await page.click("#rank-close");
+  await page.click("#open-leaders");
+  await expect(page.locator("#rank-note")).toContainText("No scores");
+  expect(downloads).toBe(2);
+});
