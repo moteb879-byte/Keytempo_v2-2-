@@ -297,10 +297,10 @@ body.reader {
   border-radius: 0.9rem;
   text-decoration: none;
 }
-/* Render sample text card by card as it approaches the viewport. */
-.reader .samples section {
+/* Keep link titles rendered and discoverable even when WebKit skips offscreen text. */
+.reader .samples section p {
   content-visibility: auto;
-  contain-intrinsic-block-size: auto 11rem;
+  contain-intrinsic-block-size: auto 5rem;
 }
 .reader .more {
   content-visibility: auto;

@@ -1,3 +1,4 @@
+import { adaptTrainer } from "./offline.mjs";
 // Optional file:// review copy. Keep this tree separate from the HTTP distribution.
 import { minify } from "terser";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -12,25 +13,7 @@ function write(name, data) {
 const rows = Object.fromEntries(
   ["ar", "en"].map((lang) => [lang, JSON.parse(read("library/" + lang + ".json"))]),
 );
-// Adapt the uncompressed source before bundling. The HTTP distribution is minified.
-const trainer = readFileSync("script.js", "utf8")
-  .replace(
-    /const response = await fetch\("library\/"[\s\S]+?const rows = await response.json\(\);/,
-    () => "const rows = " + JSON.stringify(rows) + "[lang];",
-  )
-  .replace(
-    /  const pendingSpeed = new Map\(\);[\s\S]+?\n  }\n  \/\/ Keep normal actions/,
-    "  const ensureSpeed = ensureLibrary;\n  // Keep normal actions",
-  )
-  .replace('a.dataset.page + "/"', 'a.dataset.page + "/index.html"')
-  .replace('let preferred = "en";', 'let preferred = "ar";');
-if (
-  trainer.includes("fetch(") ||
-  !trainer.includes("const ensureSpeed = ensureLibrary;") ||
-  !trainer.includes('a.dataset.page + "/index.html"') ||
-  !trainer.includes(rows.ar[0].id)
-)
-  throw Error("Check the offline trainer adapter");
+const trainer = adaptTrainer(readFileSync("script.js", "utf8"), rows);
 for (const asset of ["style.css", "reader.css", "core.js", "settings.js", "leaders.js"]) write(asset, read(asset));
 write("script.js", trainer);
 const paths = [...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]).pathname);

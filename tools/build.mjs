@@ -45,6 +45,14 @@ function showStarter() {
   const get = id => document.getElementById(id);
   const data = get("starter-passages");
   if (!data || !get("workspace") || document.body.dataset.phase) return;
+  // Apply only known themes before exposing the starter on slow connections.
+  try {
+    const theme = JSON.parse(localStorage.getItem("keytempo.settings.v2"))?.theme;
+    if (theme === "paper" || theme === "terminal") {
+      document.documentElement.dataset.theme = theme;
+      get("theme-select").value = theme;
+    }
+  } catch { /* Storage may be restricted. Keep the default theme. */ }
   const params = new URLSearchParams(location.search);
   if (params.has("mode") || params.has("challenge") || params.has("picker") || location.hash.includes("challenge=")) return;
   let lang = params.get("lang");
@@ -81,15 +89,17 @@ function showStarter() {
     const track = get("word-track");
     track.lang = "ar";
     track.dir = "rtl";
-    track.replaceChildren();
+    const fragment = document.createDocumentFragment();
     for (const word of row.text.split(" ")) {
       const span = document.createElement("span");
-      span.className = track.firstChild ? "word" : "word current";
+      span.className = fragment.firstChild ? "word" : "word current";
+      if (word.length > 12) span.classList.add("long-token");
       span.dir = "auto";
       span.textContent = word;
-      if (track.firstChild) track.append(" ");
-      track.append(span);
+      if (fragment.firstChild) fragment.append(" ");
+      fragment.append(span);
     }
+    track.replaceChildren(fragment);
   }
   document.body.classList.add("starter-visible");
 }
@@ -245,8 +255,7 @@ for (const file of [
       .replace(/\s*([{};,])\s*/g, "$1")
       .replace(/([;{][\w-]+:) +/g, "$1")
       .replace(/;}/g, "}");
-    write(file, file === "style.css" ? css +
-      "body.starter-visible:not([data-phase])>:is(.topbar,.workspace,.site-footer){display:revert}body.starter-visible:not([data-phase])>.boot{inset:auto 0 1rem;z-index:5}body.starter-visible>.boot strong{display:none}body.starter-visible>.boot{pointer-events:none}body.starter-visible>.boot a{pointer-events:auto}" : css);
+    write(file, css);
   } else if (file.endsWith(".js")) {
     // Only compress production assets. Keep the original sources readable for local review.
     const source = file === "core.js" ? read(file) + "\n;(" + showStarter.toString() + ")();" : read(file);

@@ -448,6 +448,28 @@ test("level advancement, clean best, batch vs incremental scoring and correction
   assert.equal(app.rows().at(-1).accuracy, 90);
 });
 
+test("deleting hits, misses, boundaries and Arabic digits preserves net speed and historical accuracy", async (t) => {
+  for (const [lang, text] of [["en", "red pen"], ["ar", "ورد ٣٤٥"]]) {
+    const app = setup(t, {}, "?lang=" + lang);
+    await wait();
+    custom(app, text);
+    const prefix = text.slice(0, 3);
+    app.input(prefix);
+    app.input(prefix + " ");
+    app.input(prefix);
+    app.input(prefix + " ");
+    app.input(text.slice(0, 5));
+    app.input(prefix + " ");
+    app.input(prefix + " x");
+    app.input(prefix + " ");
+    app.time(12000);
+    app.input(text);
+    await wait();
+    assert.equal(app.rows()[0].wpm, text.length);
+    assert.equal(app.rows()[0].accuracy, 90);
+  }
+});
+
 test("keyboard sound synthesis, persistence and muted operation with a synthetic audio sink", async (t) => {
   const { w, click, input, el, starts } = setup(t);
   await wait();
@@ -489,6 +511,12 @@ test("status labels, focusable buttons, three themes, and all training choices r
     for (const mode of ["timed", "count", "row", "hand", "dailyWarm", "burst", "readyTexts"]) {
       click("open-training");
       select("opt-format", mode);
+      const form = el("training-form");
+      for (const label of form.querySelectorAll("legend, .field > span, option")) {
+        assert.ok(label.textContent.trim() && !/undefined|NaN/.test(label.textContent), label.outerHTML);
+      }
+      const size = el("opt-size").closest("label").querySelector("span");
+      assert.equal(size.textContent, lang === "ar" ? "حجم نص التدريب" : "Prompt size");
       submit();
       assert.ok(el("word-track").textContent);
       assert.ok(el("mode-name").textContent);

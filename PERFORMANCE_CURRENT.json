@@ -1,0 +1,1657 @@
+{
+  "phase": "verified",
+  "version": "13.8.0",
+  "units": "ms unless bytes, counts, scores, CLS or CDP durations (seconds). frame = input to second rAF, not INP",
+  "lighthouse": {
+    "mobile-ar": {
+      "performance": {
+        "n": 5,
+        "min": 99,
+        "median": 99,
+        "max": 100
+      },
+      "accessibility": {
+        "n": 5,
+        "min": 100,
+        "median": 100,
+        "max": 100
+      },
+      "best-practices": {
+        "n": 5,
+        "min": 100,
+        "median": 100,
+        "max": 100
+      },
+      "seo": {
+        "n": 5,
+        "min": 100,
+        "median": 100,
+        "max": 100
+      },
+      "FCP": {
+        "n": 5,
+        "min": 751.7483,
+        "median": 752.812,
+        "max": 760.9237
+      },
+      "LCP": {
+        "n": 5,
+        "min": 751.7483,
+        "median": 760.9237,
+        "max": 1437.812
+      },
+      "TBT": {
+        "n": 5,
+        "min": 0,
+        "median": 94,
+        "max": 133
+      },
+      "CLS": {
+        "n": 5,
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "SI": {
+        "n": 5,
+        "min": 751.7483,
+        "median": 752.812,
+        "max": 760.9237
+      },
+      "main": {
+        "n": 5,
+        "min": 411.2,
+        "median": 517.28,
+        "max": 818.428
+      },
+      "JS": {
+        "n": 5,
+        "min": 6.3,
+        "median": 9.564,
+        "max": 171.924
+      },
+      "styleLayout": {
+        "n": 5,
+        "min": 207.092,
+        "median": 261.14,
+        "max": 355.524
+      },
+      "scriptEvaluation": {
+        "n": 5,
+        "min": 65.956,
+        "median": 75.948,
+        "max": 155.532
+      },
+      "paintCompositeRender": {
+        "n": 5,
+        "min": 8.98,
+        "median": 13.184,
+        "max": 16.944
+      },
+      "requests": {
+        "n": 5,
+        "min": 4,
+        "median": 4,
+        "max": 4
+      },
+      "bytes": {
+        "n": 5,
+        "min": 56306,
+        "median": 56306,
+        "max": 56306
+      },
+      "longTasks": {
+        "n": 5,
+        "min": 1,
+        "median": 1,
+        "max": 5
+      },
+      "benchmark": {
+        "n": 5,
+        "min": 2632,
+        "median": 2976,
+        "max": 3306.5
+      }
+    },
+    "mobile-en": {
+      "performance": {
+        "n": 5,
+        "min": 99,
+        "median": 100,
+        "max": 100
+      },
+      "accessibility": {
+        "n": 5,
+        "min": 100,
+        "median": 100,
+        "max": 100
+      },
+      "best-practices": {
+        "n": 5,
+        "min": 100,
+        "median": 100,
+        "max": 100
+      },
+      "seo": {
+        "n": 5,
+        "min": 100,
+        "median": 100,
+        "max": 100
+      },
+      "FCP": {
+        "n": 5,
+        "min": 752.1783,
+        "median": 752.8642,
+        "max": 755.1054
+      },
+      "LCP": {
+        "n": 5,
+        "min": 752.8642,
+        "median": 1358.6853,
+        "max": 1396.3861
+      },
+      "TBT": {
+        "n": 5,
+        "min": 0,
+        "median": 66.4473,
+        "max": 143
+      },
+      "CLS": {
+        "n": 5,
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "SI": {
+        "n": 5,
+        "min": 752.1783,
+        "median": 752.8642,
+        "max": 755.1054
+      },
+      "main": {
+        "n": 5,
+        "min": 529.272,
+        "median": 601.256,
+        "max": 797.544
+      },
+      "JS": {
+        "n": 5,
+        "min": 6.748,
+        "median": 62.236,
+        "max": 71.672
+      },
+      "styleLayout": {
+        "n": 5,
+        "min": 248.744,
+        "median": 336.736,
+        "max": 479.232
+      },
+      "scriptEvaluation": {
+        "n": 5,
+        "min": 40.572,
+        "median": 53.076,
+        "max": 66.692
+      },
+      "paintCompositeRender": {
+        "n": 5,
+        "min": 8.32,
+        "median": 18.316,
+        "max": 19.804
+      },
+      "requests": {
+        "n": 5,
+        "min": 4,
+        "median": 4,
+        "max": 4
+      },
+      "bytes": {
+        "n": 5,
+        "min": 56306,
+        "median": 56306,
+        "max": 56306
+      },
+      "longTasks": {
+        "n": 5,
+        "min": 1,
+        "median": 2,
+        "max": 3
+      },
+      "benchmark": {
+        "n": 5,
+        "min": 2408.5,
+        "median": 2646.5,
+        "max": 3301
+      }
+    },
+    "desktop-ar": {
+      "performance": {
+        "n": 5,
+        "min": 100,
+        "median": 100,
+        "max": 100
+      },
+      "accessibility": {
+        "n": 5,
+        "min": 100,
+        "median": 100,
+        "max": 100
+      },
+      "best-practices": {
+        "n": 5,
+        "min": 100,
+        "median": 100,
+        "max": 100
+      },
+      "seo": {
+        "n": 5,
+        "min": 100,
+        "median": 100,
+        "max": 100
+      },
+      "FCP": {
+        "n": 5,
+        "min": 202.1856,
+        "median": 255.0822,
+        "max": 257.8174
+      },
+      "LCP": {
+        "n": 5,
+        "min": 313.859,
+        "median": 316.3253,
+        "max": 332.8174
+      },
+      "TBT": {
+        "n": 5,
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "CLS": {
+        "n": 5,
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "SI": {
+        "n": 5,
+        "min": 223.4051,
+        "median": 255.0822,
+        "max": 257.8174
+      },
+      "main": {
+        "n": 5,
+        "min": 155.188,
+        "median": 160.477,
+        "max": 222.548
+      },
+      "JS": {
+        "n": 5,
+        "min": 1.79,
+        "median": 2.147,
+        "max": 3.871
+      },
+      "styleLayout": {
+        "n": 5,
+        "min": 69.949,
+        "median": 75.193,
+        "max": 115.299
+      },
+      "scriptEvaluation": {
+        "n": 5,
+        "min": 21.573,
+        "median": 24.15,
+        "max": 30.722
+      },
+      "paintCompositeRender": {
+        "n": 5,
+        "min": 9.585,
+        "median": 11.544,
+        "max": 12.318
+      },
+      "requests": {
+        "n": 5,
+        "min": 4,
+        "median": 4,
+        "max": 4
+      },
+      "bytes": {
+        "n": 5,
+        "min": 56306,
+        "median": 56306,
+        "max": 56306
+      },
+      "longTasks": {
+        "n": 5,
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "benchmark": {
+        "n": 5,
+        "min": 2890,
+        "median": 3203,
+        "max": 3263
+      }
+    },
+    "desktop-en": {
+      "performance": {
+        "n": 5,
+        "min": 100,
+        "median": 100,
+        "max": 100
+      },
+      "accessibility": {
+        "n": 5,
+        "min": 100,
+        "median": 100,
+        "max": 100
+      },
+      "best-practices": {
+        "n": 5,
+        "min": 100,
+        "median": 100,
+        "max": 100
+      },
+      "seo": {
+        "n": 5,
+        "min": 100,
+        "median": 100,
+        "max": 100
+      },
+      "FCP": {
+        "n": 5,
+        "min": 200.617,
+        "median": 201.944,
+        "max": 202.259
+      },
+      "LCP": {
+        "n": 5,
+        "min": 312.617,
+        "median": 324.1991,
+        "max": 352.259
+      },
+      "TBT": {
+        "n": 5,
+        "min": 0,
+        "median": 0,
+        "max": 5
+      },
+      "CLS": {
+        "n": 5,
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "SI": {
+        "n": 5,
+        "min": 204.5027,
+        "median": 229.3444,
+        "max": 256.2331
+      },
+      "main": {
+        "n": 5,
+        "min": 128.192,
+        "median": 176.95,
+        "max": 203
+      },
+      "JS": {
+        "n": 5,
+        "min": 2.314,
+        "median": 2.99,
+        "max": 3.083
+      },
+      "styleLayout": {
+        "n": 5,
+        "min": 71.019,
+        "median": 95.582,
+        "max": 111.789
+      },
+      "scriptEvaluation": {
+        "n": 5,
+        "min": 11.339,
+        "median": 13.523,
+        "max": 24.301
+      },
+      "paintCompositeRender": {
+        "n": 5,
+        "min": 8.572,
+        "median": 10.492,
+        "max": 12.015
+      },
+      "requests": {
+        "n": 5,
+        "min": 4,
+        "median": 4,
+        "max": 4
+      },
+      "bytes": {
+        "n": 5,
+        "min": 56306,
+        "median": 56306,
+        "max": 56306
+      },
+      "longTasks": {
+        "n": 5,
+        "min": 0,
+        "median": 0,
+        "max": 1
+      },
+      "benchmark": {
+        "n": 5,
+        "min": 2633.5,
+        "median": 3060.5,
+        "max": 3436.5
+      }
+    }
+  },
+  "typing": [
+    {
+      "lang": "ar",
+      "count": 50,
+      "errors": [],
+      "heap": 10000000,
+      "delete": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.25,
+          "max": 0.4
+        },
+        "frame": {
+          "n": 10,
+          "min": 27.6,
+          "median": 34.3,
+          "max": 40
+        }
+      },
+      "append": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.2,
+          "max": 0.4
+        },
+        "frame": {
+          "n": 10,
+          "min": 26.1,
+          "median": 32.25,
+          "max": 37.6
+        }
+      },
+      "digit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.3,
+          "max": 0.4
+        },
+        "frame": {
+          "n": 10,
+          "min": 27,
+          "median": 32.75,
+          "max": 39.5
+        }
+      },
+      "deleteDigit": {
+        "handler": {
+          "n": 10,
+          "min": 0,
+          "median": 0.3,
+          "max": 0.5
+        },
+        "frame": {
+          "n": 10,
+          "min": 26.5,
+          "median": 32.75,
+          "max": 40.8
+        }
+      }
+    },
+    {
+      "lang": "ar",
+      "count": 100,
+      "errors": [],
+      "heap": 10000000,
+      "delete": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.3,
+          "max": 0.4
+        },
+        "frame": {
+          "n": 10,
+          "min": 23.3,
+          "median": 33.15,
+          "max": 34.5
+        }
+      },
+      "append": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.3,
+          "max": 0.7
+        },
+        "frame": {
+          "n": 10,
+          "min": 32.3,
+          "median": 32.85,
+          "max": 41.8
+        }
+      },
+      "digit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.25,
+          "max": 0.7
+        },
+        "frame": {
+          "n": 10,
+          "min": 30.2,
+          "median": 33.15,
+          "max": 40.6
+        }
+      },
+      "deleteDigit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.2,
+          "max": 0.5
+        },
+        "frame": {
+          "n": 10,
+          "min": 30.4,
+          "median": 33.05,
+          "max": 34.8
+        }
+      }
+    },
+    {
+      "lang": "ar",
+      "count": 250,
+      "errors": [],
+      "heap": 10000000,
+      "delete": {
+        "handler": {
+          "n": 10,
+          "min": 0.2,
+          "median": 0.2,
+          "max": 0.5
+        },
+        "frame": {
+          "n": 10,
+          "min": 32.4,
+          "median": 32.85,
+          "max": 56.8
+        }
+      },
+      "append": {
+        "handler": {
+          "n": 10,
+          "min": 0.2,
+          "median": 0.3,
+          "max": 0.5
+        },
+        "frame": {
+          "n": 10,
+          "min": 31,
+          "median": 32.8,
+          "max": 33.4
+        }
+      },
+      "digit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.3,
+          "max": 0.4
+        },
+        "frame": {
+          "n": 10,
+          "min": 32.4,
+          "median": 32.95,
+          "max": 46.1
+        }
+      },
+      "deleteDigit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.2,
+          "max": 0.4
+        },
+        "frame": {
+          "n": 10,
+          "min": 18.2,
+          "median": 32.8,
+          "max": 33.5
+        }
+      }
+    },
+    {
+      "lang": "ar",
+      "count": 500,
+      "errors": [],
+      "heap": 10000000,
+      "delete": {
+        "handler": {
+          "n": 10,
+          "min": 0.2,
+          "median": 0.3,
+          "max": 0.6
+        },
+        "frame": {
+          "n": 10,
+          "min": 31.3,
+          "median": 34,
+          "max": 42
+        }
+      },
+      "append": {
+        "handler": {
+          "n": 10,
+          "min": 0.2,
+          "median": 0.4,
+          "max": 0.8
+        },
+        "frame": {
+          "n": 10,
+          "min": 27.9,
+          "median": 32.4,
+          "max": 41.6
+        }
+      },
+      "digit": {
+        "handler": {
+          "n": 10,
+          "min": 0.2,
+          "median": 0.35,
+          "max": 0.7
+        },
+        "frame": {
+          "n": 10,
+          "min": 24.7,
+          "median": 33.65,
+          "max": 39
+        }
+      },
+      "deleteDigit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.3,
+          "max": 0.7
+        },
+        "frame": {
+          "n": 10,
+          "min": 30.4,
+          "median": 32.65,
+          "max": 36.6
+        }
+      }
+    },
+    {
+      "lang": "ar",
+      "count": 1000,
+      "errors": [],
+      "heap": 10000000,
+      "delete": {
+        "handler": {
+          "n": 10,
+          "min": 0,
+          "median": 0.15,
+          "max": 0.4
+        },
+        "frame": {
+          "n": 10,
+          "min": 27.6,
+          "median": 32.65,
+          "max": 40.9
+        }
+      },
+      "append": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.35,
+          "max": 0.5
+        },
+        "frame": {
+          "n": 10,
+          "min": 31.8,
+          "median": 32.5,
+          "max": 34.3
+        }
+      },
+      "digit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.35,
+          "max": 0.6
+        },
+        "frame": {
+          "n": 10,
+          "min": 32.1,
+          "median": 32.45,
+          "max": 33.6
+        }
+      },
+      "deleteDigit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.3,
+          "max": 0.5
+        },
+        "frame": {
+          "n": 10,
+          "min": 31.8,
+          "median": 32.9,
+          "max": 54.1
+        }
+      }
+    },
+    {
+      "lang": "ar",
+      "count": 2000,
+      "errors": [],
+      "heap": 10000000,
+      "delete": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.45,
+          "max": 0.9
+        },
+        "frame": {
+          "n": 10,
+          "min": 30.4,
+          "median": 40,
+          "max": 67.1
+        }
+      },
+      "append": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.5,
+          "max": 1.1
+        },
+        "frame": {
+          "n": 10,
+          "min": 26.5,
+          "median": 35.15,
+          "max": 50.2
+        }
+      },
+      "digit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.7,
+          "max": 0.9
+        },
+        "frame": {
+          "n": 10,
+          "min": 27.3,
+          "median": 38.45,
+          "max": 74.5
+        }
+      },
+      "deleteDigit": {
+        "handler": {
+          "n": 10,
+          "min": 0.2,
+          "median": 0.5,
+          "max": 1.7
+        },
+        "frame": {
+          "n": 10,
+          "min": 27.3,
+          "median": 39.2,
+          "max": 114.5
+        }
+      }
+    },
+    {
+      "lang": "en",
+      "count": 50,
+      "errors": [],
+      "heap": 10000000,
+      "delete": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.25,
+          "max": 0.3
+        },
+        "frame": {
+          "n": 10,
+          "min": 24.8,
+          "median": 33,
+          "max": 41.4
+        }
+      },
+      "append": {
+        "handler": {
+          "n": 10,
+          "min": 0.2,
+          "median": 0.3,
+          "max": 0.4
+        },
+        "frame": {
+          "n": 10,
+          "min": 32,
+          "median": 32.9,
+          "max": 40.9
+        }
+      },
+      "digit": {
+        "handler": {
+          "n": 10,
+          "min": 0.2,
+          "median": 0.3,
+          "max": 0.3
+        },
+        "frame": {
+          "n": 10,
+          "min": 24.7,
+          "median": 32.7,
+          "max": 33.2
+        }
+      },
+      "deleteDigit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.2,
+          "max": 0.3
+        },
+        "frame": {
+          "n": 10,
+          "min": 32.2,
+          "median": 33.05,
+          "max": 41.5
+        }
+      }
+    },
+    {
+      "lang": "en",
+      "count": 100,
+      "errors": [],
+      "heap": 10000000,
+      "delete": {
+        "handler": {
+          "n": 10,
+          "min": 0,
+          "median": 0.25,
+          "max": 0.4
+        },
+        "frame": {
+          "n": 10,
+          "min": 31.9,
+          "median": 32.95,
+          "max": 34
+        }
+      },
+      "append": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.2,
+          "max": 0.4
+        },
+        "frame": {
+          "n": 10,
+          "min": 31.6,
+          "median": 33.1,
+          "max": 41.3
+        }
+      },
+      "digit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.2,
+          "max": 0.3
+        },
+        "frame": {
+          "n": 10,
+          "min": 24.9,
+          "median": 32.6,
+          "max": 33.5
+        }
+      },
+      "deleteDigit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.2,
+          "max": 0.3
+        },
+        "frame": {
+          "n": 10,
+          "min": 30.9,
+          "median": 33.15,
+          "max": 40.6
+        }
+      }
+    },
+    {
+      "lang": "en",
+      "count": 250,
+      "errors": [],
+      "heap": 10000000,
+      "delete": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.2,
+          "max": 0.4
+        },
+        "frame": {
+          "n": 10,
+          "min": 32.8,
+          "median": 33.15,
+          "max": 35.1
+        }
+      },
+      "append": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.3,
+          "max": 0.4
+        },
+        "frame": {
+          "n": 10,
+          "min": 30.7,
+          "median": 32.8,
+          "max": 40.7
+        }
+      },
+      "digit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.3,
+          "max": 0.5
+        },
+        "frame": {
+          "n": 10,
+          "min": 32.6,
+          "median": 33,
+          "max": 33.4
+        }
+      },
+      "deleteDigit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.2,
+          "max": 0.3
+        },
+        "frame": {
+          "n": 10,
+          "min": 32.6,
+          "median": 33.05,
+          "max": 33.6
+        }
+      }
+    },
+    {
+      "lang": "en",
+      "count": 500,
+      "errors": [],
+      "heap": 10000000,
+      "delete": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.2,
+          "max": 0.4
+        },
+        "frame": {
+          "n": 10,
+          "min": 24.9,
+          "median": 33.3,
+          "max": 49.6
+        }
+      },
+      "append": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.2,
+          "max": 0.7
+        },
+        "frame": {
+          "n": 10,
+          "min": 32.5,
+          "median": 32.9,
+          "max": 41.3
+        }
+      },
+      "digit": {
+        "handler": {
+          "n": 10,
+          "min": 0.2,
+          "median": 0.3,
+          "max": 0.4
+        },
+        "frame": {
+          "n": 10,
+          "min": 32.9,
+          "median": 33.25,
+          "max": 41.1
+        }
+      },
+      "deleteDigit": {
+        "handler": {
+          "n": 10,
+          "min": 0,
+          "median": 0.2,
+          "max": 0.3
+        },
+        "frame": {
+          "n": 10,
+          "min": 32.7,
+          "median": 32.95,
+          "max": 33.8
+        }
+      }
+    },
+    {
+      "lang": "en",
+      "count": 1000,
+      "errors": [],
+      "heap": 10000000,
+      "delete": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.3,
+          "max": 0.9
+        },
+        "frame": {
+          "n": 10,
+          "min": 32.3,
+          "median": 33.2,
+          "max": 39.6
+        }
+      },
+      "append": {
+        "handler": {
+          "n": 10,
+          "min": 0.2,
+          "median": 0.3,
+          "max": 0.9
+        },
+        "frame": {
+          "n": 10,
+          "min": 32.3,
+          "median": 33.05,
+          "max": 61.7
+        }
+      },
+      "digit": {
+        "handler": {
+          "n": 10,
+          "min": 0.2,
+          "median": 0.3,
+          "max": 0.7
+        },
+        "frame": {
+          "n": 10,
+          "min": 25.3,
+          "median": 33.2,
+          "max": 53.2
+        }
+      },
+      "deleteDigit": {
+        "handler": {
+          "n": 10,
+          "min": 0,
+          "median": 0.3,
+          "max": 0.9
+        },
+        "frame": {
+          "n": 10,
+          "min": 26.8,
+          "median": 33.05,
+          "max": 34
+        }
+      }
+    },
+    {
+      "lang": "en",
+      "count": 2000,
+      "errors": [],
+      "heap": 10000000,
+      "delete": {
+        "handler": {
+          "n": 10,
+          "min": 0,
+          "median": 0.65,
+          "max": 1.6
+        },
+        "frame": {
+          "n": 10,
+          "min": 28.6,
+          "median": 55.7,
+          "max": 72.1
+        }
+      },
+      "append": {
+        "handler": {
+          "n": 10,
+          "min": 0.2,
+          "median": 0.75,
+          "max": 1.3
+        },
+        "frame": {
+          "n": 10,
+          "min": 36.5,
+          "median": 55.8,
+          "max": 96.3
+        }
+      },
+      "digit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 1.15,
+          "max": 1.6
+        },
+        "frame": {
+          "n": 10,
+          "min": 40.7,
+          "median": 56.6,
+          "max": 73.1
+        }
+      },
+      "deleteDigit": {
+        "handler": {
+          "n": 10,
+          "min": 0.1,
+          "median": 0.4,
+          "max": 1.5
+        },
+        "frame": {
+          "n": 10,
+          "min": 35.8,
+          "median": 54.15,
+          "max": 110.2
+        }
+      }
+    }
+  ],
+  "profile": [
+    {
+      "lang": "ar",
+      "width": 390,
+      "cache": "cold",
+      "stamps": {
+        "starter": 70.40000000002328,
+        "ready": 79.59999999997672,
+        "reused": 33,
+        "words": 33
+      },
+      "dom": 328,
+      "long": [
+        85
+      ],
+      "resources": [
+        {
+          "name": "/",
+          "bytes": 6803,
+          "ms": 156.5
+        },
+        {
+          "name": "/style.css",
+          "bytes": 12484,
+          "ms": 7.899999999906868
+        },
+        {
+          "name": "/core.js",
+          "bytes": 5328,
+          "ms": 9.5
+        },
+        {
+          "name": "/script.js",
+          "bytes": 29954,
+          "ms": 9.699999999953434
+        }
+      ],
+      "font": "\"IBM Plex Sans Arabic\", Tahoma, \"Segoe UI\", sans-serif",
+      "JSEventListeners": 80,
+      "Nodes": 1383,
+      "LayoutCount": 4,
+      "RecalcStyleCount": 6,
+      "LayoutDuration": 0.083508,
+      "RecalcStyleDuration": 0.010544,
+      "ScriptDuration": 0.025643,
+      "TaskDuration": 0.170975,
+      "JSHeapUsedSize": 3120716
+    },
+    {
+      "lang": "ar",
+      "width": 390,
+      "cache": "warm",
+      "stamps": {
+        "starter": 32.40000000002328,
+        "ready": 39.09999999997672,
+        "reused": 33,
+        "words": 33
+      },
+      "dom": 328,
+      "long": [],
+      "resources": [
+        {
+          "name": "/",
+          "bytes": 300,
+          "ms": 49.59999999997672
+        },
+        {
+          "name": "/style.css",
+          "bytes": 300,
+          "ms": 4.400000000023283
+        },
+        {
+          "name": "/core.js",
+          "bytes": 300,
+          "ms": 5.299999999930151
+        },
+        {
+          "name": "/script.js",
+          "bytes": 300,
+          "ms": 6.599999999976717
+        }
+      ],
+      "font": "\"IBM Plex Sans Arabic\", Tahoma, \"Segoe UI\", sans-serif",
+      "JSEventListeners": 160,
+      "Nodes": 2756,
+      "LayoutCount": 3,
+      "RecalcStyleCount": 6,
+      "LayoutDuration": 0.002377,
+      "RecalcStyleDuration": 0.006238,
+      "ScriptDuration": 0.008262,
+      "TaskDuration": 0.096217,
+      "JSHeapUsedSize": 5499552
+    },
+    {
+      "lang": "ar",
+      "width": 1280,
+      "cache": "cold",
+      "stamps": {
+        "starter": 92.89999999990687,
+        "ready": 104.29999999993015,
+        "reused": 33,
+        "words": 33
+      },
+      "dom": 394,
+      "long": [
+        69
+      ],
+      "resources": [
+        {
+          "name": "/",
+          "bytes": 6803,
+          "ms": 162.79999999993015
+        },
+        {
+          "name": "/style.css",
+          "bytes": 12484,
+          "ms": 17.699999999953434
+        },
+        {
+          "name": "/core.js",
+          "bytes": 5328,
+          "ms": 22.899999999906868
+        },
+        {
+          "name": "/script.js",
+          "bytes": 29954,
+          "ms": 23
+        }
+      ],
+      "font": "\"IBM Plex Sans Arabic\", Tahoma, \"Segoe UI\", sans-serif",
+      "JSEventListeners": 80,
+      "Nodes": 1513,
+      "LayoutCount": 2,
+      "RecalcStyleCount": 20,
+      "LayoutDuration": 0.070435,
+      "RecalcStyleDuration": 0.018653,
+      "ScriptDuration": 0.03056,
+      "TaskDuration": 0.211003,
+      "JSHeapUsedSize": 3153288
+    },
+    {
+      "lang": "ar",
+      "width": 1280,
+      "cache": "warm",
+      "stamps": {
+        "starter": 22.29999999993015,
+        "ready": 30.099999999976717,
+        "reused": 33,
+        "words": 33
+      },
+      "dom": 394,
+      "long": [],
+      "resources": [
+        {
+          "name": "/",
+          "bytes": 300,
+          "ms": 46.90000000002328
+        },
+        {
+          "name": "/style.css",
+          "bytes": 300,
+          "ms": 2.900000000023283
+        },
+        {
+          "name": "/core.js",
+          "bytes": 300,
+          "ms": 3.5
+        },
+        {
+          "name": "/script.js",
+          "bytes": 300,
+          "ms": 6.099999999976717
+        }
+      ],
+      "font": "\"IBM Plex Sans Arabic\", Tahoma, \"Segoe UI\", sans-serif",
+      "JSEventListeners": 160,
+      "Nodes": 3016,
+      "LayoutCount": 1,
+      "RecalcStyleCount": 21,
+      "LayoutDuration": 0.003051,
+      "RecalcStyleDuration": 0.015153,
+      "ScriptDuration": 0.009196,
+      "TaskDuration": 0.112845,
+      "JSHeapUsedSize": 5532732
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "cache": "cold",
+      "stamps": {
+        "starter": 34.699999999953434,
+        "ready": 40.40000000002328,
+        "reused": 32,
+        "words": 32
+      },
+      "dom": 327,
+      "long": [],
+      "resources": [
+        {
+          "name": "/",
+          "bytes": 6803,
+          "ms": 81.40000000002328
+        },
+        {
+          "name": "/style.css",
+          "bytes": 12484,
+          "ms": 5.699999999953434
+        },
+        {
+          "name": "/core.js",
+          "bytes": 5328,
+          "ms": 7
+        },
+        {
+          "name": "/script.js",
+          "bytes": 29954,
+          "ms": 7
+        }
+      ],
+      "font": "\"JetBrains Mono\", \"Cascadia Code\", Consolas, \"Liberation Mono\", monospace",
+      "JSEventListeners": 80,
+      "Nodes": 1235,
+      "LayoutCount": 4,
+      "RecalcStyleCount": 7,
+      "LayoutDuration": 0.050383,
+      "RecalcStyleDuration": 0.006084,
+      "ScriptDuration": 0.007205,
+      "TaskDuration": 0.095182,
+      "JSHeapUsedSize": 3120236
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "cache": "warm",
+      "stamps": {
+        "starter": 21.099999999976717,
+        "ready": 34.59999999997672,
+        "reused": 32,
+        "words": 32
+      },
+      "dom": 327,
+      "long": [],
+      "resources": [
+        {
+          "name": "/",
+          "bytes": 300,
+          "ms": 38.39999999990687
+        },
+        {
+          "name": "/style.css",
+          "bytes": 300,
+          "ms": 2.8999999999068677
+        },
+        {
+          "name": "/core.js",
+          "bytes": 300,
+          "ms": 3
+        },
+        {
+          "name": "/script.js",
+          "bytes": 300,
+          "ms": 4.099999999976717
+        }
+      ],
+      "font": "\"JetBrains Mono\", \"Cascadia Code\", Consolas, \"Liberation Mono\", monospace",
+      "JSEventListeners": 160,
+      "Nodes": 2462,
+      "LayoutCount": 4,
+      "RecalcStyleCount": 7,
+      "LayoutDuration": 0.001925,
+      "RecalcStyleDuration": 0.007104,
+      "ScriptDuration": 0.004988,
+      "TaskDuration": 0.050642,
+      "JSHeapUsedSize": 5492140
+    },
+    {
+      "lang": "en",
+      "width": 1280,
+      "cache": "cold",
+      "stamps": {
+        "starter": 31.599999999976717,
+        "ready": 35.90000000002328,
+        "reused": 32,
+        "words": 32
+      },
+      "dom": 393,
+      "long": [],
+      "resources": [
+        {
+          "name": "/",
+          "bytes": 6803,
+          "ms": 78.20000000006985
+        },
+        {
+          "name": "/style.css",
+          "bytes": 12484,
+          "ms": 5.799999999930151
+        },
+        {
+          "name": "/core.js",
+          "bytes": 5328,
+          "ms": 7.5
+        },
+        {
+          "name": "/script.js",
+          "bytes": 29954,
+          "ms": 7.5
+        }
+      ],
+      "font": "\"JetBrains Mono\", \"Cascadia Code\", Consolas, \"Liberation Mono\", monospace",
+      "JSEventListeners": 80,
+      "Nodes": 1366,
+      "LayoutCount": 2,
+      "RecalcStyleCount": 22,
+      "LayoutDuration": 0.049458,
+      "RecalcStyleDuration": 0.010381,
+      "ScriptDuration": 0.006067,
+      "TaskDuration": 0.128431,
+      "JSHeapUsedSize": 3135752
+    },
+    {
+      "lang": "en",
+      "width": 1280,
+      "cache": "warm",
+      "stamps": {
+        "starter": 17.5,
+        "ready": 22.5,
+        "reused": 32,
+        "words": 32
+      },
+      "dom": 393,
+      "long": [],
+      "resources": [
+        {
+          "name": "/",
+          "bytes": 300,
+          "ms": 30.79999999993015
+        },
+        {
+          "name": "/style.css",
+          "bytes": 300,
+          "ms": 2.099999999976717
+        },
+        {
+          "name": "/core.js",
+          "bytes": 300,
+          "ms": 2.700000000069849
+        },
+        {
+          "name": "/script.js",
+          "bytes": 300,
+          "ms": 4.5
+        }
+      ],
+      "font": "\"JetBrains Mono\", \"Cascadia Code\", Consolas, \"Liberation Mono\", monospace",
+      "JSEventListeners": 160,
+      "Nodes": 2722,
+      "LayoutCount": 1,
+      "RecalcStyleCount": 22,
+      "LayoutDuration": 0.002052,
+      "RecalcStyleDuration": 0.009076,
+      "ScriptDuration": 0.005154,
+      "TaskDuration": 0.080893,
+      "JSHeapUsedSize": 5507088
+    }
+  ],
+  "traces": {
+    "ar390": {
+      "coverage": [
+        {
+          "url": "/style.css",
+          "used": 23291,
+          "total": 51495
+        },
+        {
+          "url": "/core.js",
+          "used": 901,
+          "total": 10270
+        },
+        {
+          "url": "/script.js",
+          "used": 15041,
+          "total": 76058
+        }
+      ],
+      "ms": {
+        "Layout": 1.368,
+        "UpdateLayoutTree": 11.854999999999999,
+        "Paint": 1.473
+      }
+    },
+    "ar1280": {
+      "coverage": [
+        {
+          "url": "/style.css",
+          "used": 19642,
+          "total": 51495
+        },
+        {
+          "url": "/core.js",
+          "used": 901,
+          "total": 10270
+        },
+        {
+          "url": "/script.js",
+          "used": 15772,
+          "total": 76058
+        }
+      ],
+      "ms": {
+        "Layout": 1.382,
+        "UpdateLayoutTree": 14.266,
+        "Paint": 15.1
+      }
+    },
+    "en390": {
+      "coverage": [
+        {
+          "url": "/style.css",
+          "used": 22447,
+          "total": 51495
+        },
+        {
+          "url": "/core.js",
+          "used": 901,
+          "total": 10270
+        },
+        {
+          "url": "/script.js",
+          "used": 15041,
+          "total": 76058
+        }
+      ],
+      "ms": {
+        "Layout": 1.016,
+        "UpdateLayoutTree": 6.4030000000000005,
+        "Paint": 1.161
+      }
+    },
+    "en1280": {
+      "coverage": [
+        {
+          "url": "/style.css",
+          "used": 18966,
+          "total": 51495
+        },
+        {
+          "url": "/core.js",
+          "used": 901,
+          "total": 10270
+        },
+        {
+          "url": "/script.js",
+          "used": 15772,
+          "total": 76058
+        }
+      ],
+      "ms": {
+        "Layout": 2.013,
+        "UpdateLayoutTree": 13.360999999999994,
+        "Paint": 10.902000000000005
+      }
+    }
+  }
+}

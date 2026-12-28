@@ -48,7 +48,6 @@
   --line: #263d28;
   --border-subtle: #203523;
   --edge: #314a33;
-  --focus-ring: #416646;
   --hover: #172d1b;
   --badge: #102414;
   --tint: #152c18;
@@ -107,7 +106,6 @@
   --line: #d8d1c3;
   --border-subtle: #dcd5c7;
   --edge: #cfc5b4;
-  --focus-ring: #b09a7d;
   --hover: #e8e1d3;
   --badge: #eae3d5;
   --tint: #f2e3cc;
@@ -124,7 +122,7 @@
   --case-edge: #c1b5a0;
   --case-top: #dfd6c4;
   --case-bottom: #cfc4ae;
-  --cap-mod: #dbd1bf;
+  --cap-mod: #e7dece;
   --cap-line: #c7baa3;
   --cap-top: #faf7ed;
   --cap-bottom: #eee7d6;
@@ -371,9 +369,6 @@ h1 {
 .status-dot {
   box-shadow: 0 0 0 3px var(--halo, #f59e0b12);
 }
-body[data-phase="running"] .status-dot {
-  animation: state-pulse 1.6s ease-in-out infinite;
-}
 body[data-phase="done"] .status-dot {
   background: var(--correct);
   box-shadow: 0 0 0 3px var(--good-glow, #a6e3a118);
@@ -567,9 +562,6 @@ body[data-phase="ready"] .word-track > .word:first-child::before {
   font-size: 16px;
   line-height: 1.5;
   overflow: hidden;
-}
-.test-card:has(#capture:focus-visible) {
-  border-color: var(--focus-ring, #494351);
 }
 
 /* The keyboard is a live map, laid out by physical key position even in RTL. */
@@ -947,11 +939,6 @@ html[lang="ar"] :is(.intro p, .guide-title h2, .live-stat, .next-readout) {
   57%,
   99% {
     opacity: 0;
-  }
-}
-@keyframes state-pulse {
-  50% {
-    opacity: 0.45;
   }
 }
 @keyframes stage-out {
@@ -1850,7 +1837,6 @@ body[data-font="large"] .writing-surface {
   --float: #212332;
   --border-subtle: #343749;
   --cap-text: #e4e6f4;
-  --focus-ring: var(--accent);
 }
 :root[data-theme="paper"] {
   --muted: #615a51;
@@ -2013,9 +1999,6 @@ body.zen-writing .test-card:has(#capture:focus-visible) {
 }
 body.zen-writing :is(.site-footer, .round-title) {
   visibility: hidden;
-}
-body[data-phase="running"] .status-dot {
-  animation: none;
 }
 .timer,
 .live-stat strong,
@@ -2451,7 +2434,7 @@ body.dictating .word-track.passage > .word {
 }
 .mode-bar {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.4rem;
   padding: 0.32rem;
   margin-bottom: 1.15rem;
@@ -3145,7 +3128,6 @@ html[dir="rtl"] #toggle-guide::after {
   #toggle-guide { gap: 0.38rem; }
 }
 
-.mode-bar { grid-template-columns:repeat(5,minmax(0,1fr)); }
 #open-leaders, #rank-note, .rank-status { color:var(--accent); font-weight:700 }
 #leaders { width:min(36rem,95vw); padding:clamp(.85rem,3vw,1.5rem); max-height:88dvh; overflow:auto; overscroll-behavior:contain }
 #leaders .dialog-header { padding:0; position:static }
@@ -3167,12 +3149,16 @@ html[dir="rtl"] #toggle-guide::after {
    Preserve the no-script page and leave network retries outside the trainer. */
 .boot { display:none }
 @media (scripting: enabled) {
-  body:not([data-phase]) > :is(.topbar, .workspace, .site-footer, .skip) { display:none }
+  body:not([data-phase], .starter-visible) > :is(.topbar, .workspace, .site-footer),
+  body:not([data-phase]) > .skip { display:none }
   body:not([data-phase]) > .boot {
     display:flex; flex-wrap:wrap; justify-content:center; gap:1rem;
     position:fixed; inset:38% 0 auto; text-align:center;
   }
   .boot strong { width:100%; font:700 1.6rem var(--mono); color:var(--accent) }
   .boot a { color:inherit; animation:offer-reload 0s 5s backwards }
+  body.starter-visible:not([data-phase]) > .boot { inset:auto 0 1rem; z-index:5; pointer-events:none }
+  .starter-visible > .boot strong { display:none }
+  .starter-visible > .boot a { pointer-events:auto }
 }
 @keyframes offer-reload { from {visibility:hidden} to {visibility:visible} }

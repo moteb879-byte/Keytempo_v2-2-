@@ -310,6 +310,8 @@ test("ranked restart retains opt-in, starts a new attempt and exits on practice"
   await expect.poll(()=>calls.filter(x=>x==="start").length).toBe(2);
   await page.clock.fastForward(56500);
   await expect(page.locator(".rank-status")).toContainText("مركزك");
+  await page.clock.fastForward(2000);
+  expect(calls.filter(x => x === "finish")).toHaveLength(1);
   await page.click("#try-again");
   await expect(page.locator("#mode-name")).toHaveText("الصدارة");
   await page.click("#quick-test");
@@ -367,4 +369,115 @@ test("leaderboard code loads only on demand and recovers from a failed download"
   await page.click("#open-leaders");
   await expect(page.locator("#rank-note")).toContainText("No scores");
   expect(downloads).toBe(2);
+});
+
+test("slow startup preserves the localized nodes and saved theme until restart", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("keytempo.settings.v2", JSON.stringify({ theme: "paper" }));
+  });
+  for (const lang of ["ar", "en"]) {
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route("**/script.js", async (route) => {
+      await held;
+      await route.continue();
+    }, { times: 1 });
+    await page.goto("/?lang=" + lang, { waitUntil: "commit" });
+    const track = page.locator("#word-track");
+    try {
+      await expect(page.locator("body.starter-visible")).toBeVisible();
+      await expect(page.locator("#workspace")).toHaveAttribute("inert", "");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "paper");
+      await expect(track).toHaveAttribute("lang", lang);
+      await track.evaluate((el) => { window.starterNodes = [...el.children]; });
+    } finally {
+      release();
+    }
+    await expect(page.locator("body")).toHaveAttribute("data-phase", "ready");
+    expect(await track.evaluate((el) =>
+      window.starterNodes.length > 0 && window.starterNodes.every((w, i) => el.children[i] === w),
+    )).toBe(true);
+    await page.click("#restart");
+    expect(await track.evaluate(() => window.starterNodes.every((w) => !w.isConnected))).toBe(true);
+  }
+});
+
+test("startup accepts the first keystroke and respects an explicit focus choice", async ({ page }) => {
+  await page.goto("/?lang=en");
+  const desktop = await page.evaluate(() => matchMedia("(pointer: fine)").matches);
+  if (desktop) await expect(page.locator("#capture")).toBeFocused();
+  await page.evaluate(() => document.activeElement.blur());
+  await page.keyboard.press("a");
+  await expect(page.locator("#capture")).toHaveValue("a");
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      if (document.body?.dataset.phase === "ready") {
+        observer.disconnect();
+        document.getElementById("library").focus();
+      }
+    });
+    observer.observe(document, { subtree: true, attributes: true, attributeFilter: ["data-phase"] });
+  });
+  await page.goto("/?lang=ar");
+  await page.evaluate(() => new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 0)))));
+  await expect(page.locator("#library")).toBeFocused();
+});
+
+test("ranked insertFromPaste without a clipboard event restores typing and excludes the score", async ({ page }) => {
+  const calls = [];
+  await page.route("https://*.supabase.co/**", async (route) => {
+    const { op } = route.request().postDataJSON();
+    calls.push(op);
+    await route.fulfill({
+      json: op === "start" ? true : [],
+      headers: { "access-control-allow-origin": "*" },
+    });
+  });
+  await page.clock.install();
+  await page.goto("/?lang=en");
+  await page.click("#open-leaders");
+  await page.click("#rank-go");
+  await expect(page.locator("#mode-name")).toHaveText("Leaders");
+  const typed = (await page.textContent("#word-track")).slice(0, 15);
+  const capture = page.locator("#capture");
+  await capture.focus();
+  for (const c of typed) await page.keyboard.insertText(c);
+  await expect.poll(() => calls.slice()).toEqual(["board", "start"]);
+  await capture.evaluate((field) => {
+    const data = "private draft";
+    const init = { data, inputType: "insertFromPaste", bubbles: true };
+    field.dispatchEvent(new InputEvent("beforeinput", { ...init, cancelable: true }));
+    field.value += data;
+    field.dispatchEvent(new InputEvent("input", init));
+  });
+  await expect(page.locator("#training-form textarea")).toHaveValue("private draft");
+  await expect(capture).toHaveValue(typed);
+  await page.keyboard.press("Escape");
+  await page.clock.fastForward(61000);
+  await expect(page.locator(".rank-status")).toContainText("Unranked");
+  expect(calls).toEqual(["board", "start"]);
+});
+
+test("modifier labels retain contrast on the paper keyboard", async ({ page }) => {
+  await page.goto("/?lang=en");
+  await page.selectOption("#theme-select", "paper");
+  if ((await page.getAttribute("#toggle-guide", "aria-expanded")) === "false")
+    await page.click("#toggle-guide");
+  const key = page.locator("#keyboard .keycap.mod:not(.next)").first();
+  await expect(key).toBeVisible();
+  const ratio = await key.evaluate((element) => {
+    function luminance(rgb) {
+      const [r, g, b] = rgb.match(/[\d.]+/g).map((value) => {
+        const c = Number(value) / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    const style = getComputedStyle(element);
+    const a = luminance(style.color);
+    const b = luminance(style.backgroundColor);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  });
+  expect(ratio).toBeGreaterThanOrEqual(4.5);
 });

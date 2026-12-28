@@ -1205,6 +1205,44 @@
   }
 
   let editHint = null;
+  // Only undo an exact, standalone trailing character. Word boundaries, combining
+  // marks, substitutions and IME edits still reconcile the complete snapshot.
+  function removeLastLetter(value) {
+    if (editHint || value.length !== state.raw.length - 1 || !state.raw.startsWith(value)) return false;
+    const ch = state.raw.at(-1);
+    const index = state.records.length - 1;
+    const letters = state.records[index].letters;
+    if (!/^[\x21-\x7eء-ي٠-٩،؛؟]$/u.test(ch) || state.glyphs.at(-1) !== ch || letters.at(-1) !== ch)
+      return false;
+    state.batch++;
+    state.glyphs.pop();
+    letters.pop();
+    // Accuracy and error history count attempts. Only retained speed loses a hit.
+    if (equivalent(ch, words[index].glyphs[letters.length])) state.retained--;
+    state.dirtyFrom = Math.min(state.dirtyFrom ?? Infinity, index);
+    return true;
+  }
+
+  function reconcileInput(value) {
+    if (removeLastLetter(value)) return null;
+    const tail = value.slice(state.raw.length);
+    const simple =
+      /^[\x20-\x7eء-ي٠-٩،؛؟]$/u.test(tail) && value.startsWith(state.raw) && !state.raw.endsWith("\u200d");
+    const previousLength = state.glyphs.length;
+    const glyphs = simple ? state.glyphs : graphemes(value);
+    if (simple) glyphs.push(tail);
+    // beforeinput disambiguates replacements within runs of identical letters.
+    const insertion = editHint && editHint.expected === value
+      ? editHint
+      : simple
+        ? { start: previousLength, end: glyphs.length }
+        : insertedSlice(state.glyphs, glyphs);
+    editHint = null;
+    const last = scoreInput(glyphs, insertion, previousLength);
+    state.glyphs = glyphs;
+    return last;
+  }
+
   function consumeInput() {
     if (composing || timeIsUp()) return;
     if (
@@ -1228,25 +1266,9 @@
     if (value === state.raw && !editHint) return;
     if (value.length || state.raw.length) startClock();
     focusOnText();
-    const tail = value.slice(state.raw.length);
-    const simple =
-      value.startsWith(state.raw) && /^[a-zA-Z0-9 ء-ي.,،؟!?:-]$/u.test(tail) && !state.raw.endsWith("\u200d");
-    // For a plain append the old prefix cannot change. Reuse it, even on long timed runs.
-    const previousLength = state.glyphs.length;
-    const glyphs = simple ? state.glyphs : graphemes(value);
-    if (simple) glyphs.push(tail);
-    let insertion = simple
-      ? { start: previousLength, end: glyphs.length }
-      : insertedSlice(state.glyphs, glyphs);
-    // beforeinput disambiguates a replacement with the same letters and edits within a run.
-    if (editHint && editHint.expected === value) {
-      insertion = { start: editHint.start, end: editHint.end };
-    }
-    editHint = null;
-    const last = scoreInput(glyphs, insertion, previousLength);
+    const last = reconcileInput(value);
     state.raw = capture.value;
     state.samples.push({ t: elapsedAt(performance.now()), retained: state.retained });
-    state.glyphs = glyphs;
     if (state.passageWords) {
       const last = state.records.length - 1;
       $("passage-progress").value =
@@ -1341,12 +1363,13 @@
     highlights?.correct.clear();
     highlights?.error.clear();
     // Reuse only the untouched starter. Restarts must clear every previous highlight.
-    const existing =
+    const starter =
       initial &&
-      language === "en" &&
+      track.lang === language &&
       prefs.format === "readyTexts" &&
-      track.children.length &&
-      selectedPassage(prefs).text === track.textContent
+      selectedPassage(prefs);
+    const existing =
+      starter && track.childElementCount === starter.wordCount && starter.text === track.textContent
         ? Array.from(track.children)
         : null;
     if (!existing) track.replaceChildren();
@@ -1434,7 +1457,18 @@
     updateReadouts();
     jumpCaret = true;
     paint();
-    if (focus) capture.focus({ preventScroll: true });
+    if (focus && initial) {
+      // Focus flushes layout. Let the first frame lay out the localized keyboard.
+      // The document keydown handler can still focus immediately on the first key.
+      const round = state;
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          if (state === round && state.phase === "ready" && document.activeElement === document.body &&
+              !$("workspace").inert && !document.querySelector("dialog[open]"))
+            capture.focus({ preventScroll: true });
+        }, 0);
+      });
+    } else if (focus) capture.focus({ preventScroll: true });
   }
 
   const finePointer = () => matchMedia("(pointer: fine)").matches;
@@ -1550,7 +1584,7 @@
   // Pasting supplies a new practice prompt. It never counts as timed keystrokes.
   let pasteSelection;
   capture.addEventListener("paste", () => {
-    if (state.ranked) state.pasted=true;
+    if (state.ranked) state.pasted = true;
     pasteSelection = [capture.selectionStart, capture.selectionEnd];
     setTimeout(() => {
       pasteSelection = null;
@@ -1603,6 +1637,8 @@
   });
   capture.addEventListener("input", (event) => {
     if (event.inputType?.startsWith("insertFromPaste") || pasteSelection) {
+      // Some input methods report a paste without a separate clipboard event.
+      if (state.ranked) state.pasted = true;
       const [from, to] = pasteSelection || [0, state.raw.length];
       const text = event.data ?? capture.value.slice(from, capture.value.length - (state.raw.length - to));
       pasteSelection = null;
@@ -1711,11 +1747,6 @@
     quickTest: ["Speed test", "اختبار السرعة"],
     shortMinute: ["m", " د"],
     touchHint: ["Tap the text and type to start.", "المس النص واكتب أول حرف للبدء."],
-    previousPassage: ["Previous", "السابق"],
-    nextPassage: ["Next", "التالي"],
-    clearFilters: ["Clear filters", "مسح الفلاتر"],
-    filterOptions: ["Filter passages", "تصفية النصوص"],
-    passageActions: ["Browse matching passages", "تصفّح النصوص المطابقة"],
     challenges: ["Challenges", "التحديات"],
     race: ["Typing challenge", "تحدي الكتابة"],
     raceNew: ["Set up", "تحدٍّ جديد"],
@@ -1778,16 +1809,6 @@
     lastWeek: ["7 days", "٧ أيام"],
     lastMonth: ["30 days", "٣٠ يومًا"],
     period: ["Ranking period", "فترة الترتيب"],
-    hitColor: ["Correct letter colour", "لون الحروف الصحيحة"],
-    mintInk: ["Mint", "نعناعي"],
-    skyInk: ["Sky", "سماوي"],
-    goldInk: ["Amber", "كهرماني"],
-    lilacInk: ["Lilac", "بنفسجي"],
-    keyTone: ["Key sound when enabled", "نغمة المفاتيح عند تشغيل الصوت"],
-    classicTone: ["Classic", "كلاسيكية"],
-    softTone: ["Soft", "هادئة"],
-    crispTone: ["Crisp", "حادّة"],
-    instantMotion: ["Instant cursor and scrolling", "تحريك المؤشر والنص دون مؤثرات"],
     passageProgress: ["Passage progress", "التقدم في النص"],
     noHistoryErrors: ["No missed keys saved for this language.", "لا توجد أخطاء محفوظة لهذه اللغة."],
     loading: ["Loading passages…", "جار تحميل النصوص…"],
@@ -1796,30 +1817,12 @@
       "تعذر تحميل المكتبة. تحقق من الاتصال أو استخدم الخادم المحلي.",
     ],
     retry: ["Retry", "أعد المحاولة"],
-    query: ["Search titles and text", "ابحث في العناوين والنصوص"],
-    category: ["Category", "التصنيف"],
     level: ["Difficulty", "المستوى"],
-    length: ["Length", "الطول"],
-    short: ["Short", "قصير"],
-    long: ["Long", "طويل"],
-    all: ["All", "الكل"],
-    matches: ["matches", "نتيجة"],
-    nothing: ["No matches. Change the filters.", "لا توجد نتائج. غيّر خيارات البحث."],
     wordUnit: ["words", "كلمة"],
     beginner: ["Beginner", "مبتدئ"],
     intermediate: ["Intermediate", "متوسط"],
     advanced: ["Advanced", "متقدم"],
     expert: ["Expert", "خبير"],
-    technology: ["Technology", "التقنية"],
-    culture: ["History & culture", "التاريخ والثقافة"],
-    business: ["Business & economics", "الأعمال والاقتصاد"],
-    stories: ["Short stories", "قصص قصيرة"],
-    education: ["Education & knowledge", "التعليم والمعرفة"],
-    travel: ["Travel & geography", "السفر والجغرافيا"],
-    advancedTyping: ["Advanced typing", "تدريب متقدم"],
-    goals: ["Optional goals · 0 turns a goal off", "أهداف اختيارية · أدخل صفرا للتعطيل"],
-    goalWpm: ["Speed (WPM)", "السرعة (كلمة/دقيقة)"],
-    goalAccuracy: ["Accuracy (%)", "الدقة (٪)"],
     met: ["Goal reached", "حققت الهدف"],
     notYet: ["Keep practicing toward", "واصل التدريب للوصول إلى"],
     levelUp: ["Try the next level", "جرّب المستوى التالي"],
@@ -1860,7 +1863,6 @@
 
     nextText: ["Next text", "النص التالي"],
     readyTexts: ["Ready-made texts", "نصوص جاهزة"],
-    passageTitle: ["Choose a passage", "اختر نص التدريب"],
     sessionHelp: [
       "The chart shows speed in five-character words per minute. Consistency falls as your speed varies between seconds. Error patterns are estimates.",
       "يعرض المخطط السرعة بكلمات معيارية من خمسة أحرف. يقل الانتظام كلما تغيّرت سرعتك بين الثواني. أنماط الأخطاء تقديرية.",
@@ -1878,57 +1880,9 @@
     hand: ["Hand & finger drills", "تمارين اليد والأصابع"],
     row: ["Keyboard rows", "صفوف لوحة المفاتيح"],
     targeted: ["Targeted practice", "تدريب موجّه"],
-    home: ["Home row", "صف الارتكاز"],
-    top: ["Top row", "الصف العلوي"],
-    bottom: ["Bottom row", "الصف السفلي"],
-    symbols: ["Numbers & symbols", "الأرقام والرموز"],
-    left: ["Left hand", "اليد اليسرى"],
-    right: ["Right hand", "اليد اليمنى"],
-    outer: ["Ring & little fingers", "البنصر والخنصر"],
-    source: ["Practice material", "مادة التدريب"],
-    mixed: ["Mixed passages", "مقاطع متنوعة"],
-    words: ["Random words", "كلمات عشوائية"],
-    daily: ["Everyday life", "الحياة اليومية"],
-    nature: ["Nature & environment", "الطبيعة والبيئة"],
-    science: ["Science & chemistry", "العلوم والكيمياء"],
-    reading: ["Reading & writing", "القراءة والكتابة"],
-    bilingual: ["Arabic + English", "العربية والإنجليزية"],
-    shift: ["Shift combinations", "تركيبات مفتاح التبديل"],
-    similar: ["Confusable letters", "الحروف المتشابهة"],
-    caps: ["Capital letters", "الأحرف الكبيرة"],
-    punct: ["Punctuation", "علامات الترقيم"],
-    nums: ["Numbers", "الأرقام"],
-    code: ["Code snippets", "مقاطع برمجية"],
-    marks: ["Arabic vowel marks", "التشكيل"],
-    none: ["None", "دون تشكيل"],
-    partial: ["Partial", "جزئي"],
-    full: ["Full", "كامل"],
-    strict: ["Require exact hamza", "مطابقة الهمزة بدقة"],
-    discipline: ["Typing discipline", "ضوابط التدريب"],
-    stop: ["Stop on error", "التوقف عند الخطأ"],
-    lockDelete: ["Disable deletion", "تعطيل الحذف"],
-    vanish: ["Hide the current word after starting it", "إخفاء الكلمة بعد بدء كتابتها"],
-    ahead: ["Highlight the next word", "تمييز الكلمة التالية"],
-    dict: ["Audio dictation", "إملاء صوتي"],
     speak: ["Hear current word", "استمع للكلمة الحالية"],
-    aids: ["Pacing & display", "الإيقاع والعرض"],
-    metro: ["Metronome", "بندول الإيقاع"],
-    bpm: ["Beats per minute", "نبضة في الدقيقة"],
-    ramp: ["Add 5 BPM every 20 seconds", "زيادة ٥ نبضات كل ٢٠ ثانية"],
-    ghost: ["Pacer", "مؤشر الإيقاع"],
-    off: ["Off", "متوقف"],
-    goal: ["Target speed", "السرعة المستهدفة"],
     best: ["Clean personal best", "أفضل سرعة دقيقة"],
-    target: ["Target WPM", "السرعة المستهدفة (كلمة/دقيقة)"],
-    zones: ["Show finger zones", "إظهار مناطق الأصابع"],
-    hideAt: ["Hide keyboard above WPM (0 = always show)", "إخفاء اللوحة فوق هذه السرعة (٠ = عرض دائم)"],
-    hideStats: ["Hide live scores", "إخفاء النتائج المباشرة"],
-    size: ["Prompt size", "حجم نص التدريب"],
-    small: ["Small", "صغير"],
-    medium: ["Medium", "متوسط"],
-    large: ["Large", "كبير"],
     apply: ["Start Training", "ابدأ التدريب"],
-    paste: ["Paste your practice text", "الصق نص التدريب"],
     rest: ["Rest", "استراحة"],
     round: ["Round", "الجولة"],
     peak: ["Peak burst WPM", "أعلى سرعة جولة"],
@@ -1955,8 +1909,6 @@
     chart: ["Speed by second", "السرعة لكل ثانية"],
     misses: ["Errors", "أخطاء"],
     durationChoice: ["Time limit", "مدة الاختبار"],
-    countChoice: ["Target words", "عدد الكلمات المطلوب"],
-    rangeChoice: ["Keys to practise", "المفاتيح المستهدفة"],
     pattern: ["Practice", "تدريب"],
     delta: ["Change from previous attempt", "التغير عن المحاولة السابقة"],
   };
@@ -3458,7 +3410,12 @@
     raceDialog.scrollTop = 0;
     $("race-" + view).focus({ preventScroll: true });
   }
-  $("open-race").onclick = () => openRace();
+  $("open-race").onclick = (event) => {
+    // A pointer click in WebKit may not focus the opener. Give the native
+    // dialog a return target when the user dismisses it with Escape.
+    event.currentTarget.focus({ preventScroll: true });
+    openRace();
+  };
 
   $("quick-test").onclick = function quickTest() {
     if (!library.has(language) && !speedPools.has(language)) return withLibrary(quickTest, false, ensureSpeed);

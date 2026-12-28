@@ -45,6 +45,10 @@ window.keytempoLeaders = function ({
       time: now,
       accepted,
     };
+    // An offline start has no open window. A late failure must not clear a newer attempt.
+    accepted.then((ok) => {
+      if (!ok && rankWindow?.accepted === accepted) rankWindow = null;
+    });
     return accepted;
   }
 
