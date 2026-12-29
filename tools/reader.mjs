@@ -1,3 +1,4 @@
+import Tempo from "../core.js";
 // One statically rendered reading template. No client script or trainer state on content pages.
 const articleIds = ["accuracy", "rhythm", "numbers", "switching"];
 const topics = {
@@ -100,11 +101,11 @@ export function renderReader({ lang, slug, local, rows, brand, icon, meta, html,
     slug === "library"
       ? '<div class="samples">' +
         rows
-          .filter((r) => r.id.endsWith("-v3-1"))
+          .filter((r) => r.id.endsWith("-v3-1") || r.poetrySource)
           .map(
             (r) =>
               '<section><span class="topic">' +
-              html(topics[r.category][Number(ar)]) +
+              html(r.poetrySource ? (ar ? "الشعر" : "Poetry") : topics[r.category][Number(ar)]) +
               '</span><h2><a href="' +
               base +
               "&amp;mode=readyTexts&amp;id=" +
@@ -113,7 +114,7 @@ export function renderReader({ lang, slug, local, rows, brand, icon, meta, html,
               html(r.title) +
               "</a></h2><p>" +
               html(r.text) +
-              "</p></section>",
+              "</p>" + (r.poetrySource ? '<small class="poem-credit">' + html(Tempo.poemCredit(r)) + "</small>" : "") + "</section>",
           )
           .join("") +
         "</div>"

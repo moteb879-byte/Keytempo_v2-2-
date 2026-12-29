@@ -222,7 +222,7 @@
         <button id="open-race" data-mode="race" aria-haspopup="dialog" aria-pressed="false">
           <svg class="icon" aria-hidden="true"><use href="#i-trophy" /></svg><span data-i18n="challenges">Challenges</span>
         </button>
-        <button id="open-leaders" aria-haspopup="dialog" data-aria="leaders">
+        <button id="open-leaders" data-mode="leaders" aria-pressed="false" aria-haspopup="dialog" data-aria="leaders">
           <svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg><span data-i18n="leaders">Leaders</span>
         </button>
       </div>
@@ -254,6 +254,7 @@
               <span class="time-value" id="clock">0s</span>
               <span class="time-meter" id="meter" hidden aria-hidden="true"></span>
             </div>
+            <span class="zen-hint" id="zen-hint"></span>
             <div class="live-stats" aria-live="off">
               <div class="live-stat" data-title="speedName" title="Words per minute">
                 <svg class="icon" aria-hidden="true"><use href="#i-speed" /></svg>

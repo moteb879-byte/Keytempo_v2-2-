@@ -170,7 +170,8 @@ const Tempo = (() => {
           : rows
               .filter(
                 (p) =>
-                  p.language === race.lang && Math.min(3, 1 + levels.indexOf(p.difficulty)) === race.level,
+                  // Keep seeded challenges compatible with existing invitations.
+                  !p.poetrySource && p.language === race.lang && Math.min(3, 1 + levels.indexOf(p.difficulty)) === race.level,
               )
               .map((p) => (race.level === 1 ? p.text.toLowerCase().replace(/\p{P}/gu, "") : p.text));
     if (pool.length === 0) throw Error("Empty challenge track");
@@ -338,8 +339,13 @@ const Tempo = (() => {
     }
   }
   const speed = (retained, seconds) => (seconds > 0 ? Math.round((retained * 12) / seconds) : 0);
-  const accuracy = (correct, incorrect) =>
-    correct + incorrect ? Math.round((100 * correct) / (correct + incorrect)) : 0;
+  function accuracy(correct, incorrect) {
+    if (!correct) return 0;
+    const value = (100 * correct) / (correct + incorrect);
+    // Reserve a perfect score for a run without mistakes, even on long texts.
+    if (incorrect && value >= 99.5) return Math.min(99.9, Math.round(value * 10) / 10);
+    return Math.round(value);
+  }
   // Speed tests draw only from the original themed passages. Keep their order and text intact.
   const speedTopics = ["daily", "science", "nature", "reading"];
   function speedPool(rows) {
@@ -363,11 +369,19 @@ const Tempo = (() => {
     searchable.set(row, { title: row.title, text: row.text, value });
     return value;
   }
+  function poemCredit(row) {
+    return row.language === "ar"
+      ? "عن مساهمي ويكي مصدر، بتبسيط الضبط والترقيم وجمع الأسطر. CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ · " + row.poetrySource
+      : (row.id === "en-poem-blake"
+          ? "The Tiger (also known as The Tyger) · Spelling from eBook #1934 · "
+          : "") + "Public domain in the US · Lines joined for typing · " + row.poetrySource;
+  }
+
   function filter(rows, { query = "", category = "", level = "", length = "" }) {
     const term = normalizeSearch(query);
     return rows.filter(
       (r) =>
-        (!category || r.category === category) &&
+        (!category || (category === "poetry" ? r.poetrySource : r.category === category)) &&
         (!level || r.difficulty === level) &&
         (!length || length === (r.wordCount < 14 ? "short" : r.wordCount < 45 ? "medium" : "long")) &&
         (!term || searchText(r).includes(term)),
@@ -376,6 +390,7 @@ const Tempo = (() => {
   return {
     parseChallenge,
     challengeWords,
+    poemCredit,
     podium,
     levels,
     categories,

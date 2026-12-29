@@ -481,3 +481,122 @@ test("modifier labels retain contrast on the paper keyboard", async ({ page }) =
   });
   expect(ratio).toBeGreaterThanOrEqual(4.5);
 });
+
+test("lesson survives reload, active mode follows practice and Zen respects timer choice", async ({ page }) => {
+  await page.goto("/?lang=en&mode=row&row=home");
+  const mode = page.locator("#mode-name");
+  await expect(mode).toHaveText("Keyboard rows");
+  await page.reload();
+  await expect(mode).toHaveText("Keyboard rows");
+  await page.click("#quick-test");
+  await expect(page.locator("#quick-test")).toHaveAttribute("aria-pressed", "true");
+  expect(new URL(page.url()).searchParams.has("mode")).toBe(false);
+  await page.focus("#capture");
+  await page.keyboard.insertText("a");
+  await expect(page.locator("body")).toHaveClass(/zen-writing/);
+  await expect(page.locator(".timer")).toHaveCSS("opacity", "1");
+  const hint = page.locator(".zen-hint");
+  await expect(hint).toBeVisible();
+  await page.locator("#capture").dispatchEvent("mousemove", { movementX: 0, movementY: 0 });
+  await expect(hint).toBeVisible();
+  await page.mouse.move(20, 20);
+  await page.mouse.move(60, 60);
+  await expect(hint).toBeHidden();
+  await page.keyboard.insertText("a");
+  await expect(hint).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.click("#help");
+  await page.uncheck("#keep-clock");
+  await page.keyboard.press("Escape");
+  await page.focus("#capture");
+  await page.keyboard.insertText("b");
+  await expect(page.locator(".timer")).toHaveCSS("opacity", "0");
+  await page.keyboard.press("Escape");
+  await page.click("#open-training");
+  await page.selectOption("#opt-format", "count");
+  await page.selectOption("#opt-countChoice", "50");
+  await page.click(".training-actions button");
+  await expect(page.locator("#description")).toContainText("50 words");
+});
+
+test("custom text keeps its reading order across interface switches and mixed runs", async ({ page }) => {
+  await page.goto("/?lang=en");
+  for (const [text, lang, dir, signs] of [
+    ["A quick test of privacy.", "ar", "ltr", [1, 1, 1, 1]],
+    ["هذا نص خاص", "en", "rtl", [-1, -1]],
+    ["Hi بيت نور OK", "ar", "ltr", [1, -1, 1]],
+    ["هنا one two فقط", "en", "rtl", [-1, 1, -1]],
+  ]) {
+    await page.click("#open-training");
+    await page.selectOption("#opt-format", "custom");
+    await page.fill("#training-form textarea", text);
+    await page.click(".training-actions button");
+    await page.click('[data-lang="' + lang + '"]');
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    const track = page.locator("#word-track");
+    await expect(track).toHaveText(text);
+    const positions = await track.locator(".word").evaluateAll((words) =>
+      words.map((word) => {
+        const rect = word.getBoundingClientRect();
+        return { x: rect.left, y: rect.top };
+      }),
+    );
+    for (let i = 1; i < positions.length; i++) {
+      if (positions[i].y === positions[i - 1].y)
+        expect(Math.sign(positions[i].x - positions[i - 1].x)).toBe(signs[i - 1]);
+    }
+    await expect(track).toHaveAttribute("dir", dir);
+    const input = page.locator("#capture");
+    await expect(input).toHaveAttribute("dir", dir);
+    await input.focus();
+    await page.keyboard.insertText("~");
+    await page.keyboard.press("Backspace");
+    await page.keyboard.insertText(text.slice(0, 2));
+    await expect(input).toHaveValue(text.slice(0, 2));
+    await page.keyboard.insertText(text.slice(2));
+    await expect(page.locator("#result-incorrect")).toHaveText(lang === "ar" ? "١" : "1");
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("keytempo.history.v3") || "[]").length > 0);
+    expect(await page.evaluate((sample) => !JSON.stringify(localStorage).includes(sample), text)).toBe(true);
+  }
+});
+
+test("poetry filter, sources and complete bilingual typing", async ({ page }) => {
+  for (const lang of ["ar", "en"]) {
+    for (let i = 0; i < 3; i++) {
+      await page.goto("/?lang=" + lang);
+      await page.locator("#library").click();
+      const category = page.locator("#filter-category");
+      await category.waitFor({ state: "attached" });
+      if (!(await category.isVisible())) await page.locator(".filter-panel summary").click();
+      await category.selectOption("poetry");
+      await expect(page.locator("#passage-choice option")).toHaveCount(3);
+      await page.locator("#passage-choice").selectOption({ index: i });
+      await expect(page.locator(".poem-credit")).toContainText(lang === "ar" ? "CC BY-SA 4.0" : "Public domain");
+      const poem = await page.locator("#passage-preview").textContent();
+      await page.locator(".training-actions button").click();
+      await page.locator("#capture").focus();
+      await page.keyboard.insertText(poem);
+      await expect(page.locator("#result-accuracy")).toHaveText(lang === "ar" ? "١٠٠٪" : "100%");
+    }
+  }
+});
+
+test("Mutanabbi accepts both ASCII stops across edits and distinguishes similar marks", async ({ page }) => {
+  for (const mark of [".", "\u06D4", "\u066B"]) {
+    await page.goto("/?lang=ar&mode=readyTexts&id=ar-poem-mutanabbi");
+    await expect(page.locator("#mode-name")).toContainText("المتنبي");
+    const text = await page.locator("#word-track").textContent();
+    expect(text.length).toBe(118);
+    expect([...text.matchAll(/\p{P}/gu)].map(([c]) => c.codePointAt(0))).toEqual([1548, 46, 1548, 46]);
+    await page.locator("#capture").focus();
+    await page.keyboard.insertText(text.slice(0, 60));
+    await page.keyboard.insertText(".");
+    await page.keyboard.insertText(text.slice(61, -1));
+    await expect(page.locator("body")).toHaveAttribute("data-phase", "running");
+    await page.keyboard.insertText(mark);
+    await expect(page.locator("#result-correct")).toHaveText(mark === "." ? "١١٨" : "١١٧");
+    await expect(page.locator("#result-incorrect")).toHaveText(mark === "." ? "٠" : "١");
+    await expect(page.locator("#result-accuracy")).toHaveText(mark === "." ? "١٠٠٪" : "٩٩٪");
+    if (mark !== ".") await expect(page.locator("#miss-ranking")).toContainText(".");
+  }
+});

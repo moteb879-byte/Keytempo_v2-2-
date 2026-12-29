@@ -3118,5 +3118,35 @@
     "difficulty": "expert",
     "text": "تنطلق الحافلة المتجهة إلى حي الشاطئ من الرصيف رقم 7 عند الساعة 9 صباحا، وتتوقف في 3 محطات قبل أن تصل إلى وجهتها. أما الراغبون في زيارة الميناء، فعليهم النزول عند المحطة الثانية وعبور الجسر إلى الرصيف المقابل، حيث تنتظرهم حافلة صغيرة تحمل الرقم 24.",
     "wordCount": 45
+  },
+  {
+    "id": "ar-poem-mutanabbi",
+    "language": "ar",
+    "title": "المتنبي — على قدر أهل العزم",
+    "category": "culture",
+    "difficulty": "intermediate",
+    "text": "على قدر أهل العزم تأتي العزائم، وتأتي على قدر الكرام المكارم. وتعظم في عين الصغير صغارها، وتصغر في عين العظيم العظائم.",
+    "wordCount": 21,
+    "poetrySource": "https://ar.wikisource.org/wiki/على_قدر_أهل_العزم_تأتي_العزائم"
+  },
+  {
+    "id": "ar-poem-farazdaq",
+    "language": "ar",
+    "title": "الفرزدق — هذا الذي تعرف البطحاء",
+    "category": "culture",
+    "difficulty": "beginner",
+    "text": "هذا الذي تعرف البطحاء وطأته، والبيت يعرفه والحل والحرم.",
+    "wordCount": 9,
+    "poetrySource": "https://ar.wikisource.org/wiki/البداية_والنهاية/الجزء_التاسع/علي_بن_الحسين"
+  },
+  {
+    "id": "ar-poem-zuhayr",
+    "language": "ar",
+    "title": "زهير بن أبي سلمى — من المعلقة",
+    "category": "culture",
+    "difficulty": "beginner",
+    "text": "ومهما تكن عند امرئ من خليقة، وإن خالها تخفى على الناس تعلم.",
+    "wordCount": 12,
+    "poetrySource": "https://ar.wikisource.org/wiki/معلقة_زهير_بن_أبي_سلمى"
   }
 ]

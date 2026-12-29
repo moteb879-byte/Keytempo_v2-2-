@@ -2958,5 +2958,35 @@
     "difficulty": "expert",
     "text": "Set a timer for 60 seconds and copy this line exactly once. \"At 7:42, Quinn exchanged 5 blue tickets for 3 green ones.\" When you finish, check the capital letters, the comma after the time, and the final period inside the quotation marks. Which detail was easiest to miss?",
     "wordCount": 49
+  },
+  {
+    "id": "en-poem-shakespeare",
+    "language": "en",
+    "title": "William Shakespeare — Sonnet 18",
+    "category": "culture",
+    "difficulty": "intermediate",
+    "text": "Shall I compare thee to a summer's day? Thou art more lovely and more temperate.",
+    "wordCount": 15,
+    "poetrySource": "https://www.gutenberg.org/ebooks/1041"
+  },
+  {
+    "id": "en-poem-wordsworth",
+    "language": "en",
+    "title": "William Wordsworth — I Wandered Lonely as a Cloud",
+    "category": "culture",
+    "difficulty": "beginner",
+    "text": "And then my heart with pleasure fills, And dances with the daffodils.",
+    "wordCount": 12,
+    "poetrySource": "https://www.gutenberg.org/ebooks/19221"
+  },
+  {
+    "id": "en-poem-blake",
+    "language": "en",
+    "title": "William Blake — The Tiger",
+    "category": "culture",
+    "difficulty": "intermediate",
+    "text": "Tiger, tiger, burning bright In the forests of the night, What immortal hand or eye Could frame thy fearful symmetry?",
+    "wordCount": 20,
+    "poetrySource": "https://www.gutenberg.org/ebooks/1934"
   }
 ]

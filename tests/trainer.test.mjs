@@ -690,7 +690,7 @@ test("passage browser preserves the selection after a failed search and wraps bo
   click("clear-filters");
   assert.equal(list.value, selected);
   assert.equal(first, list.options[0]);
-  assert.equal(list.options.length, 344);
+  assert.equal(list.options.length, 347);
   const preview = el("passage-preview").textContent;
   submit();
   assert.equal(el("word-track").textContent, preview);
@@ -715,7 +715,7 @@ test("reopening a catalog reuses options and discards cancelled filters and sele
   el("training-dialog").close();
   click("library");
   assert.equal(el("filter-query").value, "");
-  assert.equal(el("passage-choice").options.length, 344);
+  assert.equal(el("passage-choice").options.length, 347);
   assert.equal(el("passage-choice").value, option.value);
   assert.ok(el("passage-choice").checkValidity());
   assert.equal(el("passage-preview").textContent, expected);
@@ -873,4 +873,81 @@ test("finishing freezes the score before rendering and the skip link follows the
     assert.equal(app.el("capture").disabled, false);
     assert.equal(skip.textContent, lang === "ar" ? "انتقل إلى التدريب" : "Skip to practice");
   }
+});
+
+test("a corrected mistake never yields perfect accuracy or a perfect goal", async (t) => {
+  assert.equal(Tempo.accuracy(317, 1), 99.7);
+  assert.equal(Tempo.accuracy(9999, 1), 99.9);
+  assert.equal(Tempo.accuracy(317, 0), 100);
+  const { w, el, input, click, select, submit, rows, time } = setup(t, { goalAccuracy: 100 });
+  await wait();
+  click("open-training");
+  select("opt-format", "custom");
+  const box = w.document.querySelector("#training-form textarea");
+  box.value = Array(53).fill("abcde").join(" ");
+  box.dispatchEvent(new w.Event("input"));
+  submit();
+  input("z");
+  input("");
+  time(60000);
+  input(box.value);
+  await wait();
+  assert.equal(el("result-accuracy").textContent, "99.7%");
+  assert.match(el("diagnostics").textContent, /Keep practicing toward/);
+  assert.equal(rows()[0].accuracy, 99.7);
+  assert.deepEqual(rows()[0].misses, {});
+  assert.match(el("miss-ranking").textContent, /1 miss/);
+  click("open-history");
+  assert.match(el("history-content").textContent, /excluded from history and backups/);
+  assert.doesNotMatch(el("history-content").textContent, /No missed keys saved|Clean personal best/);
+  assert.match(el("diagnostics").textContent, /New high-accuracy personal best/);
+});
+
+test("history explains the accuracy threshold and separates private misses from saved keys", async (t) => {
+  for (const lang of ["en", "ar"]) {
+    const { w, click, el } = setup(t, {}, "?lang=" + lang);
+    await wait();
+    const record = { date: new Date().toISOString(), lang, duration: 15, wpm: 42, accuracy: 99.7 };
+    const saved = [
+      { ...record, format: "custom", misses: {} },
+      { ...record, format: "targeted", misses: {} },
+      { ...record, format: "timed", misses: { q: 2 } },
+    ];
+    w.localStorage.setItem(history, JSON.stringify(saved));
+    click("open-history");
+    const panel = el("history-content");
+    assert.match(panel.textContent, lang === "en" ? /97% accuracy or higher/ : /٩٧٪ فأعلى/);
+    assert.match(panel.textContent, lang === "en" ? /Custom text and targeted practice/ : /النصوص الخاصة والتدريب الموجّه/);
+    assert.match(panel.textContent, lang === "en" ? /q · 2/ : /q · ٢/);
+    assert.deepEqual(JSON.parse(w.localStorage.getItem(history)), saved);
+  }
+});
+
+test("poetry is searchable without changing seeded text challenges", () => {
+  for (const lang of ["en", "ar"]) {
+    const rows = json("library/" + lang + ".json");
+    const previous = rows.filter((row) => !row.poetrySource);
+    const poems = Tempo.filter(rows, { category: "poetry" });
+    assert.equal(poems.length, 3);
+    for (const row of poems) {
+      const query = row.title.split(" — ")[0];
+      assert.deepEqual(Tempo.filter(rows, { category: "poetry", query }), [row]);
+      assert.equal(new URL(row.poetrySource).hostname, lang === "ar" ? "ar.wikisource.org" : "www.gutenberg.org");
+    }
+    for (const level of [1, 2]) {
+      const firstWords = (library) => {
+        const words = Tempo.challengeWords({ lang, level, edition: 42, topic: "T" }, library);
+        return Array.from({ length: 100 }, () => words.next().value);
+      };
+      assert.deepEqual(firstWords(rows), firstWords(previous));
+    }
+  }
+});
+
+test("Blake follows the opening stanza of Gutenberg eBook 1934", () => {
+  const row = json("library/en.json").find((p) => p.id === "en-poem-blake");
+  assert.equal(row.title, "William Blake — The Tiger");
+  assert.equal(row.poetrySource, "https://www.gutenberg.org/ebooks/1934");
+  assert.match(row.text, /^Tiger, tiger, burning bright .* Could frame thy fearful symmetry\?$/);
+  assert.match(Tempo.poemCredit(row), /The Tyger.*#1934/);
 });

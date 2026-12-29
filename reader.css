@@ -408,3 +408,4 @@ body.reader {
     font-size: 2rem;
   }
 }
+.poem-credit { overflow-wrap: anywhere; }

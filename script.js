@@ -291,7 +291,7 @@
       : digits(n) + (language === "ar" ? " " : "") + copy[language].shortSec;
 
   // Appearance preferences retain their original storage key.
-  const initialSettings = { theme: "slate", zen: true, clock: false, sound: false };
+  const initialSettings = { theme: "slate", zen: true, clock: true, sound: false };
   const settings = { ...initialSettings };
   const storageKey = "keytempo.settings.v2";
   let WebAudio;
@@ -471,8 +471,7 @@
   compactGuide.addEventListener?.("change", restoreGuide);
 
   let keyboardLanguage;
-  function buildKeyboard() {
-    const layout = state.layout;
+  function buildKeyboard(layout = state.layout) {
     if (keyboardLanguage === layout) {
       for (const key of keyEls.values()) key.classList.remove("pressed", "bad");
       return;
@@ -648,11 +647,18 @@
     const title = phase === "done" ? strings.resultTitle : strings.title;
     if ($("page-heading").textContent !== title) $("page-heading").textContent = title;
 
+    if (phase === "ready") {
+      $("zen-hint").textContent = strings[finePointer() ? "zenHint" : "zenTouchHint"];
+    }
     const description =
       phase === "done"
         ? tr(prefs.format)
         : phase === "ready"
-          ? strings[finePointer() ? "readyHint" : "touchHint"]
+          ? prefs.format === "count"
+            ? language === "ar"
+              ? "ينتهي التمرين عند " + digits(state.limit) + " كلمة، حتى لو لم تكتمل الجملة."
+              : "Stops at " + digits(state.limit) + " words, even mid-sentence."
+            : strings[finePointer() ? "readyHint" : "touchHint"]
           : strings.runningHint;
     if ($("description").textContent !== description) $("description").textContent = description;
   }
@@ -958,6 +964,10 @@
           .slice(records[index].letters[offset - 1].normalize("NFD").length)[0]
       : word.glyphs[offset]?.[0];
     const combo = pending ? "" : word.glyphs.slice(offset, offset + 2).join("");
+    if (prefs.format === "custom" && nextGlyph) {
+      const layout = promptLayout(nextGlyph, keyboardLanguage);
+      if (layout !== keyboardLanguage) buildKeyboard(layout);
+    }
     showNextKey(keyForCharacter.has(combo) ? combo : nextGlyph || " ");
 
     // At rest the caret is anchored by CSS to the first word, including RTL.
@@ -1290,6 +1300,13 @@
     reset(true, Boolean(state?.ranked && state.race && state.race === activeRace));
   }
 
+  // Ignore punctuation, digits and combining marks when choosing a custom prompt's base layout.
+  function promptLayout(text, fallback) {
+    const first = text.match(/\p{L}/u)?.[0];
+    if (!first) return fallback;
+    return /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(first) ? "ar" : "en";
+  }
+
   function reset(focus = true, ranked = false) {
     if (!library.has(language) && !starters[language]) return;
     // A synchronous selection must supersede any pending mode, even if cached.
@@ -1298,6 +1315,14 @@
     $("retry").hidden = true;
     $("retry").onclick = null;
     pasteSelection = null;
+    // Keep a linked drill reloadable without overwriting the saved practice mode.
+    if (!initial && linkedDrill && (prefs.format !== linkedDrill || prefs[linkedDrill] !== linkedRange)) {
+      const clean = new URL(location.href);
+      clean.searchParams.delete("mode");
+      clean.searchParams.delete("row");
+      history.replaceState(history.state, "", clean.href);
+      linkedDrill = null;
+    }
     const race = prefs.format === "race" ? activeRace : null;
     if (!race && prefs.dict && (["custom", "targeted"].includes(prefs.format) || !localVoice()))
       prefs.dict = false;
@@ -1329,7 +1354,9 @@
     state = {
       race,
       ranked: Boolean(race && ranked),
-      layout: race && ["N", "C"].includes(race.topic) ? "en" : language,
+      layout: prefs.format === "custom"
+        ? promptLayout(customText, language)
+        : race && ["N", "C"].includes(race.topic) ? "en" : language,
       dict: !race && prefs.dict,
       phase: "ready",
       raw: "",
@@ -1377,6 +1404,7 @@
     track.style.transform = "translateY(0px)";
     capture.disabled = false;
     capture.value = "";
+    track.classList.toggle("custom-prompt", prefs.format === "custom");
     track.lang = state.layout;
     track.dir = state.layout === "ar" ? "rtl" : "ltr";
     seconds = race?.seconds ?? (prefs.format === "dailyWarm" ? 60 : Number(prefs.durationChoice));
@@ -1387,8 +1415,9 @@
     $("race-invite").hidden = true;
     $("invite-text").value = "";
     $("copy-race").hidden = !race;
+    const activeMode = state.ranked ? "leaders" : prefs.format;
     for (const button of document.querySelectorAll("[data-mode]"))
-      button.setAttribute("aria-pressed", String(prefs.format === button.dataset.mode));
+      button.setAttribute("aria-pressed", String(activeMode === button.dataset.mode));
     state.passageWords = prefs.format === "readyTexts" ? selectedPassage(prefs).text.split(" ") : null;
     state.limit =
       state.passageWords?.length ??
@@ -1514,7 +1543,10 @@
       capture.focus({ preventScroll: true });
     selectByPointer = false;
   });
-  document.addEventListener("mousemove", revealControls, { passive: true });
+  // WebKit can emit a stationary mousemove after the prompt scrolls under the pointer.
+  document.addEventListener("mousemove", (event) => {
+    if (event.movementX || event.movementY) revealControls();
+  }, { passive: true });
   document.addEventListener(
     "pointermove",
     (event) => {
@@ -1746,6 +1778,8 @@
     skip: ["Skip to practice", "انتقل إلى التدريب"],
     quickTest: ["Speed test", "اختبار السرعة"],
     shortMinute: ["m", " د"],
+    zenHint: ["Esc · Show controls", "Esc · إظهار الأدوات"],
+    zenTouchHint: ["Tap to show controls", "المس لإظهار الأدوات"],
     touchHint: ["Tap the text and type to start.", "المس النص واكتب أول حرف للبدء."],
     challenges: ["Challenges", "التحديات"],
     race: ["Typing challenge", "تحدي الكتابة"],
@@ -1881,7 +1915,7 @@
     row: ["Keyboard rows", "صفوف لوحة المفاتيح"],
     targeted: ["Targeted practice", "تدريب موجّه"],
     speak: ["Hear current word", "استمع للكلمة الحالية"],
-    best: ["Clean personal best", "أفضل سرعة دقيقة"],
+    best: ["Best speed at 97% accuracy or higher", "أفضل سرعة بدقة ٩٧٪ فأعلى"],
     apply: ["Start Training", "ابدأ التدريب"],
     rest: ["Rest", "استراحة"],
     round: ["Round", "الجولة"],
@@ -1897,9 +1931,14 @@
     neighbor: ["Adjacent key", "مفتاح مجاور"],
     omit: ["Omission", "حرف متروك"],
     other: ["Other", "أخرى"],
+    accurateBest: ["New high-accuracy personal best", "رقم شخصي جديد بدقة عالية"],
     pb: ["New clean personal best", "رقم شخصي جديد بدقة عالية"],
     trend: ["Session trend · WPM and accuracy (%)", "تطور الجلسات · السرعة والدقة (٪)"],
-    heat: ["Cumulative missed keys", "المفاتيح الأضعف عبر الجلسات"],
+    heat: ["Missed keys in saved exercises", "أخطاء المفاتيح المحفوظة"],
+    privateMisses: [
+      "Custom text and targeted practice show missed keys only in the round results. For privacy, these keys are excluded from history and backups.",
+      "في النصوص الخاصة والتدريب الموجّه، تظهر أخطاء المفاتيح في نتيجة الجولة فقط. حفاظًا على الخصوصية، لا تُحفظ هذه الأخطاء في السجل أو النسخ الاحتياطية.",
+    ],
     clear: ["Clear history", "مسح السجل"],
     clearQuestion: ["Clear all saved attempts?", "هل تريد مسح جميع المحاولات المحفوظة؟"],
     empty: ["No attempts yet", "لا توجد محاولات بعد"],
@@ -1930,6 +1969,8 @@
   let activeRace = null;
   let lastRequest = 0;
   let initial = true;
+  let linkedDrill = null;
+  let linkedRange;
   const requestLanguage = params.get("lang");
   let preferred = "en";
   try {
@@ -2082,7 +2123,13 @@
       const clean = new URL(location.href);
       if (fragmentCode) clean.hash = "";
       clean.search = "";
-      history.replaceState(null, "", clean.href);
+      if (!race && (mode === "row" || mode === "hand")) {
+        linkedDrill = mode;
+        linkedRange = prefs[mode];
+        clean.searchParams.set("mode", mode);
+        if (mode === "row" && params.get("row") === "home") clean.searchParams.set("row", "home");
+      }
+      history.replaceState(history.state, "", clean.href);
     }
   }
   const defaults = {
@@ -2463,11 +2510,11 @@
       if (blob) download(blob, "score.png");
     }, "image/png");
   }
-  function resultActions(pane, record) {
+  function resultActions(pane, record, exactAccuracy) {
     const tools = element("div", "transfer");
     tools.append(action("share", () => resultCard(record)));
     if (prefs.goalWpm || prefs.goalAccuracy) {
-      const met = record.wpm >= prefs.goalWpm && record.accuracy >= prefs.goalAccuracy;
+      const met = record.wpm >= prefs.goalWpm && exactAccuracy >= prefs.goalAccuracy;
       const goals = [
         prefs.goalWpm && digits(prefs.goalWpm) + " " + tr("wpm"),
         prefs.goalAccuracy && percent(prefs.goalAccuracy),
@@ -2510,7 +2557,7 @@
     reset(true);
   }
   function* connectedDailyPassages(lang, random) {
-    const passages = library.get(lang);
+    const passages = library.get(lang).filter((row) => !row.poetrySource);
     let index = (Math.floor(random() * 4294967296) + warmupOffset) % passages.length;
     while (true) {
       yield* passages[index].text.split(" ");
@@ -2873,7 +2920,10 @@
       );
       pane.append(element("h3", "", tr("heat")));
       const counts = new Map();
-      for (const r of rows.filter((r) => r.lang === language))
+      const languageRows = rows.filter((r) => r.lang === language);
+      const hasPrivateRounds = languageRows.some((r) => r.format === "custom" || r.format === "targeted");
+      if (hasPrivateRounds) pane.append(element("p", "", tr("privateMisses")));
+      for (const r of languageRows)
         for (const [k, n] of Object.entries(r.misses)) counts.set(k, (counts.get(k) || 0) + Number(n));
       const heat = element("div", "chips");
       const peak = Math.max(1, ...counts.values());
@@ -2882,7 +2932,8 @@
         chip.style.setProperty("--heat", Math.round(15 + (55 * n) / peak) + "%");
         heat.append(chip);
       }
-      pane.append(heat.children.length ? heat : element("p", "", tr("noHistoryErrors")));
+      if (counts.size) pane.append(heat);
+      else if (!hasPrivateRounds) pane.append(element("p", "", tr("noHistoryErrors")));
       if (counts.size)
         pane.append(
           action("weakDrill", () => {
@@ -3002,7 +3053,7 @@
     };
     const exact = (100 * state.correct) / (state.correct + state.incorrect);
     record.clean = (state.timed || state.batch >= 2) && exact >= 97;
-    resultActions(pane, record);
+    resultActions(pane, record, exact);
     if (state.race) showRaceOutcome(state.race, record);
     const badge = element("p", "badge");
     pane.prepend(badge);
@@ -3020,7 +3071,7 @@
         ...similar.filter((r) => r.clean ?? r.accuracy >= 97).map((r) => r.wpm),
       );
       if (record.clean && record.wpm > best) {
-        badge.textContent = tr("pb");
+        badge.textContent = tr(record.accuracy === 100 ? "pb" : "accurateBest");
         // Challenge IDs are high-cardinality. Keep their bests within the bounded history.
         if (!record.challengeId) rememberBest(record);
       }
