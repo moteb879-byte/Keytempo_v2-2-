@@ -15,8 +15,8 @@ test("occupied port and unrelated pages cannot become Keytempo audit targets", a
   t.after(() => server.close());
   assert.notEqual(port, server.address().port);
   assert.match(checks["/"].title, /Keytempo$/);
-  assert.equal(checks["/library/ar.json"].passages, 344);
-  assert.equal(checks["/library/en.json"].passages, 328);
+  assert.equal(checks["/library/ar.json"].passages, 347);
+  assert.equal(checks["/library/en.json"].passages, 331);
   for (const route of ["/", "/ar/library/", "/en/accuracy/"])
     assert.equal((await verifyPage(server, route)).url, "http://127.0.0.1:" + server.address().port + route);
   assert.equal(other.listening, true);

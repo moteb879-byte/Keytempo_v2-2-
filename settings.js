@@ -25,6 +25,7 @@ const settingsLabels = {
   matches: ["matches", "نتيجة"],
   nothing: ["No matches. Change the filters.", "لا توجد نتائج. غيّر خيارات البحث."],
   technology: ["Technology", "التقنية"],
+  poetry: ["Poetry", "الشعر"],
   culture: ["History & culture", "التاريخ والثقافة"],
   business: ["Business & economics", "الأعمال والاقتصاد"],
   stories: ["Short stories", "قصص قصيرة"],
@@ -159,7 +160,8 @@ window.keytempoSettings = function (
     const prev = control("previousPassage", "previous-passage", () => move(-1));
     const next = control("nextPassage", "next-passage", () => move(1));
     actions.append(prev, next, clear);
-    group.append(filtersPanel, label, summary, actions, preview);
+    const credit = element("small", "poem-credit");
+    group.append(filtersPanel, label, summary, actions, preview, credit);
     let matches = list.matches;
     function show() {
       const passage = matches[select.selectedIndex];
@@ -169,6 +171,8 @@ window.keytempoSettings = function (
       start.disabled = !passage;
       preview.textContent = passage?.text || "";
       preview.hidden = !passage;
+      credit.hidden = !passage?.poetrySource;
+      credit.textContent = passage?.poetrySource ? Tempo.poemCredit(passage) : "";
       prev.disabled = next.disabled = matches.length < 2;
       clear.disabled = !Object.values(selection).some(Boolean);
       select.setAttribute("aria-invalid", String(!passage));
@@ -176,7 +180,7 @@ window.keytempoSettings = function (
       summary.textContent = passage
         ? [
             digits(matches.length) + " " + tr("matches"),
-            tr(passage.category === "advanced" ? "advancedTyping" : passage.category),
+            tr(passage.poetrySource ? "poetry" : passage.category === "advanced" ? "advancedTyping" : passage.category),
             tr(passage.difficulty),
             digits(passage.wordCount) + " " + wordUnit,
           ].join(" · ")
@@ -203,7 +207,7 @@ window.keytempoSettings = function (
     }
     for (const [key, values] of Object.entries({
       query: null,
-      category: Tempo.categories,
+      category: [...Tempo.categories, "poetry"],
       level: Tempo.levels,
       length: ["short", "medium", "long"],
     })) {

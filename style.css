@@ -1280,6 +1280,18 @@ body.zen-writing .test-card:has(#capture:focus-visible) {
   border-color: transparent;
   background: transparent;
 }
+.zen-hint {
+  display: none;
+  color: var(--subtle);
+  font-size: 0.8rem;
+  text-align: end;
+}
+body.zen-writing .zen-hint {
+  display: block;
+}
+body.zen-writing .live-stats {
+  display: none;
+}
 body.zen-writing .instrument-bar {
   border-color: transparent;
 }
@@ -1634,6 +1646,15 @@ body[data-font="large"] .writing-surface {
 }
 .word-track.passage > .word[dir="auto"] {
   direction: revert;
+}
+/* Let the browser resolve adjacent Arabic and Latin words as runs within one paragraph. */
+.word-track.passage.custom-prompt {
+  line-height: var(--line-height);
+}
+.word-track.passage.custom-prompt > .word {
+  display: inline;
+  vertical-align: baseline;
+  unicode-bidi: normal;
 }
 .show-lookahead .word.look {
   background: color-mix(in srgb, var(--accent) 15%, transparent);
@@ -2459,38 +2480,20 @@ body.dictating .word-track.passage > .word {
   min-height: 2.85rem;
   padding: 0.5rem;
 }
-.mode-bar button:is(:hover, [aria-pressed="true"]) {
+.mode-bar button:hover {
   background: var(--hover, #303344);
   color: var(--ink);
 }
-.mode-bar button[aria-pressed="true"] .icon {
-  color: var(--accent);
-}
-.mode-bar #open-race {
+.mode-bar button[aria-pressed="true"] {
   background: var(--accent);
   color: var(--on-hot, #271b0d);
   font-weight: 700;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
+}
+.mode-bar button[aria-pressed="true"] .icon {
+  color: inherit;
 }
 .mode-bar .short-label {
   display: none;
-}
-#open-race::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: repeating-linear-gradient(120deg, transparent 0 7px, currentColor 7px 10px);
-  mask-image: linear-gradient(90deg, black, transparent 30%, transparent 70%, black);
-  opacity: 0.1;
-}
-.mode-bar #open-race .icon {
-  color: inherit;
-}
-#open-race:hover {
-  filter: brightness(1.07);
 }
 .mode-bar .icon {
   width: 1.2rem;
@@ -3128,7 +3131,7 @@ html[dir="rtl"] #toggle-guide::after {
   #toggle-guide { gap: 0.38rem; }
 }
 
-#open-leaders, #rank-note, .rank-status { color:var(--accent); font-weight:700 }
+#rank-note, .rank-status { color:var(--accent); font-weight:700 }
 #leaders { width:min(36rem,95vw); padding:clamp(.85rem,3vw,1.5rem); max-height:88dvh; overflow:auto; overscroll-behavior:contain }
 #leaders .dialog-header { padding:0; position:static }
 #leaders p { color:var(--muted); line-height:1.65; font-size:.92rem; margin:.8rem 0 }
@@ -3162,3 +3165,4 @@ html[dir="rtl"] #toggle-guide::after {
   .starter-visible > .boot a { pointer-events:auto }
 }
 @keyframes offer-reload { from {visibility:hidden} to {visibility:visible} }
+.poem-credit { overflow-wrap: anywhere; }

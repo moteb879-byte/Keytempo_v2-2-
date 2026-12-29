@@ -24,7 +24,7 @@ for (const engine of [chromium, webkit]) {
         assert.equal(await page.locator("html").getAttribute("lang"), lang);
         await page.click("#library");
         await page.waitForSelector("#passage-choice");
-        assert.equal(await page.locator("#passage-choice option").count(), lang === "ar" ? 344 : 328);
+        assert.equal(await page.locator("#passage-choice option").count(), lang === "ar" ? 347 : 331);
         await page.click(".training-actions button");
         await page.focus("#capture");
         const first = (await page.textContent("#word-track"))[0];
