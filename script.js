@@ -1,3 +1,4 @@
+/* global createHistoryStore */
 (() => {
   "use strict";
 
@@ -744,6 +745,7 @@
     const lastTarget = words[state.records.length - 1]?.glyphs[previous.letters.length - 1];
     const append =
       inserted.start === previousLength &&
+      inserted.expected === undefined && // A selection can split the last grapheme.
       glyphs.length > inserted.start &&
       !(previous.letters.length && partialGlyph(previous.letters.at(-1), lastTarget));
     const oldLength = state.records.length;
@@ -869,6 +871,26 @@
     if (nativeHighlights) {
       for (const [kind, range] of word.ranges) highlights[kind].delete(range);
       word.ranges = [];
+      // WebKit invalidates a large track even for one live range. Dense
+      // alternating errors are costly even in a single word. Switch only
+      // the rendering strategy, keeping every run and its UTF-16 offsets.
+      const inline = submitted || (letters.length > 0 && (words.length >= 1000 || spans.length >= 200));
+      const matched = inline && !state.dict && spans.length === 1 && spans[0].kind === "correct";
+      word.element.classList.toggle("matched", matched);
+      if (inline && !matched) {
+        if (word.base === word.element) {
+          word.base = document.createElement("span");
+          word.node.replaceWith(word.base);
+        }
+      } else if (word.base !== word.element) {
+        // Restore the original text node and caret offsets, keeping annotations.
+        word.base.replaceWith(word.node);
+        word.base = word.element;
+        word.runs = [{ node: word.node, start: 0, end: word.text.length }];
+      }
+      if (matched) return;
+    }
+    if (word.base === word.element) {
       for (const { kind, start, end } of spans) {
         if (!kind) continue;
         const range = new Range();
@@ -878,10 +900,22 @@
         word.ranges.push([kind, range]);
       }
     } else {
-      // Plain inline runs keep contextual shaping in browsers without CSS Highlights.
+      // The target text is immutable. Reuse the unchanged leading runs
+      // and keep their text nodes available for selection and caret ranges.
+      let keep = 0;
+      while (keep < spans.length && keep < word.runs.length) {
+        const old = word.runs[keep];
+        if (old.kind !== spans[keep].kind || old.end !== spans[keep].end) break;
+        keep++;
+      }
+      if (keep === spans.length && keep === word.runs.length) return;
+      if (keep) {
+        while (word.base.childNodes.length > keep) word.base.lastChild.remove();
+      }
+      word.runs.length = keep;
       const fragment = document.createDocumentFragment();
-      word.runs = [];
-      for (const { kind, start, end } of spans) {
+      for (let i = keep; i < spans.length; i++) {
+        const { kind, start, end } = spans[i];
         const node = document.createTextNode(word.text.slice(start, end));
         if (kind) {
           const span = document.createElement("span");
@@ -889,9 +923,10 @@
           span.append(node);
           fragment.append(span);
         } else fragment.append(node);
-        word.runs.push({ node, start, end });
+        word.runs.push({ node, start, end, kind });
       }
-      word.base.replaceChildren(fragment);
+      if (keep) word.base.append(fragment);
+      else word.base.replaceChildren(fragment);
     }
   }
 
@@ -958,11 +993,14 @@
     }
     const pending =
       offset > 0 && partialGlyph(records[index]?.letters[offset - 1] || " ", word.glyphs[offset - 1]);
+    const targetGlyph = word.glyphs[offset];
     const nextGlyph = pending
       ? word.glyphs[offset - 1]
           .normalize("NFD")
           .slice(records[index].letters[offset - 1].normalize("NFD").length)[0]
-      : word.glyphs[offset]?.[0];
+      : targetGlyph && /^\p{L}\p{M}/u.test(targetGlyph)
+        ? String.fromCodePoint(targetGlyph.codePointAt(0))
+        : targetGlyph;
     const combo = pending ? "" : word.glyphs.slice(offset, offset + 2).join("");
     if (prefs.format === "custom" && nextGlyph) {
       const layout = promptLayout(nextGlyph, keyboardLanguage);
@@ -989,7 +1027,9 @@
       const rect = range.getClientRects()[0];
       if (rect) {
         rowHeight = parseFloat(getComputedStyle(word.element).lineHeight) || line.height;
-        cursorTop += Math.floor((rect.top - line.top) / rowHeight) * rowHeight;
+        // Fractional line heights can put a glyph's top just above the row
+        // boundary. Use its center to locate the actual wrapped line.
+        cursorTop += Math.floor((rect.top + rect.height / 2 - line.top) / rowHeight) * rowHeight;
       }
     }
     const scroll = Math.max(0, cursorTop - rowHeight);
@@ -1013,8 +1053,11 @@
   function accuracy() {
     return Tempo.accuracy(state.correct, state.incorrect);
   }
+  function hasSpeedSample() {
+    return state.timed || state.batch >= 2;
+  }
   function wpm(elapsedSeconds) {
-    return !state.timed && state.batch < 2 ? 0 : Tempo.speed(state.retained, elapsedSeconds);
+    return !hasSpeedSample() ? 0 : Tempo.speed(state.retained, elapsedSeconds);
   }
 
   function missCountText(count) {
@@ -1136,7 +1179,7 @@
     if (state.phase !== "running") return;
     // Freeze the score before mounting results, including on slower phones.
     const ended = state.timed ? state.deadline : performance.now(),
-      duration = Math.max(!state.timed && state.batch < 2 ? 1 : 0.001, elapsedAt(ended));
+      duration = Math.max(!hasSpeedSample() ? 1 : 0.001, elapsedAt(ended));
     const tail = state.records.at(-1),
       expected = words[state.records.length - 1]?.glyphs[tail.letters.length - 1];
     if (tail.letters.length && partialGlyph(tail.letters.at(-1), expected)) {
@@ -1158,7 +1201,7 @@
     updateReadouts(ended);
     stopDictation();
     capture.disabled = true;
-    $("result-wpm").textContent = !state.timed && state.batch < 2 ? "—" : digits(wpm(duration));
+    $("result-wpm").textContent = !hasSpeedSample() ? "—" : digits(wpm(duration));
     $("result-accuracy").textContent = percent(accuracy());
     $("result-correct").textContent = digits(state.correct);
     $("result-incorrect").textContent = digits(state.incorrect);
@@ -1169,9 +1212,7 @@
     $("announcement").textContent =
       copy[language].resultTitle +
       " · " +
-      digits(wpm(duration)) +
-      " " +
-      copy[language].speedName +
+      (hasSpeedSample() ? digits(wpm(duration)) + " " + copy[language].speedName : tr("unmeasured")) +
       " · " +
       percent(accuracy()) +
       " " +
@@ -1215,26 +1256,43 @@
   }
 
   let editHint = null;
-  // Only undo an exact, standalone trailing character. Word boundaries, combining
-  // marks, substitutions and IME edits still reconcile the complete snapshot.
-  function removeLastLetter(value) {
-    if (editHint || value.length !== state.raw.length - 1 || !state.raw.startsWith(value)) return false;
-    const ch = state.raw.at(-1);
-    const index = state.records.length - 1;
-    const letters = state.records[index].letters;
-    if (!/^[\x21-\x7eء-ي٠-٩،؛؟]$/u.test(ch) || state.glyphs.at(-1) !== ch || letters.at(-1) !== ch)
-      return false;
+  // Undo only an exact suffix of standalone keys. Validate the entire change
+  // before mutating any record. Complex graphemes and replacements rescore.
+  function undoTrailingKeys(value) {
+    const count = state.raw.length - value.length;
+    if (!value || editHint || count <= 0 || !state.raw.startsWith(value)) return false;
+    const first = state.glyphs.length - count;
+    if (first < 0 || !/^[\x20-\x7eء-ي٠-٩،؛؟]+$/u.test(state.raw.slice(value.length))) return false;
+    for (let i = 0; i < count; i++) {
+      if (state.glyphs[first + i] !== state.raw[value.length + i] || state.autoSpaces.has(first + i))
+        return false;
+    }
+
+    // Historical attempts stay in the accuracy totals. Only retained hits
+    // are reversed, including spaces earned at complete word boundaries.
+    for (let i = state.glyphs.length - 1; i >= first; i--) {
+      const entry = state.records.at(-1);
+      if (state.glyphs[i] === " ") {
+        if (entry.straySpaces) entry.straySpaces--;
+        else {
+          state.records.pop();
+          const previous = state.records.at(-1);
+          previous.submitted = false;
+          if (previous.letters.length === words[state.records.length - 1].glyphs.length) state.retained--;
+        }
+      } else {
+        const ch = entry.letters.pop();
+        if (equivalent(ch, words[state.records.length - 1].glyphs[entry.letters.length])) state.retained--;
+      }
+    }
     state.batch++;
-    state.glyphs.pop();
-    letters.pop();
-    // Accuracy and error history count attempts. Only retained speed loses a hit.
-    if (equivalent(ch, words[index].glyphs[letters.length])) state.retained--;
-    state.dirtyFrom = Math.min(state.dirtyFrom ?? Infinity, index);
+    state.glyphs.length = first;
+    state.dirtyFrom = Math.min(state.dirtyFrom ?? Infinity, state.records.length - 1);
     return true;
   }
 
   function reconcileInput(value) {
-    if (removeLastLetter(value)) return null;
+    if (undoTrailingKeys(value)) return null;
     const tail = value.slice(state.raw.length);
     const simple =
       /^[\x20-\x7eء-ي٠-٩،؛؟]$/u.test(tail) && value.startsWith(state.raw) && !state.raw.endsWith("\u200d");
@@ -1846,6 +1904,9 @@
     passageProgress: ["Passage progress", "التقدم في النص"],
     noHistoryErrors: ["No missed keys saved for this language.", "لا توجد أخطاء محفوظة لهذه اللغة."],
     loading: ["Loading passages…", "جار تحميل النصوص…"],
+    loadingBoard: ["Opening the leaderboard…", "جارٍ فتح الصدارة…"],
+    boardLoadError: ["Could not open the leaderboard. Check your connection and try again.", "تعذّر فتح الصدارة. تحقّق من الاتصال وحاول مجددًا."],
+    setupLoadError: ["Could not open training settings. Check your connection and try again.", "تعذّر فتح إعدادات التدريب. تحقّق من الاتصال وحاول مجددًا."],
     loadError: [
       "Could not load the library. Check the connection or use the local server.",
       "تعذر تحميل المكتبة. تحقق من الاتصال أو استخدم الخادم المحلي.",
@@ -1932,20 +1993,44 @@
     omit: ["Omission", "حرف متروك"],
     other: ["Other", "أخرى"],
     accurateBest: ["New high-accuracy personal best", "رقم شخصي جديد بدقة عالية"],
-    pb: ["New clean personal best", "رقم شخصي جديد بدقة عالية"],
+    pb: ["New clean personal best · 100% accuracy", "رقم شخصي جديد بدقة ١٠٠٪"],
     trend: ["Session trend · WPM and accuracy (%)", "تطور الجلسات · السرعة والدقة (٪)"],
     heat: ["Missed keys in saved exercises", "أخطاء المفاتيح المحفوظة"],
     privateMisses: [
       "Custom text and targeted practice show missed keys only in the round results. For privacy, these keys are excluded from history and backups.",
       "في النصوص الخاصة والتدريب الموجّه، تظهر أخطاء المفاتيح في نتيجة الجولة فقط. حفاظًا على الخصوصية، لا تُحفظ هذه الأخطاء في السجل أو النسخ الاحتياطية.",
     ],
+    olderAttempts: ["Show all older attempts", "عرض جميع المحاولات الأقدم"],
     clear: ["Clear history", "مسح السجل"],
-    clearQuestion: ["Clear all saved attempts?", "هل تريد مسح جميع المحاولات المحفوظة؟"],
+    sharedHistory: [
+      "Anyone using this browser profile can see your history. Use a private window on shared devices.",
+      "يمكن لمن يستخدم ملف المتصفح نفسه رؤية سجلك. استخدم نافذة خاصة على الأجهزة المشتركة.",
+    ],
+    historyChanged: [
+      "History changed. Nothing was cleared. Refresh history to review the latest attempts.",
+      "تغيّر السجل. لم تُمسح أي محاولة. حدّث السجل لمراجعة أحدث المحاولات.",
+    ],
+    refreshHistory: ["Refresh history", "تحديث السجل"],
+    bestsUnavailable: [
+      "Personal bests may be incomplete. You can still review your attempts.",
+      "قد تكون الأرقام الشخصية غير مكتملة. يمكنك مراجعة المحاولات المتاحة.",
+    ],
+    partialExport: [
+      "Backup prepared from available data only. Check it before replacing another backup.",
+      "تضم النسخة البيانات المتاحة فقط. تحقّق منها قبل استبدال نسخة أخرى.",
+    ],
+    clearedHistory: ["Attempts cleared. Separate personal bests and settings were kept.", "مُسحت المحاولات. بقيت الأرقام الشخصية المستقلة والإعدادات."],
+    noBest: ["No qualifying result yet", "لا توجد نتيجة مؤهلة بعد"],
+    clearQuestion: [
+      "Clear saved attempts and their statistics? Separate personal bests and settings will stay.",
+      "هل تريد مسح المحاولات وإحصاءاتها؟ ستبقى الأرقام الشخصية المحفوظة بشكل مستقل والإعدادات.",
+    ],
     empty: ["No attempts yet", "لا توجد محاولات بعد"],
     noPairs: ["No measured transitions", "لا توجد انتقالات مقاسة"],
     ms: ["ms", "مللي ثانية"],
     elapsed: ["Elapsed time", "الوقت المنقضي"],
-    chart: ["Speed by second", "السرعة لكل ثانية"],
+    unmeasured: ["Speed not measured. The whole exercise arrived in one input.", "لم تُقَس السرعة لأن التمرين وصل دفعة واحدة."],
+    chart: ["Speed over time (seconds)", "السرعة مع الزمن (بالثواني)"],
     misses: ["Errors", "أخطاء"],
     durationChoice: ["Time limit", "مدة الاختبار"],
     pattern: ["Practice", "تدريب"],
@@ -1983,12 +2068,15 @@
     const id = values[language + "Passage"];
     return rows.find((p) => p.id === id || p.id === language + "-" + id) || rows[0];
   };
+  // Bound each attempt separately so the compact pool can still fall back to the full catalog.
+  const catalogTimeoutMs = 15000;
+  const catalogOptions = () => ({ signal: window.AbortSignal?.timeout?.(catalogTimeoutMs) });
   const pendingLibraries = new Map();
   async function ensureLibrary(lang) {
     if (library.has(lang)) return;
     if (pendingLibraries.has(lang)) return pendingLibraries.get(lang);
     const pending = (async () => {
-      const response = await fetch("library/" + lang + ".json");
+      const response = await fetch("library/" + lang + ".json", catalogOptions());
       if (!response.ok) throw Error("library");
       const rows = await response.json();
       if (!rows.length || !rows.every((p) => p.language === lang && p.text && p.id)) throw Error("language");
@@ -2011,7 +2099,7 @@
     const pending = (async () => {
       try {
         const path = "library/" + lang + "-speed.json";
-        const response = await fetch(path);
+        const response = await fetch(path, catalogOptions());
         const pool = response.ok && (await response.json());
         if (!Tempo.validSpeedPool(pool)) throw Error("Incomplete speed pool");
         speedPools.set(lang, pool);
@@ -2027,14 +2115,23 @@
       pendingSpeed.delete(lang);
     }
   }
+  function loadingMessage(lang, key = "loading") {
+    const message = $("load-message");
+    message.parentElement.lang = lang;
+    message.parentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    message.textContent = copy[lang][key];
+    const retry = $("retry");
+    retry.textContent = copy[lang].retry;
+    retry.hidden = true;
+    return message;
+  }
   // Keep normal actions synchronous once loaded. Ignore superseded requests.
   async function withLibrary(action, includeSettings = false, load = ensureLibrary) {
     const current = ++lastRequest;
-    const message = $("load-message");
     const lang = language;
-    message.textContent = copy[lang].loading;
+    const boardRequest = load === loadLeaders;
+    const message = loadingMessage(lang, boardRequest ? "loadingBoard" : "loading");
     message.hidden = false;
-    $("retry").hidden = true;
     try {
       await Promise.all([
         load(lang),
@@ -2042,7 +2139,8 @@
       ]);
     } catch {
       if (current !== lastRequest) return;
-      message.textContent = copy[lang].loadError;
+      const errorKey = boardRequest ? "boardLoadError" : includeSettings ? "setupLoadError" : "loadError";
+      message.textContent = copy[lang][errorKey];
       $("retry").hidden = false;
       $("retry").onclick = () => withLibrary(action, includeSettings, load);
       return;
@@ -2054,9 +2152,7 @@
   }
   async function loadLanguage(lang, race = null) {
     const request = ++lastRequest;
-    const message = $("load-message");
-    message.textContent = copy[lang].loading;
-    $("retry").hidden = true;
+    const message = loadingMessage(lang);
     $("workspace").inert = true;
     const requestedMode = initial && params.get("mode");
     const mode = ["readyTexts", "timed", "dailyWarm", "row", "hand"].includes(requestedMode) ? requestedMode : null;
@@ -2082,7 +2178,6 @@
     } catch {
       if (request !== lastRequest) return;
       message.textContent = copy[lang].loadError;
-      $("retry").textContent = copy[lang].retry;
       $("retry").hidden = false;
       $("retry").onclick = () => loadLanguage(lang, race);
       $("workspace").inert = !state;
@@ -2190,10 +2285,15 @@
   if (!WebAudio) prefs.metro = false;
   let customText = "",
     targets = [],
-    burstTimer,
-    historyCache = [],
-    writeQueue = Promise.resolve();
-  const historyKey = "keytempo.history.v3";
+    burstTimer;
+  const historyStore = createHistoryStore({
+    storage: () => localStorage,
+    locks: () => navigator.locks,
+    normalizeRecord,
+    parseBests: Tempo.bests,
+    notify: (key) => { $("notice").textContent = tr(key); },
+  });
+  const { historyKey, bestKey, readHistory, saveHistory, bestId, storedBests, rememberBest, locked } = historyStore;
   function element(tag, cls, value) {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -2394,30 +2494,38 @@
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
-  function historyTools(pane) {
+  function historyTools(pane, displayedRows) {
     const tools = element("div", "transfer");
-    const notice = element("p");
+    const notice = element("p", "history-status");
     notice.setAttribute("role", "status");
-    if (memoryOnly) notice.textContent = tr("sessionOnly");
+    notice.setAttribute("aria-atomic", "true");
+    if (historyStore.memoryOnly) notice.textContent = tr("sessionOnly");
+    else if (historyStore.bestsUnavailable) notice.textContent = tr("bestsUnavailable");
     const input = element("input");
     input.type = "file";
     input.accept = ".json,application/json";
     input.hidden = true;
+    const importButton = action("importData", () => input.click());
+    const active = () => historyDialog.open && notice.isConnected;
     input.onchange = async () => {
+      if (importButton.disabled || !active()) return;
+      importButton.disabled = true;
       try {
         const file = input.files[0];
         if (!file) return;
         if (file.size > 1048576) throw Error("size");
         const data = Tempo.backup(JSON.parse(await file.text()), initialSettings, defaults);
-        if (!confirm(tr("replace"))) return;
+        if (!active() || !confirm(tr("replace"))) return;
         try {
           await ensureLibrary(data.language);
         } catch {
           notice.textContent = tr("loadError");
           return;
         }
-        if (!historyDialog.open || !notice.isConnected) return;
+        if (!active()) return;
         await locked(() => {
+          // Another tab may hold the lock until after this dialog was dismissed.
+          if (!active()) return;
           try {
             Tempo.restore(localStorage, [
               [storageKey, data.settings],
@@ -2430,9 +2538,7 @@
             notice.textContent = tr("storageFailed");
             return;
           }
-          memoryOnly = false;
-          historyCache = data.history;
-          for (const key of Object.keys(memoryBests)) delete memoryBests[key];
+          historyStore.restored(data.history);
           Object.assign(settings, data.settings);
           Object.assign(prefs, data.training);
           if (!WebAudio) {
@@ -2452,11 +2558,13 @@
         notice.textContent = tr("invalid");
       } finally {
         input.value = "";
+        importButton.disabled = false;
       }
     };
     tools.append(
       action("exportData", async () => {
-        await writeQueue;
+        await historyStore.idle();
+        if (!active()) return;
         const data = {
           version: 1,
           settings,
@@ -2466,11 +2574,31 @@
           bests: storedBests(),
         };
         download(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), "backup.json");
-        notice.textContent = tr("exported");
+        notice.textContent = tr(historyStore.memoryOnly || historyStore.bestsUnavailable ? "partialExport" : "exported");
       }),
-      action("importData", () => input.click()),
+      importButton,
       input,
     );
+    if (displayedRows.length) {
+      const clear = action("clear", () => {
+        if (!window.confirm(tr("clearQuestion"))) return;
+        locked(() => {
+          if (!active()) return;
+          if (JSON.stringify(readHistory()) !== JSON.stringify(displayedRows)) {
+            notice.textContent = tr("historyChanged");
+            const refresh = action("refreshHistory", openHistory);
+            clear.replaceWith(refresh);
+            refresh.focus();
+            return;
+          }
+          saveHistory([]);
+          openHistory();
+          if (!historyStore.memoryOnly && !historyStore.bestsUnavailable)
+            pane.querySelector(".history-status").textContent = tr("clearedHistory");
+        });
+      });
+      tools.append(clear);
+    }
     pane.append(tools, notice);
   }
   function resultCard(record) {
@@ -2490,7 +2618,7 @@
     ctx.textAlign = "center";
     ctx.direction = language === "ar" ? "rtl" : "ltr";
     for (const [x, value, title] of [
-      [330, digits(record.wpm), "wpm"],
+      [330, record.speedMeasured === false ? "—" : digits(record.wpm), "wpm"],
       [870, percent(record.accuracy), "accuracy"],
     ]) {
       ctx.font = "bold 130px sans-serif";
@@ -2637,85 +2765,6 @@
       row.passageId = library.get(row.lang)?.find((p) => p.title === a.passageTitle)?.id;
     return row;
   }
-  function readHistory() {
-    if (memoryOnly) return historyCache;
-    try {
-      const raw = localStorage.getItem(historyKey);
-      let rows = JSON.parse(raw);
-      if (raw !== null && !Array.isArray(rows)) throw Error("Unreadable history");
-      if (!Array.isArray(rows)) {
-        rows = [];
-        for (const k of Object.keys(localStorage)) {
-          if (!/^keytempo.*(?:history|attempt)/i.test(k) || k === historyKey) continue;
-          const prior = JSON.parse(localStorage.getItem(k));
-          const list = Array.isArray(prior) ? prior : (prior?.attempts ?? prior?.records);
-          if (Array.isArray(list)) rows.push(...list);
-        }
-      }
-      return rows
-        .map(normalizeRecord)
-        .filter(Boolean)
-        .sort((a, b) => new Date(a.date) - new Date(b.date))
-        .slice(-100);
-    } catch {
-      memoryOnly = true;
-      return historyCache;
-    }
-  }
-  function locked(fn) {
-    const run = async () => {
-      let started = false;
-      try {
-        if (navigator.locks?.request)
-          return await navigator.locks.request(historyKey, () => {
-            started = true;
-            return fn();
-          });
-      } catch (error) {
-        if (started) throw error;
-      }
-      return fn();
-    };
-    writeQueue = writeQueue.then(run, run).catch(() => {});
-    return writeQueue;
-  }
-  let memoryOnly = false;
-  function saveHistory(rows) {
-    historyCache = rows;
-    if (memoryOnly) {
-      $("notice").textContent = tr("sessionOnly");
-      return;
-    }
-    try {
-      localStorage.setItem(historyKey, JSON.stringify(rows));
-    } catch {
-      memoryOnly = true;
-      $("notice").textContent = tr("sessionOnly");
-    }
-  }
-  const bestKey = "keytempo.clean-bests.v3";
-  const memoryBests = Object.create(null);
-  function bestId(record) {
-    return [record.lang, record.format, record.format === "timed" ? record.duration : ""].join("|");
-  }
-  function storedBests() {
-    try {
-      return { ...Tempo.bests(JSON.parse(localStorage.getItem(bestKey) || "{}")), ...memoryBests };
-    } catch {
-      memoryOnly = true;
-      return { ...memoryBests };
-    }
-  }
-  function rememberBest(record) {
-    const id = bestId(record),
-      values = storedBests();
-    values[id] = Math.max(values[id] || 0, record.wpm);
-    memoryBests[id] = values[id];
-    if (memoryOnly) return;
-    try {
-      localStorage.setItem(bestKey, JSON.stringify(values));
-    } catch {}
-  }
   function matching(a) {
     return (
       a.lang === language &&
@@ -2725,10 +2774,10 @@
     );
   }
   function bestOf(rows) {
-    return Math.max(
-      storedBests()[bestId({ lang: language, format: prefs.format, duration: seconds })] || 0,
-      ...rows.filter((a) => matching(a) && (a.clean ?? a.accuracy >= 97)).map((a) => a.wpm),
-    );
+    const saved = storedBests()[bestId({ lang: language, format: prefs.format, duration: seconds })];
+    const qualifying = rows.filter((a) => matching(a) && (a.clean ?? a.accuracy >= 97)).map((a) => a.wpm);
+    if (saved !== undefined) qualifying.push(saved);
+    return qualifying.length ? Math.max(...qualifying) : null;
   }
   function elapsedAt(now) {
     return state.startedAt === null
@@ -2819,54 +2868,36 @@
     }
     return errors;
   }
-  function series(duration) {
-    const bins = Array.from({ length: Math.min(3600, Math.max(1, Math.ceil(duration))) }, () => ({
-      raw: 0,
-      net: 0,
-      errors: 0,
-    }));
-    for (const e of state.events) {
-      const b = bins[Math.min(bins.length - 1, Math.floor(e.t))];
-      b.raw++;
-      if (!e.hit) b.errors++;
-    }
-    let previous = 0;
-    for (const sample of state.samples) {
-      const b = bins[Math.min(bins.length - 1, Math.floor(sample.t))];
-      b.net += sample.retained - previous;
-      previous = sample.retained;
-    }
-    bins.forEach((b, i) => {
-      const span = Math.min(1, Math.max(0.001, duration - i));
-      b.raw = Math.round((b.raw * 12) / span);
-      b.net = Math.max(0, Math.round((b.net * 12) / span));
-    });
-    return bins;
-  }
-  function chart(parent, rows, seriesKeys, title, withErrors = false) {
+  function chart(parent, rows, seriesKeys, title, duration = null) {
+    const withErrors = duration !== null;
     const ns = "http://www.w3.org/2000/svg",
       svg = document.createElementNS(ns, "svg"),
+      axis = document.createElementNS(ns, "svg"),
+      ticks = document.createElementNS(ns, "svg"),
+      plot = element("div", "plot"),
       W = 640,
       H = 130,
-      pad = 30;
-    function shape(tag, attrs, value) {
+      pad = 8;
+    function shape(tag, attrs, value, layer = svg) {
       const n = document.createElementNS(ns, tag);
       for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
       if (value !== undefined) n.textContent = value;
-      svg.append(n);
+      layer.append(n);
       return n;
     }
     parent.append(element("h3", "", tr(title)));
-    svg.setAttribute("viewBox", "0 0 640 156");
-    svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", tr(title));
-    svg.setAttribute("class", "plot");
+    // Scale only the data. Axis labels keep their CSS font size on narrow screens.
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("preserveAspectRatio", "none");
+    plot.setAttribute("role", "img");
+    plot.setAttribute("aria-label", tr(title));
+    plot.append(axis, svg, ticks);
     const max = Math.max(1, ...rows.flatMap((r) => seriesKeys.map((k) => r[k]))),
       x = (i) => pad + (i * (W - 2 * pad)) / Math.max(1, rows.length - 1),
       y = (n) => H - 10 - (n * (H - 24)) / max;
-    for (const n of [0, Math.ceil(max / 2), max]) {
+    for (const n of [0, max === 1 ? 0.5 : Math.ceil(max / 2), max]) {
       shape("line", { x1: pad, x2: W - pad, y1: y(n), y2: y(n), class: "gridline" });
-      shape("text", { x: 0, y: y(n) + 4 }, digits(n));
+      shape("text", { x: "100%", y: (100 * y(n)) / H + "%", dy: "0.32em", "text-anchor": "end" }, digits(n), axis);
     }
     seriesKeys.forEach((k, j) => {
       shape("polyline", { points: rows.map((r, i) => x(i) + "," + y(r[k])).join(" "), class: "line s" + j });
@@ -2874,22 +2905,72 @@
     });
     if (withErrors)
       rows.forEach((b, i) => {
-        if (b.errors) shape("circle", { cx: x(i), cy: H + 2, r: 2.5, class: "error-dot" });
+        if (b.errors) shape("circle", { cx: x(i), cy: H - 3, r: 2.5, class: "error-dot" });
       });
-    shape("text", { x: pad, y: 150 }, digits(1));
-    if (rows.length > 1) shape("text", { x: W - pad, y: 150 }, digits(rows.length));
-    parent.append(svg);
+    shape("text", { x: 0, y: "1em" }, digits(withErrors ? Math.round(100 * duration / rows.length) / 100 : 1), ticks);
+    if (rows.length > 1)
+      shape("text", { x: "100%", y: "1em", "text-anchor": "end" }, digits(withErrors ? Math.round(duration * 100) / 100 : rows.length), ticks);
+    parent.append(plot);
     const legend = element("div", "legend");
     [...seriesKeys, ...(withErrors ? ["misses"] : [])].forEach((k, i) =>
       legend.append(element("span", "s" + i, tr(k))),
     );
     parent.append(legend);
   }
+  function appendAttempts(pane, rows) {
+    const list = element("ol", "history-list");
+    list.id = "saved-attempts";
+    // Keep aggregates and exports complete. Only defer the older list items.
+    const recent = 20;
+    let cursor = rows.length;
+    function appendUntil(limit) {
+      while (cursor > limit) {
+        const r = rows[--cursor];
+        const date = new Date(r.date);
+        const weakest = Object.entries(r.misses).sort((a, b) => b[1] - a[1])[0]?.[0];
+        list.append(
+          element(
+            "li",
+            "",
+            [
+              r.date && Number.isFinite(+date) ? date.toLocaleString(language) : "—",
+              r.lang === "ar" ? "العربية" : "English",
+              library.get(r.lang)?.find((p) => p.id === r.passageId)?.title ??
+                r.passageTitle ??
+                (r.challengeId ? describeRace(Tempo.parseChallenge(r.challengeId)) : tr(r.format)) ??
+                tr("timed"),
+              durationText(Math.round(r.duration)),
+              (r.speedMeasured === false ? "—" : digits(r.wpm)) + " " + tr("wpm"),
+              percent(r.accuracy),
+              weakest === " " ? tr("spaceKey") : weakest,
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          ),
+        );
+      }
+    }
+    appendUntil(Math.max(0, rows.length - recent));
+    pane.append(list);
+    if (cursor) {
+      const more = action("olderAttempts", () => {
+        const first = list.children.length;
+        appendUntil(0);
+        more.remove();
+        list.children[first].tabIndex = -1;
+        list.children[first].focus();
+      });
+      more.setAttribute("aria-controls", list.id);
+      pane.append(more);
+    }
+  }
   function openHistory() {
     const pane = $("history-content");
     pane.replaceChildren();
     const rows = readHistory();
-    historyTools(pane);
+    pane.append(element("p", "history-privacy", tr("sharedHistory")));
+    const best = bestOf(rows);
+    historyTools(pane, rows);
     const latestRace = rows
       .slice()
       .reverse()
@@ -2907,17 +2988,15 @@
       element(
         "h3",
         "",
-        tr("best") + " · " + tr(prefs.format) + " · " + digits(bestOf(rows)) + " " + tr("wpm"),
+        tr("best") + " · " + tr(prefs.format) + " · " + (best === null ? tr("noBest") : digits(best) + " " + tr("wpm")),
       ),
     );
     if (!rows.length) pane.append(element("p", "", tr("empty")));
     else {
-      chart(
-        pane,
-        rows.map((r) => ({ net: r.wpm, accuracy: r.accuracy })),
-        ["net", "accuracy"],
-        "trend",
-      );
+      const measured = rows.filter((r) => r.speedMeasured !== false);
+      if (measured.length) {
+        chart(pane, measured.map((r) => ({ net: r.wpm, accuracy: r.accuracy })), ["net", "accuracy"], "trend");
+      }
       pane.append(element("h3", "", tr("heat")));
       const counts = new Map();
       const languageRows = rows.filter((r) => r.lang === language);
@@ -2929,7 +3008,7 @@
       const peak = Math.max(1, ...counts.values());
       for (const [k, n] of [...counts].sort((a, b) => b[1] - a[1])) {
         const chip = element("kbd", "", (k === " " ? tr("spaceKey") : k) + " · " + digits(n));
-        chip.style.setProperty("--heat", Math.round(15 + (55 * n) / peak) + "%");
+        chip.style.setProperty("--heat", Math.round(15 + (25 * n) / peak) + "%");
         heat.append(chip);
       }
       if (counts.size) pane.append(heat);
@@ -2946,59 +3025,19 @@
             );
           }),
         );
-      const list = element("ol", "history-list");
-      for (const r of rows.slice().reverse()) {
-        const date = new Date(r.date);
-        const weakest = Object.entries(r.misses).sort((a, b) => b[1] - a[1])[0]?.[0];
-        list.append(
-          element(
-            "li",
-            "",
-            [
-              r.date && Number.isFinite(+date) ? date.toLocaleString(language) : "—",
-              r.lang === "ar" ? "العربية" : "English",
-              library.get(r.lang)?.find((p) => p.id === r.passageId)?.title ??
-                r.passageTitle ??
-                (r.challengeId ? describeRace(Tempo.parseChallenge(r.challengeId)) : tr(r.format)) ??
-                tr("timed"),
-              durationText(Math.round(r.duration)),
-              digits(r.wpm) + " " + tr("wpm"),
-              percent(r.accuracy),
-              weakest === " " ? tr("spaceKey") : weakest,
-            ]
-              .filter(Boolean)
-              .join(" · "),
-          ),
-        );
-      }
-      pane.append(
-        list,
-        action("clear", () => {
-          if (window.confirm(tr("clearQuestion")))
-            locked(() => {
-              saveHistory([]);
-              for (const key of Object.keys(memoryBests)) delete memoryBests[key];
-              try {
-                localStorage.removeItem(bestKey);
-              } catch {
-                memoryOnly = true;
-              }
-              openHistory();
-            });
-        }),
-      );
+      appendAttempts(pane, rows);
     }
     if (!historyDialog.open) historyDialog.showModal();
+    else historyDialog.querySelector(".close").focus({ preventScroll: true });
+    historyDialog.scrollTop = 0;
   }
   function startTarget(items) {
     targets = items;
     prefs.format = "targeted";
     reset(true);
   }
-  function showDiagnostics(duration) {
-    const pane = $("diagnostics");
-    pane.replaceChildren();
-    const bins = series(duration),
+  function showSpeedMetrics(pane, duration) {
+    const bins = Tempo.speedSeries(state.events, state.samples, duration),
       mean = bins.reduce((a, b) => a + b.raw, 0) / bins.length;
     const sd = Math.sqrt(bins.reduce((a, b) => a + (b.raw - mean) ** 2, 0) / bins.length);
     const metrics = element("div", "metrics");
@@ -3009,12 +3048,19 @@
     }
     metric(
       "raw",
-      !state.timed && state.batch < 2 ? "—" : digits(Math.round((state.events.length * 12) / duration)),
+      digits(Math.round((state.events.length * 12) / duration)),
     );
     metric("consistency", percent(mean ? Math.round(Math.max(0, 1 - sd / mean) * 100) : 0));
     if (prefs.format === "burst") metric("peak", digits(state.peak));
     pane.append(metrics);
-    chart(pane, bins, ["net", "raw"], "chart", true);
+    chart(pane, bins, ["net", "raw"], "chart", duration);
+    return metrics;
+  }
+  function showDiagnostics(duration) {
+    const pane = $("diagnostics");
+    pane.replaceChildren();
+    const metrics = hasSpeedSample() ? showSpeedMetrics(pane, duration) : null;
+    if (!metrics) pane.append(element("p", "", tr("unmeasured")));
     pane.append(element("h3", "", tr("errors")));
     const patterns = element("div", "chips");
     for (const [k, n] of Object.entries(diagnostics()))
@@ -3047,12 +3093,13 @@
       passageTitle: state.passageWords ? selectedPassage(prefs).title : undefined,
       passageId: state.passageWords ? selectedPassage(prefs).id : undefined,
       duration: state.timed ? seconds : duration,
+      ...(!hasSpeedSample() ? { speedMeasured: false } : {}),
       wpm: wpm(duration),
       accuracy: accuracy(),
       misses: ["custom", "targeted"].includes(prefs.format) ? {} : Object.fromEntries(state.misses),
     };
     const exact = (100 * state.correct) / (state.correct + state.incorrect);
-    record.clean = (state.timed || state.batch >= 2) && exact >= 97;
+    record.clean = hasSpeedSample() && exact >= 97;
     resultActions(pane, record, exact);
     if (state.race) showRaceOutcome(state.race, record);
     const badge = element("p", "badge");
@@ -3061,6 +3108,7 @@
       const rows = readHistory();
       const similar = rows.filter(
         (r) =>
+          r.speedMeasured !== false &&
           r.lang === record.lang &&
           r.format === record.format &&
           (r.format !== "timed" || r.duration === record.duration) &&
@@ -3075,13 +3123,13 @@
         // Challenge IDs are high-cardinality. Keep their bests within the bounded history.
         if (!record.challengeId) rememberBest(record);
       }
-      if (similar.length) {
+      saveHistory([...rows, record].slice(-100));
+      if (metrics && similar.length) {
         const d = record.wpm - similar.at(-1).wpm;
         metrics.append(
           element("small", "", tr("delta") + " " + (d > 0 ? "+" : "") + digits(d) + " " + tr("wpm")),
         );
       }
-      saveHistory([...rows, record].slice(-100));
     });
   }
   function sayWord() {
@@ -3310,7 +3358,10 @@
     result.replaceChildren(element("strong", "", title), actions);
     result.append($("race-invite"));
     actions.append(action("leaders",()=>openLeaders()));
-    if (state.ranked) leaders.submitRank(state, result);
+    if (state.ranked) {
+      state.duration = record.duration;
+      leaders.submitRank(state, result);
+    }
   }
 
   // A ranked run is opt-in. No text, key events, name or practice history leaves the page.
@@ -3475,7 +3526,10 @@
   };
   $("next-text").onclick = nextText;
   $("open-training").onclick = () => showSettings();
-  $("open-history").onclick = openHistory;
+  $("open-history").onclick = (event) => {
+    event.currentTarget.focus({ preventScroll: true });
+    openHistory();
+  };
   $("listen").onclick = () => {
     sayWord();
     capture.focus();

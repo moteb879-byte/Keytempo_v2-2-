@@ -195,16 +195,24 @@
           "The code identifies the language, topic, level, duration and edition of a built-in exercise. A result invitation may include a speed target. The copy button puts the invitation on your clipboard when permitted. You choose who receives it. It contains no custom text, keystrokes or history."
         ],
         [
+          "Optional public leaderboard",
+          "When you open or refresh the board, the app sends Supabase the operation, language and browser ID if one exists. Choosing to compete creates a random ID in local storage to link rounds. No name is requested. Typing starts a ranking request. After 60 seconds, qualifying rounds send counts of retained correct characters, correct inputs and mistakes with the ID and language. Practice text and history are not sent."
+        ],
+        [
+          "What others see",
+          "The board shows rank, a participant number, best speed and accuracy. People sharing a browser profile may share the same ID. Clearing site data disconnects this browser from the public score but does not delete it. We have not verified how long the service keeps scores or how to remove them."
+        ],
+        [
           "Your controls",
-          "Other people using the same browser profile may see your records. Clear this site's data in your browser to remove local records and preferences. A JSON backup contains more detail than a result card. Keep it private and import it only on a device you trust. Import runs locally. You decide whether to share a downloaded PNG score card. Clearing site data leaves downloaded files in place."
+          "Anyone using this browser profile can see your last 100 attempts. In History, choose Clear history, then confirm or cancel. Clearing removes attempts and their statistics from the current history while keeping settings and separate personal bests. Clear site data in your browser to remove all local data, including older versions. Downloads remain. Keep JSON backups private. Local import replaces data after confirmation. You choose whether to share the PNG result card."
         ],
         [
           "Page requests and external sites",
-          "Your browser requests pages and practice files from the hosting provider. The host may log technical details such as IP address, requested path and request time. This version runs no advertising or analytics scripts. External sites you open, including GitHub, have their own privacy practices."
+          "Your browser requests pages and practice files from the hosting provider. The host may log technical details such as IP address, requested path and request time. This version runs no advertising or analytics scripts. External sites you open, including GitHub, have their own privacy practices. Vercel hosts the site. The app itself does not set cookies."
         ],
         [
           "Questions",
-          "Use the contact page to find the project repository. Keep private information and history files out of public discussions."
+          "Use the contact page to find the project repository. Keep private information and history files out of public discussions. Last updated December 30, 2026."
         ]
       ]
     },
@@ -533,16 +541,24 @@
           "يحدد الرمز لغة التمرين المدمج وموضوعه ومستواه ومدته ورقم نسخته. قد يضاف إليه هدف السرعة عند مشاركة نتيجة. ينسخ الزر الدعوة إلى الحافظة عند سماح المتصفح. تختار أنت من ترسلها إليه. لا تحتوي الدعوة على نصك المخصص أو سجل محاولاتك أو ضغطات المفاتيح."
         ],
         [
+          "الصدارة العامة الاختيارية",
+          "عند فتح الصدارة أو تحديثها يرسل التطبيق إلى Supabase نوع الطلب واللغة ومعرّف المتصفح إن وجد. عند اختيار المنافسة ينشئ المتصفح معرّفاً عشوائياً ويحفظه محلياً لربط الجولات. لا نطلب اسماً. عند بدء الكتابة نطلب تسجيل البداية. بعد 60 ثانية، إذا تأهلت المحاولة، نرسل أعداد الأحرف الصحيحة المتبقية والإدخالات الصحيحة والأخطاء مع المعرّف واللغة. لا نرسل نص التدريب أو سجل المحاولات."
+        ],
+        [
+          "ما يراه الآخرون",
+          "تعرض الصدارة المركز ورقماً مستعاراً وأفضل سرعة ودقة للمشارك. قد يشترك مستخدمو ملف المتصفح نفسه في المعرّف. مسح بيانات الموقع يفصل المتصفح عن النتيجة العامة ولا يحذفها. لم نتحقق من مدة الاحتفاظ لدى الخدمة أو طريقة حذف النتيجة منها."
+        ],
+        [
           "التحكم في بياناتك",
-          "قد يرى من يستخدم ملف المتصفح نفسه سجلك. لمسح السجل المحلي والتفضيلات احذف بيانات الموقع من المتصفح. تحتوي نسخة JSON على تفاصيل أكثر من بطاقة النتيجة، فاحتفظ بها في مكان خاص واستوردها على جهاز تثق به. يجري الاستيراد محليا. يمكنك اختيار مشاركة بطاقة النتيجة التي نزّلتها بصيغة PNG. لا يؤدي مسح بيانات الموقع إلى حذف الملفات المنزلة."
+          "يمكن لمن يستخدم ملف المتصفح نفسه رؤية آخر 100 محاولة. من السجل اختر «مسح السجل» ثم أكّد أو ألغِ. يزيل التأكيد المحاولات وإحصاءاتها من السجل الحالي دون تغيير الإعدادات أو الأرقام الشخصية المستقلة. لمسح كل البيانات المحلية بما فيها بيانات الإصدارات السابقة احذف بيانات الموقع من المتصفح. تبقى الملفات المنزّلة. احتفظ بنسخة JSON في مكان خاص. يستبدل الاستيراد المحلي البيانات بعد موافقتك. أنت من يختار مشاركة بطاقة PNG."
         ],
         [
           "طلبات الصفحات والروابط الخارجية",
-          "يطلب متصفحك الصفحات وملفات التدريب من مزود الاستضافة، الذي قد يسجل بيانات تقنية مثل عنوان الشبكة ومسار الصفحة ووقت الطلب. لا تشغّل هذه النسخة برمجيات للإعلانات أو التحليلات. تخضع المواقع الخارجية التي تفتحها مثل GitHub لسياسات الخصوصية الخاصة بها."
+          "يطلب متصفحك الصفحات وملفات التدريب من مزود الاستضافة، الذي قد يسجل بيانات تقنية مثل عنوان الشبكة ومسار الصفحة ووقت الطلب. لا تشغّل هذه النسخة برمجيات للإعلانات أو التحليلات. تخضع المواقع الخارجية التي تفتحها مثل GitHub لسياسات الخصوصية الخاصة بها. تستضيف Vercel الموقع. لا يضع التطبيق نفسه ملفات تعريف ارتباط."
         ],
         [
           "الاستفسارات",
-          "تجد رابط مستودع المشروع في صفحة التواصل. تجنب إرفاق أي معلومات خاصة أو ملفات سجل في النقاشات العامة."
+          "تجد رابط مستودع المشروع في صفحة التواصل. تجنب إرفاق أي معلومات خاصة أو ملفات سجل في النقاشات العامة. آخر تحديث في 30 ديسمبر 2026."
         ]
       ]
     },

@@ -914,7 +914,6 @@ html[lang="ar"] :is(h1, h2, .score-value, .time-value, .word-track) {
   letter-spacing: normal;
 }
 html[lang="ar"] .word-track {
-  font-family: var(--arabic);
   font-weight: 400;
   column-gap: 0.44em;
 }
@@ -1690,17 +1689,20 @@ body[data-font="large"] .writing-surface {
   margin-block: 1.3rem 0.55rem;
 }
 .plot {
-  display: block;
-  width: 100%;
-  max-height: 12rem;
-  border-radius: 0.55rem;
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  grid-template-rows: clamp(8.5rem, 20vw, 11rem) 1.45em;
+  column-gap: .4em;
+  padding: .45em .75em .25em .25em;
+  font-size: .8125rem;
+  border-radius: .55rem;
   background: var(--well, var(--page));
   direction: ltr;
 }
-.plot text {
-  fill: var(--subtle);
-  font-size: 11px;
-}
+.plot svg { width: 100%; height: 100%; min-width: 0; }
+.plot svg:last-child { grid-column: 2; }
+.plot text { fill: var(--subtle); font-size: inherit; }
+.plot :is(line, polyline) { vector-effect: non-scaling-stroke; }
 .gridline {
   stroke: var(--line);
 }
@@ -2043,7 +2045,7 @@ html[lang="ar"] .word-track {
 .word-track.passage > .word {
   max-width: 100%;
 }
-.word-track.passage > .word.current {
+.word-track.passage > .word.current:not(.matched) {
   color: var(--ink);
 }
 body.dictating .word-track.passage > .word {
@@ -2159,9 +2161,6 @@ body.dictating .word-track.passage > .word {
   font-size: 1.02rem;
   border-inline-start: 2px solid var(--line);
   padding-inline-start: 0.9rem;
-}
-.plot text {
-  font-size: 13px;
 }
 .site-footer {
   padding-block: 1.15rem;
@@ -2834,11 +2833,11 @@ html[lang="ar"] .word-track[lang="en"] {
   border-color: var(--medal);
 }
 .place {
-  display: grid;
+  display: inline-grid;
   place-items: center;
   border-radius: 50%;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 2em;
+  height: 2em;
   background: var(--medal);
   color: var(--page);
   font-weight: 700;
@@ -2891,9 +2890,10 @@ html[lang="ar"] .word-track[lang="en"] {
   }
   .mode-bar button {
     flex-direction: column;
-    gap: 0.32rem;
-    font-size: 0.78rem;
-    padding: 0.45rem 0.05rem;
+    gap: 0.24rem;
+    font-size: clamp(0.66rem, 2.85vw, 0.8rem);
+    padding: 0.45rem 0;
+    overflow-wrap: anywhere;
     line-height: 1.4;
   }
   .mode-bar .icon {
@@ -2960,9 +2960,6 @@ html[lang="ar"] .word-track[lang="en"] {
   }
 }
 @media (max-width: 400px) {
-  .mode-bar button {
-    font-size: 0.72rem;
-  }
   .race-tabs button,
   .race-row button {
     font-size: 0.76rem;
@@ -2977,9 +2974,6 @@ html[lang="ar"] .word-track[lang="en"] {
 @media (max-width: 360px) {
   .workspace .intro h1 {
     font-size: 1.24rem;
-  }
-  .mode-bar button {
-    font-size: 0.69rem;
   }
   .track-picker button {
     font-size: 0.71rem;
@@ -3142,11 +3136,9 @@ html[dir="rtl"] #toggle-guide::after {
 .rank-table th { color:var(--muted); font-size:.9em }
 .rank-table td:nth-child(3) { font-weight:700 }
 .rank-table .is-mine { background:var(--guide); color:var(--accent) }
-.place { display:inline-grid; place-items:center; width:2em; height:2em; font-weight:700; border-radius:50% }
 .rank-table tbody tr:nth-child(-n+3) .place { color:#231e1a; background:#ffce69 }
 .rank-table tbody tr:nth-child(2) .place { background:#cedaea }
 .rank-table tbody tr:nth-child(3) .place { background:#eda978 }
-@media(max-width:760px) { .mode-bar button {flex-direction:column; font-size:clamp(.66rem,2.85vw,.8rem); padding-inline:0; gap:.24rem; overflow-wrap:anywhere} }
 
 /* Keep the trainer out of the layout until the initial language is applied.
    Preserve the no-script page and leave network retries outside the trainer. */
@@ -3166,3 +3158,68 @@ html[dir="rtl"] #toggle-guide::after {
 }
 @keyframes offer-reload { from {visibility:hidden} to {visibility:visible} }
 .poem-credit { overflow-wrap: anywhere; }
+
+/* Reflow controls when text grows independently of viewport width. */
+.topbar, .workspace, #training-dialog { container-type: inline-size; }
+.topbar-inner, .controls, .instrument-bar, .live-stats, .workspace-footer,
+.shortcut, .round-title { flex-wrap: wrap; }
+.topbar-inner { row-gap: .65rem; }
+.controls { justify-content: center; }
+.instrument-bar { row-gap: .35rem; }
+.mode-bar button { min-width: 0; overflow-wrap: anywhere; }
+.studio-dialog { max-width: calc(100vw - 1.5rem); }
+@media (max-width: 520px) {
+  .studio-dialog { max-width: calc(100vw - 24px); padding: min(1rem, 4vw); }
+  .studio-dialog .dialog-header { top: max(-1rem, -4vw); }
+  .dialog-header h2 { font-size: clamp(1rem, 6vw, 1.35rem); }
+}
+.dialog-header h2, .transfer button, .training-actions .primary { overflow-wrap: anywhere; }
+.dialog-header { gap: .5rem; }
+.close { flex: none; }
+@container (max-width: 45rem) {
+  .topbar-inner { padding-block: .8rem; }
+  .controls { gap: .5rem; }
+  .controls > .divider { display: none; }
+  .mode-bar button { flex-direction: column; gap: .25rem; padding-inline: .1rem; }
+  .round-title .round-tools { min-width: 0; }
+  #quick-duration { width: 100%; }
+}
+@container (max-width: 31rem) {
+  .intro .round-tools.studio-tools { flex-wrap: wrap; }
+  .live-stats { gap: .45rem; }
+  .time-meter { display: none; }
+  .guide-meta { flex-wrap: wrap; }
+}
+@container (max-width: 18rem) {
+  .topbar-inner { display: flex; justify-content: center; }
+  .appearance-tools { flex-wrap: wrap; justify-content: center; }
+  .workspace .intro { flex-wrap: wrap; }
+  .mode-bar { display: flex; flex-wrap: wrap; }
+  .mode-bar button { flex: 1 1 5rem; font-size: .75rem; padding: .35rem .2rem; }
+  #quick-duration { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .filters { grid-template-columns: minmax(0, 1fr); }
+  .training-actions .primary, .browse-passages button { max-width: 100%; padding-inline: .4rem; }
+  .training-actions, #training-form, #training-dialog .dialog-header { padding-inline: .5rem; }
+  .training-actions .primary { white-space: normal; }
+  .workspace-footer { gap: .4rem; }
+}
+
+/* Keep backup actions together and distinguish deletion in every palette. */
+#history-dialog { scroll-padding-block-start: 5rem; }
+.history-privacy { margin-block-end: .8rem; }
+#history-content .transfer { align-items: stretch; }
+#history-content .transfer button { max-width: 100%; }
+#history-content [data-i18n="clear"] {
+  margin-inline-start: auto;
+  color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 55%, var(--line));
+}
+#history-content [data-i18n="refreshHistory"] { color: var(--accent); }
+.history-status:not(:empty) { color: var(--accent); margin-block-start: .65rem; }
+.history-list li { line-height: 1.6; overflow-wrap: anywhere; }
+.history-list li:focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+#history-content .chips { margin-block: .65rem; }
+@media (max-width: 520px) {
+  #history-content .transfer { display: grid; grid-template-columns: minmax(0, 1fr); }
+  #history-content .transfer button { width: 100%; }
+}

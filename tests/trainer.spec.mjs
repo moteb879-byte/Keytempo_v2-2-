@@ -363,6 +363,7 @@ test("leaderboard code loads only on demand and recovers from a failed download"
   expect(downloads).toBe(0);
   await page.click("#open-leaders");
   await expect(page.locator("#retry")).toBeVisible();
+  await expect(page.locator("#load-message")).toContainText("leaderboard");
   await page.click("#retry");
   await expect(page.locator("#rank-note")).toContainText("No scores");
   await page.click("#rank-close");
@@ -598,5 +599,192 @@ test("Mutanabbi accepts both ASCII stops across edits and distinguishes similar 
     await expect(page.locator("#result-incorrect")).toHaveText(mark === "." ? "٠" : "١");
     await expect(page.locator("#result-accuracy")).toHaveText(mark === "." ? "١٠٠٪" : "٩٩٪");
     if (mark !== ".") await expect(page.locator("#miss-ranking")).toContainText(".");
+  }
+});
+
+test("all timer deadlines freeze results under strict CSP", async ({ page }) => {
+  await page.clock.install();
+  const violations = [];
+  page.on("console", (message) => {
+    if (message.text().startsWith("CSP:")) violations.push(message.text());
+  });
+  await page.addInitScript(() => document.addEventListener("securitypolicyviolation",
+    (e) => console.log("CSP:" + e.effectiveDirective)));
+  for (const seconds of [15, 30, 60, 180, 300, 600]) {
+    await page.goto("/?lang=en&mode=timed&seconds=" + seconds);
+    await expect(page.locator("#clock")).toHaveText(seconds < 60 ? seconds + "s" : seconds / 60 + ":00");
+    await page.clock.fastForward(1000);
+    await expect(page.locator("body")).toHaveAttribute("data-phase", "ready");
+    const prompt = await page.locator("#word-track").textContent();
+    await page.locator("#capture").focus();
+    await page.keyboard.insertText(prompt[0]);
+    await page.keyboard.insertText(prompt.slice(1, 20));
+    await expect(page.locator("body")).toHaveAttribute("data-phase", "running");
+    await page.clock.fastForward(seconds * 1000 + 100);
+    await expect(page.locator("#result-correct")).toHaveText("20");
+    await expect(page.locator("#result-wpm")).toHaveText(String(Math.round(240 / seconds)));
+    await page.keyboard.insertText("extra");
+    await expect(page.locator("#result-correct")).toHaveText("20");
+    await expect(page.locator("#result-accuracy")).toHaveText("100%");
+  }
+  expect(violations).toEqual([]);
+});
+
+test("long history keeps controls reachable, expands with keyboard and exports all rows", async ({ page }) => {
+  for (const lang of ["ar", "en"]) {
+    await page.goto("/?lang=" + lang);
+    await page.evaluate((language) => {
+      const rows = Array.from({ length: 100 }, (_, i) => ({
+        lang: language, format: "timed", duration: 30, accuracy: 99.7, wpm: 10 + i,
+        date: new Date(1760000000000 + 1000 * i).toISOString(), misses: { a: 1 },
+      }));
+      localStorage.setItem("keytempo.history.v3", JSON.stringify(rows));
+    }, lang);
+    await page.locator("#open-history").press("Enter");
+    await expect(page.locator('[data-i18n="clear"]')).toBeInViewport();
+    await expect(page.locator(".history-list li")).toHaveCount(20);
+    const labelSize = await page.locator("#history-content .plot text").evaluateAll((labels) =>
+      Math.min(...labels.map((n) => parseFloat(getComputedStyle(n).fontSize) * n.getScreenCTM().d)),
+    );
+    expect(labelSize).toBeGreaterThanOrEqual(12);
+    expect(Number.isFinite(labelSize)).toBe(true);
+    const chip = page.locator("#history-content .chips kbd").first();
+    const contrast = await chip.evaluate((el) => {
+      const ctx = document.createElement("canvas").getContext("2d");
+      const luminance = (color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (channel) => {
+          const v = channel / 255;
+          return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const style = getComputedStyle(el);
+      const fg = luminance(style.color), bg = luminance(style.backgroundColor);
+      return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+    });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+    const download = page.waitForEvent("download");
+    await page.locator('[data-i18n="exportData"]').click();
+    const file = await (await download).path();
+    const { readFileSync } = await import("node:fs");
+    const data = JSON.parse(readFileSync(file, "utf8"));
+    expect(data.history).toHaveLength(100);
+    expect(data.history.at(-1).accuracy).toBe(99.7);
+    await page.locator('[data-i18n="olderAttempts"]').press("Enter");
+    await expect(page.locator(".history-list li")).toHaveCount(100);
+    await expect(page.locator(".history-list li").nth(20)).toBeFocused();
+    await page.keyboard.press("Escape");
+  }
+});
+
+test("large text keeps navigation, durations and translated dialog controls reachable", async ({ page }) => {
+  for (const lang of ["ar", "en"]) {
+    await page.goto("/?lang=" + lang + "&mode=timed");
+    await expect(page.locator("#quick-duration")).toBeVisible();
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    const clipped = await page.evaluate(() => [...document.querySelectorAll(
+      ".topbar button, .topbar select, .mode-bar button, #quick-duration button, .studio-tools button, #help",
+    )].filter((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.left < -1 || rect.right > innerWidth + 1 ||
+        (el.tagName === "BUTTON" && el.scrollWidth > el.clientWidth + 2);
+    }).map((el) => el.id || el.textContent));
+    expect(clipped).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    for (const [opener, id] of [["open-history", "history-dialog"], ["library", "training-dialog"]]) {
+      await page.locator("#" + opener).press("Enter");
+      const dialog = page.locator("#" + id);
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator(".close")).toHaveAccessibleName(lang === "ar" ? "إغلاق" : "Close");
+      await expect(dialog.locator(".close svg")).toHaveAttribute("aria-hidden", "true");
+      expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#" + opener)).toBeFocused();
+    }
+  }
+});
+
+test("submitted words release highlight ranges and reopen for corrections", async ({ page }) => {
+  for (const [lang, word] of [["ar", "قمر"], ["en", "sky"]]) {
+    await page.goto("/?lang=" + lang);
+    await page.click("#open-training");
+    await page.selectOption("#opt-format", "custom");
+    await page.fill("#training-form textarea", Array(42).fill(word).join(" "));
+    await page.click(".training-actions button");
+    await page.focus("#capture");
+    const words = page.locator("#word-track .word");
+    const active = page.locator("#word-track .current");
+    await page.keyboard.insertText((word + " ").repeat(40));
+    await expect(words.nth(40)).toHaveClass(/current/);
+    const native = await page.evaluate(() => !!(window.CSS?.highlights && window.Highlight));
+    if (native) {
+      expect(await page.evaluate(() => CSS.highlights.get("keytempo-correct").size)).toBe(0);
+      await expect(words.nth(39)).toHaveClass(/matched/);
+    } else await expect(words.nth(39).locator(".matched")).toHaveText(word);
+    await page.keyboard.press("Backspace");
+    await page.keyboard.press("Backspace");
+    await page.keyboard.insertText("x");
+    await expect(words.nth(39)).toHaveClass(/current/);
+    await expect(active).not.toHaveClass(/matched/);
+    if (native) {
+      await expect.poll(() => page.evaluate(() => CSS.highlights.get("keytempo-error").size)).toBe(1);
+    } else await expect(active.locator(".mistyped")).toHaveCount(1);
+    await page.keyboard.press("Space");
+    await expect(words.nth(40)).toHaveClass(/current/);
+    if (native) {
+      expect(await page.evaluate(() => CSS.highlights.get("keytempo-error").size)).toBe(0);
+    }
+    await expect(words.nth(39).locator(".matched")).toHaveText(word.slice(0, -1));
+    await expect(words.nth(39).locator(".mistyped")).toHaveText(word.at(-1));
+    await page.keyboard.press("Backspace");
+    await expect(words.nth(39)).toHaveClass(/current/);
+    if (native) {
+      expect(await page.evaluate(() => CSS.highlights.get("keytempo-error").size)).toBe(1);
+      await expect(active.locator(".mistyped")).toHaveCount(0);
+    }
+    await page.keyboard.press("Backspace");
+    await page.keyboard.insertText(word.at(-1) + " ");
+    await expect(words.nth(40)).toHaveClass(/current/);
+    if (native) expect(await page.evaluate(() => CSS.highlights.get("keytempo-error").size)).toBe(0);
+    else await expect(words.nth(39).locator(".mistyped")).toHaveCount(0);
+  }
+});
+
+test("dense alternating mistakes preserve every glyph and reuse unaffected inline runs", async ({ page }) => {
+  for (const [lang, letter] of [["ar", "س"], ["en", "a"]]) {
+    await page.goto("/?lang=" + lang);
+    await page.click("#open-training");
+    await page.selectOption("#opt-format", "custom");
+    const word = letter.repeat(250);
+    await page.fill("#training-form textarea", word + " " + letter);
+    await page.click(".training-actions button");
+    await page.focus("#capture");
+    const first = page.locator("#word-track .word").first();
+    await page.keyboard.insertText((letter + "x").repeat(125));
+    await expect(first.locator(".mistyped")).toHaveCount(125);
+    await expect(first.locator(".matched")).toHaveCount(125);
+    await expect(first).toHaveText(word);
+    const aligned = await first.evaluate((token) => {
+      const r = document.createRange();
+      r.selectNodeContents(token.querySelector(".mistyped:last-child").firstChild);
+      r.collapse(false);
+      const glyph = r.getBoundingClientRect();
+      const caret = document.getElementById("caret").getBoundingClientRect();
+      return glyph.height > 0 && Math.abs(glyph.left - caret.left - caret.width / 2) < 2 &&
+        Math.abs(glyph.top + glyph.height / 2 - caret.top - caret.height / 2)
+        < parseFloat(getComputedStyle(token).lineHeight) / 2;
+    });
+    expect(aligned).toBe(true);
+    const kept = await first.locator(".matched").first().elementHandle();
+    await page.keyboard.press("Backspace");
+    await expect(first.locator(".mistyped")).toHaveCount(124);
+    expect(await kept.evaluate((node) => node.isConnected)).toBe(true);
+    await page.keyboard.insertText(letter + " ");
+    await expect(page.locator("#word-track .word").nth(1)).toHaveClass(/current/);
+    expect(await page.evaluate(() => [...(window.CSS?.highlights?.values() || [])].every((h) => !h.size))).toBe(true);
+    await page.keyboard.insertText(letter);
+    await expect(page.locator("#result-incorrect")).toHaveText(lang === "ar" ? "١٢٥" : "125");
   }
 });

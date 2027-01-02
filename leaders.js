@@ -12,6 +12,7 @@ window.keytempoLeaders = function ({
   isCurrent,
 }) {
   const rankText = (en, ar) => (getLanguage() === "ar" ? ar : en);
+  const localOnly = location.protocol === "file:" || document.documentElement.hasAttribute("data-local-preview");
   const rankKey = "keytempo.rank.v1";
   let boardView = 0;
   function rankTicket(create = false) {
@@ -29,8 +30,11 @@ window.keytempoLeaders = function ({
   // A very quick restart reuses the still-open server window. The clock,
   // scoring and input are reset, and a submitted window is never reused.
   let rankWindow;
+  const attempts = new WeakMap();
+  const submitted = new WeakSet();
   function beginRank(run) {
     const now = performance.now();
+    attempts.set(run, { ticket: run.ticket, lang: getLanguage() });
     if (
       rankWindow &&
       rankWindow.ticket === run.ticket &&
@@ -38,7 +42,7 @@ window.keytempoLeaders = function ({
       now - rankWindow.time < 4000
     )
       return rankWindow.accepted;
-    const accepted = rankRequest("start", run.ticket).catch(() => false);
+    const accepted = rankRequest("start", run.ticket).then((ok) => ok === true).catch(() => false);
     rankWindow = {
       ticket: run.ticket,
       lang: getLanguage(),
@@ -53,7 +57,7 @@ window.keytempoLeaders = function ({
   }
 
   async function rankRequest(op, ticket, counts = {}) {
-    if (location.protocol === "file:") throw Error("Offline");
+    if (localOnly) throw Error("Offline");
     const requestScores = window.fetch.bind(window);
     const response = await requestScores(
       "https://ixdedhrjwacbongfeqtx.supabase.co/rest/v1/rpc/kt_rank",
@@ -72,12 +76,25 @@ window.keytempoLeaders = function ({
     if (!response.ok) throw Error("Ranking unavailable");
     return response.json();
   }
+  function checkedRows(rows) {
+    if (!Array.isArray(rows) || rows.some((row) =>
+      !row || !Number.isSafeInteger(row.rank) || row.rank < 1 ||
+      !Number.isSafeInteger(row.tag) || row.tag < 0 ||
+      !Number.isSafeInteger(row.wpm) || row.wpm < 0 ||
+      !Number.isFinite(row.accuracy) || row.accuracy < 0 || row.accuracy > 100 ||
+      (row.mine != null && typeof row.mine !== "boolean")
+    )) throw Error("Invalid leaderboard response");
+    return rows;
+  }
   function drawLeaders(rows) {
+    checkedRows(rows);
     const list = $("rank-list");
     list.replaceChildren();
     const me = rows.find((row) => row.mine);
+    const visible = rows.filter((row) => row.rank <= 20).sort((a, b) => a.rank - b.rank).slice(0, 20);
+    if (me && !visible.includes(me)) visible.push(me);
     const name = (row) => rankText("Trainee ", "متدرّب ") + digits(row.tag);
-    $("rank-note").textContent = !rows.length
+    $("rank-note").textContent = !visible.length
       ? rankText(
           "No scores yet. Set the first record!",
           "لا توجد نتائج بعد. سجّل أول رقم!",
@@ -90,12 +107,12 @@ window.keytempoLeaders = function ({
           " " +
           tr("wpm")
         : rankText("Fastest · ", "الأسرع · ") +
-          name(rows[0]) +
+          name(visible[0]) +
           " · " +
-          digits(rows[0].wpm) +
+          digits(visible[0].wpm) +
           " " +
           tr("wpm");
-    if (!rows.length) return;
+    if (!visible.length) return;
     const table = element("table", "rank-table");
     const head = table.createTHead().insertRow();
     for (const label of [
@@ -106,7 +123,7 @@ window.keytempoLeaders = function ({
     ])
       head.append(element("th", "", label));
     const body = table.createTBody();
-    for (const row of rows) {
+    for (const row of visible) {
       const line = body.insertRow();
       if (row.mine) line.className = "is-mine";
       line.insertCell().append(element("span", "place", digits(row.rank)));
@@ -119,10 +136,20 @@ window.keytempoLeaders = function ({
   }
   async function openLeaders(saved) {
     const view = ++boardView;
+    $("rank-refresh").disabled = true;
     $("rank-title").textContent = rankText(
       "Fastest typists · English",
       "أسرع الكتّاب · العربية",
     );
+    if (localOnly) {
+      for (const id of ["rank-rules", "rank-go", "rank-refresh", "rank-privacy"]) $(id).hidden = true;
+      $("rank-note").textContent = rankText(
+        "The public leaderboard is off in this preview. You can still practice and review your history locally.",
+        "الصدارة العامة معطّلة في هذه المعاينة. يمكنك التدريب ومراجعة سجلك محليًا.",
+      );
+      if (!board.open) board.showModal();
+      return;
+    }
     $("rank-rules").textContent = rankText(
       "Top 20 · Same passage for 60 seconds. Aim for at least 95% accuracy. Ties go to higher accuracy, then the earlier score.",
       "أفضل ٢٠ متدرّبًا · نص موحّد لمدة دقيقة ودقة ٩٥٪ على الأقل. عند تساوي السرعة تتقدم الدقة الأعلى ثم النتيجة الأسبق.",
@@ -144,11 +171,14 @@ window.keytempoLeaders = function ({
           "Could not load scores. Refresh to retry.",
           "تعذّر تحميل الترتيب. اضغط تحديث للمحاولة مجددًا.",
         );
+    } finally {
+      if (view === boardView) $("rank-refresh").disabled = false;
     }
   }
   $("rank-refresh").onclick = () => openLeaders();
   $("rank-close").onclick = () => board.close();
   $("rank-go").onclick = () => {
+    if (localOnly) return;
     if (!rankTicket(true)) {
       $("rank-note").textContent = rankText(
         "Allow browser storage to compete.",
@@ -160,7 +190,10 @@ window.keytempoLeaders = function ({
     compete();
   };
   async function submitRank(run, result) {
-    rankWindow = null;
+    if (submitted.has(run)) return;
+    submitted.add(run);
+    const attempt = attempts.get(run);
+    if (rankWindow?.accepted === run.accepted) rankWindow = null;
     const message = element(
       "p",
       "rank-status",
@@ -170,8 +203,8 @@ window.keytempoLeaders = function ({
     result.prepend(message);
     const { retained: kept, correct: hits, incorrect: misses } = run;
     if (
-      kept < 5 ||
-      kept > 1250 ||
+      ![kept, hits, misses, run.batch].every((n) => Number.isSafeInteger(n) && n >= 0) ||
+      kept < 5 || kept > hits ||
       hits * 100 < (hits + misses) * 95 ||
       run.batch < 5 ||
       run.pasted
@@ -183,13 +216,15 @@ window.keytempoLeaders = function ({
       return;
     }
     try {
-      if (!(await run.accepted) || !isCurrent(run)) throw Error("Expired");
+      if (!attempt || !attempt.ticket || run.duration !== 60 || !(await run.accepted) ||
+          !isCurrent(run) || attempt.lang !== getLanguage() || attempt.ticket !== run.ticket ||
+          rankTicket() !== attempt.ticket) throw Error("Expired");
       const rows = await rankRequest("finish", run.ticket, {
         kept,
         hits,
         misses,
       });
-      const me = rows.find((row) => row.mine);
+      const me = checkedRows(rows).find((row) => row.mine);
       message.textContent =
         rankText("Your rank · #", "مركزك · ") +
         digits(me.rank) +

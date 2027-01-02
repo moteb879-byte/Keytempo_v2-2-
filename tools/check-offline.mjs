@@ -22,6 +22,12 @@ for (const engine of [chromium, webkit]) {
         await page.goto(url.href);
         await page.waitForSelector("body[data-phase=ready]");
         assert.equal(await page.locator("html").getAttribute("lang"), lang);
+        await page.click("#open-leaders");
+        await page.waitForSelector("#leaders[open]");
+        assert.match(await page.textContent("#rank-note"), lang === "ar" ? /معطّلة/ : /off in this preview/);
+        assert.ok(await page.locator("#rank-go").isHidden());
+        assert.ok(await page.locator("#rank-refresh").isHidden());
+        await page.keyboard.press("Escape");
         await page.click("#library");
         await page.waitForSelector("#passage-choice");
         assert.equal(await page.locator("#passage-choice option").count(), lang === "ar" ? 347 : 331);

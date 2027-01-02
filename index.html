@@ -16,6 +16,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="style.css" />
     <script src="core.js" defer></script>
+    <script src="history-store.js" defer></script>
     <script src="script.js" defer></script>
   </head>
   <body>
@@ -192,7 +193,7 @@
       <span id="load-message" hidden role="status">Loading passages…</span
       ><button class="studio-button" id="retry" hidden>Retry</button>
     </div>
-    <noscript>Enable JavaScript to start typing. فعّل جافاسكربت لبدء التدريب.</noscript>
+    <noscript>Enable JavaScript to start typing. <span lang="ar" dir="rtl">فعّل جافاسكربت لبدء التدريب.</span></noscript>
     <main class="workspace" id="workspace" inert>
       <p role="status" id="notice"></p>
       <div class="intro">
@@ -396,7 +397,7 @@
       </nav>
     </footer>
     <dialog class="studio-dialog" id="leaders" aria-labelledby="rank-title">
-      <div class="dialog-header"><h2 id="rank-title"></h2><button id="rank-close" class="close" data-aria="close">×</button></div>
+      <div class="dialog-header"><h2 id="rank-title"></h2><button id="rank-close" class="close" type="button" data-aria="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button></div>
       <p id="rank-rules"></p>
       <strong id="rank-note" role="status"></strong>
       <div class="transfer"><button id="rank-go" class="primary" data-i18n="rankGo">Compete</button><button id="rank-refresh" class="studio-button" data-i18n="rankRefresh">Refresh</button></div>
@@ -407,7 +408,7 @@
       <template id="race-template">
         <div class="dialog-header">
           <h2 id="race-title"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg><span data-i18n="challenges">Challenges</span></h2>
-          <button class="close" data-aria="close">×</button>
+          <button class="close" type="button" data-aria="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
         </div>
         <div class="race-body">
           <div class="race-tabs" role="group" data-aria="challenges">
@@ -461,7 +462,7 @@
     <dialog class="studio-dialog" id="training-dialog" aria-labelledby="training-dialog-title">
       <div class="dialog-header">
         <h2 id="training-dialog-title" data-i18n="setup"></h2>
-        <button class="close" data-aria="close">×</button>
+        <button class="close" type="button" data-aria="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
       </div>
       <form id="training-form"></form>
       <footer class="training-actions">
@@ -471,7 +472,7 @@
     <dialog class="studio-dialog" id="history-dialog" aria-labelledby="history-dialog-title">
       <div class="dialog-header">
         <h2 id="history-dialog-title" data-i18n="history"></h2>
-        <button class="close" data-aria="close">×</button>
+        <button class="close" type="button" data-aria="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
       </div>
       <div id="history-content"></div>
     </dialog>
@@ -513,6 +514,5 @@
       >
     </dialog>
     <p class="sr-only" role="status" id="announcement"></p>
-    <noscript>Please enable JavaScript to take the typing test.</noscript>
   </body>
 </html>

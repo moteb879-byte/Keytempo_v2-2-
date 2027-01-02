@@ -5,3 +5,7 @@ test-results/
 dist/
 .env
 offline-preview/
+
+.env.*
+!.env.example
+.vercel/

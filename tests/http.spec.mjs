@@ -82,3 +82,14 @@ test("protected preview headers, correct relative links and missing pages", asyn
   expect((await request.post("/", conditional("*"))).status()).toBe(405);
   expect((await request.post("/")).status()).toBe(405);
 });
+
+test("strict styles and scripts apply to both policy pages and trainer", async ({ request }) => {
+  for (const path of ["/", "/ar/privacy/", "/en/privacy/"]) {
+    const response = await request.get(path);
+    const csp = response.headers()["content-security-policy"];
+    expect(csp).toContain("style-src 'self'; style-src-attr 'none'");
+    expect(csp).toContain("script-src 'self';");
+    expect(csp).not.toContain("unsafe-inline");
+    expect(await response.text()).not.toMatch(/<style\b|\sstyle\s*=/i);
+  }
+});

@@ -268,7 +268,8 @@ const Tempo = (() => {
       duration,
       wpm,
       accuracy,
-      clean: accuracy >= 97 && a.clean !== false,
+      ...(a.speedMeasured === false ? { speedMeasured: false } : {}),
+      clean: a.speedMeasured !== false && accuracy >= 97 && a.clean !== false,
       misses,
       passageId,
       passageTitle,
@@ -338,6 +339,29 @@ const Tempo = (() => {
       throw error;
     }
   }
+  // Equal spans avoid a final millisecond being extrapolated to a full minute.
+  // Keep one point per second for timed rounds and bound longer free practice.
+  function speedSeries(events, samples, duration) {
+    const count = Math.max(1, Math.min(3600, Math.floor(duration)));
+    const span = duration / count;
+    const bins = Array.from({ length: count }, () => ({ raw: 0, net: 0, errors: 0 }));
+    const binAt = (t) => bins[Math.min(count - 1, Math.floor(t / span))];
+    for (const event of events) {
+      const bin = binAt(event.t);
+      bin.raw++;
+      if (!event.hit) bin.errors++;
+    }
+    let previous = 0;
+    for (const sample of samples) {
+      binAt(sample.t).net += sample.retained - previous;
+      previous = sample.retained;
+    }
+    for (const bin of bins) {
+      bin.raw = speed(bin.raw, span);
+      bin.net = Math.max(0, speed(bin.net, span));
+    }
+    return bins;
+  }
   const speed = (retained, seconds) => (seconds > 0 ? Math.round((retained * 12) / seconds) : 0);
   function accuracy(correct, incorrect) {
     if (!correct) return 0;
@@ -402,6 +426,7 @@ const Tempo = (() => {
     backup,
     restore,
     speed,
+    speedSeries,
     accuracy,
     speedPool,
     validSpeedPool,
