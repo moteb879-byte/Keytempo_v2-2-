@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { siteUrl, adsEnabled } from "../site.config.mjs";
 import { mountAd } from "../content/advertising.mjs";
 const read = (path) => readFileSync("dist/" + path, "utf8");
@@ -147,4 +147,56 @@ test("article slot refuses running sessions, duplicates and late callbacks", () 
   callback();
   assert.ok(slot.hidden);
   assert.equal(calls, 1);
+});
+
+test("bilingual privacy explains ranking, retention, deletion and downloads", () => {
+  for (const lang of ["ar", "en"]) {
+    const doc = new JSDOM(read(lang + "/privacy/index.html")).window.document;
+    const body = doc.body.textContent;
+    for (const phrase of ["Supabase", "Vercel", "JSON", "localStorage", "2026",
+      ...(lang === "ar" ? ["مسح السجل", "معرّفاً عشوائياً", "ملف المتصفح"] :
+        ["Clear history", "random ID", "browser profile"])]) assert.ok(body.includes(phrase), phrase);
+    assert.ok(read("index.html").includes('data-page="privacy"'));
+  }
+});
+
+test("source, templates and every built document have consistent references and structure", () => {
+  const pages = readdirSync("dist", { recursive: true }).filter((f) => f.endsWith(".html"));
+  assert.ok(pages.includes("404.html"));
+  for (const path of [...pages, null]) {
+    const dom = new JSDOM(path ? read(path) : readFileSync("index.html", "utf8"));
+    const d = dom.window.document;
+    assert.equal(d.doctype.name, "html");
+    assert.equal(d.querySelectorAll("main").length, 1);
+    assert.equal(d.querySelectorAll("h1").length, 1);
+    let previous = 0;
+    for (const h of d.querySelectorAll("h1,h2,h3,h4,h5,h6")) {
+      const level = Number(h.tagName[1]);
+      assert.ok(level <= previous + 1, path + " " + h.outerHTML);
+      previous = level;
+    }
+    const roots = [d, ...Array.from(d.querySelectorAll("template"), (t) => t.content)];
+    const all = (selector) => roots.flatMap((root) => [...root.querySelectorAll(selector)]);
+    const ids = all("[id]").map((el) => el.id);
+    assert.equal(ids.length, new Set(ids).size, path);
+    for (const attr of ["aria-labelledby", "aria-describedby", "for", "form"]) {
+      for (const el of all("[" + attr + "]"))
+        for (const id of el.getAttribute(attr).split(" ")) assert.ok(ids.includes(id), path + " " + id);
+    }
+    for (const el of all("input,select,textarea"))
+      assert.ok(el.labels.length || el.hasAttribute("aria-label") || el.hasAttribute("aria-labelledby"), el.id);
+    for (const el of all("script[src],link[rel=stylesheet]")) {
+      const file = el.getAttribute("src") || el.getAttribute("href");
+      const target = new URL(file, new URL((path || "").replaceAll("\\", "/"), siteUrl));
+      assert.ok(existsSync((path ? "dist/" : "") + local(target.href)), file);
+    }
+    if (path === "index.html") {
+      const scripts = all("script[src]");
+      assert.deepEqual(scripts.map((el) => el.getAttribute("src")), ["core.js", "script.js"]);
+      assert.ok(scripts.every((el) => el.defer));
+      assert.equal(all("noscript").length, 1);
+      assert.ok(d.querySelector('noscript [lang="ar"][dir="rtl"]'));
+    }
+    dom.window.close();
+  }
 });

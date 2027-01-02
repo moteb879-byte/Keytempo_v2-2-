@@ -8,7 +8,7 @@ const json = (file) => JSON.parse(read(file));
 const wait = () => new Promise((r) => setTimeout(r, 10));
 const training = "keytempo.training.v3",
   history = "keytempo.history.v3";
-function setup(t, prefs = {}, search = "", fail = false, built = false) {
+function setup(t, prefs = {}, search = "", fail = false, built = false, instrument = (s) => s) {
   const { window: w } = new JSDOM(read(built ? "dist/index.html" : "index.html"), {
     url: "http://localhost/" + search,
     runScripts: "outside-only",
@@ -66,7 +66,7 @@ function setup(t, prefs = {}, search = "", fail = false, built = false) {
   w.performance.now = () => now;
   w.localStorage.setItem(training, JSON.stringify(prefs));
   const firstWord = el("word-track").firstElementChild;
-  w.eval(read("core.js") + "\n" + read("settings.js") + "\n" + read("script.js"));
+  w.eval(read("core.js") + "\n" + read("settings.js") + "\n" + read("history-store.js") + "\n" + instrument(read("script.js")));
   return {
     w,
     firstWord,
@@ -467,6 +467,39 @@ test("deleting hits, misses, boundaries and Arabic digits preserves net speed an
     await wait();
     assert.equal(app.rows()[0].wpm, text.length);
     assert.equal(app.rows()[0].accuracy, 90);
+  }
+});
+
+test("undoing trailing spaces reuses scored Unicode text and preserves attempted errors", async (t) => {
+  for (const [lang, word, last] of [["en", "café", "tea"], ["ar", "سَلام", "ورد"]]) {
+    const app = setup(t, {}, "?lang=" + lang);
+    await wait();
+    custom(app, word + " " + last);
+    const proto = app.w.Intl.Segmenter.prototype;
+    const segment = proto.segment;
+    let rescans = 0;
+    proto.segment = function (text) {
+      if (text.startsWith(word)) rescans++;
+      return segment.call(this, text);
+    };
+    app.input(" ");
+    app.input("");
+    app.input(word.slice(0, -1) + " ");
+    app.input(word.slice(0, -1));
+    app.input(word);
+    app.input(word + " ");
+    app.input(word + "  ");
+    rescans = 0;
+    app.input(word + " ");
+    app.input(word);
+    assert.equal(rescans, 0);
+    app.input(word + " ");
+    app.time(12000);
+    app.input(word + " " + last);
+    await wait();
+    const result = app.rows()[0];
+    assert.equal(result.wpm, 8);
+    assert.equal(result.accuracy, 75); // Nine hits and three mistakes, including both stray spaces.
   }
 });
 
@@ -950,4 +983,406 @@ test("Blake follows the opening stanza of Gutenberg eBook 1934", () => {
   assert.equal(row.poetrySource, "https://www.gutenberg.org/ebooks/1934");
   assert.match(row.text, /^Tiger, tiger, burning bright .* Could frame thy fearful symmetry\?$/);
   assert.match(Tempo.poemCredit(row), /The Tyger.*#1934/);
+});
+
+test("history cancellation and clearing preserve bests, identity and settings in both languages", async (t) => {
+  for (const lang of ["ar", "en"]) {
+    const { w, click, el } = setup(t, {}, "?lang=" + lang);
+    await wait();
+    const storage = w.localStorage;
+    storage.setItem(history, JSON.stringify([{ date: new Date().toISOString(), lang, duration: 15,
+      wpm: 42, accuracy: 99.7, format: "timed", misses: { q: 1 } }]));
+    storage.setItem("keytempo.clean-bests.v3", JSON.stringify({ [lang + "|timed|15"]: 42 }));
+    storage.setItem("keytempo.rank.v1", "synthetic");
+    click("open-history");
+    const before = { ...storage };
+    const clear = el("history-content").querySelector('[data-i18n="clear"]');
+    w.confirm = () => false;
+    clear.click();
+    await wait();
+    assert.deepEqual({ ...storage }, before);
+    w.confirm = () => true;
+    clear.click();
+    await wait();
+    assert.deepEqual({ ...storage }, { ...before, [history]: "[]" });
+    assert.match(el("history-content").textContent, lang === "ar" ? /ملف المتصفح/ : /browser profile/);
+  }
+});
+
+test("leaving history cancels a restore queued behind another write", async (t) => {
+  const { w, click, el } = setup(t);
+  await wait();
+  const saved = JSON.stringify([{ lang: "en", format: "timed", duration: 30, wpm: 75, accuracy: 99.7 }]);
+  w.localStorage.setItem(history, saved);
+  let release;
+  Object.defineProperty(w.navigator, "locks", {
+    value: { request: (_, fn) => new Promise((resolve) => { release = () => resolve(fn()); }) },
+  });
+  w.confirm = () => true;
+  click("open-history");
+  const field = el("history-content").querySelector('input[type="file"]');
+  const backup = { version: 1, language: "en", history: [], settings: {}, training: {}, bests: {} };
+  Object.defineProperty(field, "files", { value: [{ size: 128, text: async () => JSON.stringify(backup) }] });
+  const job = field.onchange();
+  await wait();
+  assert.equal(typeof release, "function");
+  el("history-dialog").close();
+  click("open-history");
+  release();
+  await job;
+  assert.equal(w.localStorage.getItem(history), saved);
+  assert.equal(el("history-dialog").open, true);
+});
+
+test("long history puts clear near backup and exposes all older rounds without truncating totals", async (t) => {
+  for (const lang of ["ar", "en"]) {
+    const { w, click, el } = setup(t, {}, "?lang=" + lang);
+    await wait();
+    const rows = Array.from({ length: 100 }, (_, i) => ({
+      date: new Date(1760000000000 + i * 1000).toISOString(), lang, duration: 15,
+      wpm: 10 + i, accuracy: 99.7, format: "timed", misses: { q: 1 },
+    }));
+    const saved = JSON.stringify(rows);
+    w.localStorage.setItem(history, saved);
+    click("open-history");
+    const pane = el("history-content");
+    assert.ok(pane.querySelector('.transfer [data-i18n="clear"]'));
+    assert.equal(pane.querySelectorAll(".history-list li").length, 20);
+    assert.match(pane.querySelector(".chips").textContent, lang === "ar" ? /١٠٠/ : /100/);
+    assert.match(pane.querySelector(".history-list li").textContent, lang === "ar" ? /١٠٩/ : /109/);
+    pane.querySelector('[data-i18n="olderAttempts"]').click();
+    assert.equal(pane.querySelectorAll(".history-list li").length, 100);
+    assert.match(pane.querySelector(".history-list li:last-child").textContent, lang === "ar" ? /١٠/ : /10/);
+    assert.equal(w.localStorage.getItem(history), saved);
+  }
+});
+
+test("a fractional final second does not produce an artificial speed spike", async (t) => {
+  const app = setup(t);
+  await wait();
+  custom(app, "abc");
+  app.input("a");
+  app.time(1500);
+  app.input("ab");
+  app.time(2001);
+  app.input("abc");
+  const labels = [...app.el("diagnostics").querySelectorAll("svg text")].map((n) => n.textContent);
+  assert.equal(app.el("result-wpm").textContent, "18");
+  assert.equal(labels[2], "24");
+});
+
+test("a two-hour practice chart covers the whole time without collapsing the last hour", async (t) => {
+  const app = setup(t);
+  await wait();
+  custom(app, "abc");
+  app.input("a");
+  app.time(4000000);
+  app.input("ab");
+  app.time(7200000);
+  app.input("abc");
+  const labels = [...app.el("diagnostics").querySelectorAll("svg text")].map((n) => n.textContent);
+  assert.equal(labels.at(-1), "7,200");
+  assert.equal(labels[2], "6");
+});
+
+test("the next-key hint keeps whole Unicode symbols and still guides Arabic diacritics", async (t) => {
+  const app = setup(t, {}, "?lang=ar");
+  await wait();
+  custom(app, "🌙 سَلام");
+  await new Promise((resolve) => app.w.requestAnimationFrame(resolve));
+  assert.equal(app.el("next-key").textContent, "🌙");
+  app.input("🌙 ");
+  await new Promise((resolve) => app.w.requestAnimationFrame(resolve));
+  assert.equal(app.el("next-key").textContent, "س");
+  app.input("🌙 س");
+  await new Promise((resolve) => app.w.requestAnimationFrame(resolve));
+  assert.equal(app.el("next-key").textContent, "َ");
+  app.time(6000);
+  app.input("🌙 سَلام");
+  await wait();
+  assert.equal(app.rows()[0].accuracy, 100);
+});
+
+test("single-event untimed attempts never claim a measured speed or consistency", async (t) => {
+  for (const lang of ["en", "ar"]) {
+    const app = setup(t, {}, "?lang=" + lang);
+    await wait();
+    const prompt = lang === "ar" ? "صباح جميل" : "nice day";
+    custom(app, prompt);
+    app.input(prompt);
+    await wait();
+    assert.equal(app.el("result-wpm").textContent, "—");
+    assert.equal(app.el("diagnostics").querySelectorAll(".plot").length, 0);
+    assert.match(app.el("announcement").textContent, lang === "ar" ? /لم تُقَس/ : /not measured/);
+    const saved = app.rows()[0];
+    assert.equal(Tempo.record(saved).speedMeasured, false);
+    assert.equal(Tempo.record(saved).clean, false);
+    app.click("open-history");
+    assert.match(app.el("history-content").querySelector("li").textContent, /—/);
+    assert.equal(app.el("history-content").querySelectorAll(".plot").length, 0);
+  }
+});
+
+test("consecutive measured attempts still save and compare after an unmeasured round", async (t) => {
+  const app = setup(t);
+  await wait();
+  for (const seconds of [6, 0, 3]) {
+    custom(app, "abcd");
+    app.time(0);
+    if (seconds) app.input("a");
+    app.time(seconds * 1000);
+    app.input("abcd");
+    await wait();
+  }
+  assert.equal(app.rows().length, 3);
+  assert.match(app.el("diagnostics").textContent, /Change from previous attempt \+8/);
+});
+
+test("broken bests cannot hide valid history or prevent clearing it", async (t) => {
+  const { w, click, el } = setup(t);
+  await wait();
+  const key = "keytempo.clean-bests.v3";
+  w.localStorage.setItem(history, JSON.stringify([{ lang: "en", format: "timed", duration: 30,
+    date: new Date().toISOString(), wpm: 75, accuracy: 99.7 }]));
+  w.localStorage.setItem(key, "{");
+  for (let i = 0; i < 2; i++) {
+    click("open-history");
+    assert.ok(el("history-content").querySelector('[data-i18n="clear"]'));
+    if (!i) el("history-dialog").close();
+  }
+  w.confirm = () => true;
+  el("history-content").querySelector('[data-i18n="clear"]').click();
+  await wait();
+  assert.equal(w.localStorage.getItem(history), "[]");
+  assert.equal(w.localStorage.getItem(key), "{");
+});
+
+test("closing history invalidates a delayed clear before it can erase newer attempts", async (t) => {
+  for (const reopen of [true, false]) {
+    const { w, click, el } = setup(t);
+    await wait();
+    const row = { lang: "en", format: "timed", duration: 30, wpm: 75, accuracy: 99.7 };
+    w.localStorage.setItem(history, JSON.stringify([row]));
+    let release;
+    Object.defineProperty(w.navigator, "locks", {
+      value: { request: (_, fn) => new Promise((resolve) => { release = () => resolve(fn()); }) },
+    });
+    w.confirm = () => true;
+    click("open-history");
+    el("history-content").querySelector('[data-i18n="clear"]').click();
+    await wait();
+    if (reopen) el("history-dialog").close();
+    const updated = JSON.stringify([row, { ...row, wpm: 80 }]);
+    w.localStorage.setItem(history, updated);
+    if (reopen) click("open-history");
+    release();
+    await wait();
+    assert.equal(w.localStorage.getItem(history), updated);
+  }
+});
+
+test("stalled speed and catalog requests expire, release pending entries and allow retry", async (t) => {
+  const app = setup(t, {}, "", false, true);
+  const deadlines = [];
+  app.w.AbortSignal.timeout = (ms) => {
+    deadlines.push(ms);
+    const controller = new app.w.AbortController();
+    queueMicrotask(() => controller.abort());
+    return controller.signal;
+  };
+  app.w.fetch = (_, options) => new Promise((resolve, reject) => {
+    options?.signal?.addEventListener("abort", () => reject(Error("timeout")));
+  });
+  app.click("quick-test");
+  await wait();
+  assert.equal(app.el("retry").hidden, false);
+  assert.deepEqual(deadlines, [15000, 15000]);
+  app.w.fetch = async (url) => ({ ok: true, json: async () => json("dist/" + url) });
+  app.click("retry");
+  await wait();
+  assert.equal(app.el("retry").hidden, true);
+  assert.equal(app.el("quick-duration").hidden, false);
+});
+
+test("history distinguishes incomplete bests and refreshes stale attempts without clearing", async (t) => {
+  for (const lang of ["ar", "en"]) {
+    const { w, click, el } = setup(t, {}, "?lang=" + lang);
+    await wait();
+    const row = { lang, date: new Date().toISOString(), format: "timed", duration: 30, wpm: 55, accuracy: 99.7 };
+    w.localStorage.setItem(history, JSON.stringify([row]));
+    w.localStorage.setItem("keytempo.clean-bests.v3", "{");
+    click("open-history");
+    const pane = el("history-content");
+    const status = pane.querySelector('[role="status"]');
+    assert.match(status.textContent, lang === "ar" ? /الأرقام الشخصية/ : /Personal bests/);
+    const updated = JSON.stringify([row, { ...row, wpm: 65 }]);
+    w.localStorage.setItem(history, updated);
+    w.confirm = () => true;
+    pane.querySelector('[data-i18n="clear"]').click();
+    await wait();
+    assert.equal(pane.querySelectorAll('[role="status"]').length, 1);
+    assert.match(status.textContent, lang === "ar" ? /لم تُمسح/ : /Nothing was cleared/);
+    pane.querySelector('[data-i18n="refreshHistory"]').click();
+    assert.equal(pane.querySelectorAll(".history-list li").length, 2);
+    assert.equal(w.localStorage.getItem(history), updated);
+    assert.equal(w.localStorage.getItem("keytempo.clean-bests.v3"), "{");
+  }
+});
+
+test("history separates a missing best from a measured zero in both languages", async (t) => {
+  for (const lang of ["ar", "en"]) {
+    const { w, click, el } = setup(t, { format: "timed", durationChoice: "30" }, "?lang=" + lang);
+    await wait();
+    click("open-history");
+    const heading = () => el("history-content").querySelector("h3").textContent;
+    const missing = lang === "ar" ? /لا توجد نتيجة مؤهلة/ : /No qualifying result/;
+    assert.match(heading(), missing);
+    el("history-dialog").close();
+    w.localStorage.setItem(history, JSON.stringify([{ lang, format: "timed", duration: 30,
+      date: new Date().toISOString(), wpm: 0, accuracy: 100 }]));
+    click("open-history");
+    assert.doesNotMatch(heading(), missing);
+    assert.match(heading(), lang === "ar" ? /٠ كلمة/ : /0 WPM/);
+  }
+});
+
+test("Arabic retry keeps the requested language and direction on a failed action", async (t) => {
+  const app = setup(t, {}, "?lang=ar", true, true);
+  await wait();
+  app.click("next-text");
+  await wait();
+  assert.equal(app.el("retry").hidden, false);
+  assert.equal(app.el("retry").textContent, "أعد المحاولة");
+  assert.equal(app.el("retry").parentElement.lang, "ar");
+  assert.equal(app.el("retry").parentElement.dir, "rtl");
+  assert.match(app.el("load-message").textContent, /المكتبة/);
+});
+
+test("inserting inside a marked letter rechecks the base without changing historical attempts", async (t) => {
+  const app = setup(t, {}, "?lang=ar");
+  await wait();
+  custom(app, "بسَ بيت");
+  app.input("بَ");
+  const field = app.el("capture");
+  field.setSelectionRange(1, 1);
+  field.dispatchEvent(new app.w.InputEvent("beforeinput", { inputType: "insertText", data: "س" }));
+  app.input("بسَ");
+  app.time(12000);
+  app.input("بسَ بيت");
+  await wait();
+  assert.equal(app.rows()[0].wpm, 6);
+  assert.equal(app.rows()[0].accuracy, 83);
+});
+
+// Test-only access to the closed-over trainer. No debug API in the shipped bundle.
+test("seeded edits match complete rescoring after every operation in both languages", async (t) => {
+  const probe = (reference) => (source) => {
+    if (reference) {
+      const full = source
+        .replace("if (undoTrailingKeys(value)) return null;", "")
+        .replace(/const append =\s*inserted\.start/, "const append = false && inserted.start")
+        .replace(/const simple =\s*\//, "const simple = false && /");
+      assert.ok(full.includes("const append = false") && full.includes("const simple = false"));
+      assert.ok(!full.includes("if (undoTrailingKeys(value))"));
+      source = full;
+    }
+    return source.replace("  function reconcileInput", `
+      window.fixture = () => {
+        const initial = state;
+        seconds = 60;
+        return {
+          clear(stop) {
+            clearInterval(timerId);
+            state = { ...initial, records: [emptyRecord()], glyphs: [], timed: true,
+              misses: new Map(), events: [], samples: [], pairs: new Map() };
+            prefs.stop = stop;
+            capture.value = "";
+            editHint = null;
+          },
+          snapshot() {
+            return JSON.stringify([capture.value, capture.selectionStart, capture.selectionEnd,
+              cursorLocation(), state.raw, state.glyphs, state.correct, state.incorrect,
+              state.correct + state.incorrect, state.retained, wpm(elapsedAt(performance.now())),
+              accuracy(), state.records, state.phase, state.startedAt, state.deadline, state.batch,
+              state.events.length, [...state.misses], state.samples.at(-1)]);
+          }
+        };
+      };
+      function reconcileInput`);
+  };
+  let seed = 79031;
+  const pick = (n) => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) % n);
+  for (const lang of ["en", "ar"]) {
+    const prompt = lang === "en"
+      ? "sky red plane café smile 🌙 blue water"
+      : "قمر نور كتاب سَلامٌ هُدًى شِدَّة أإآ ١٢٣، بيت";
+    const special = [" ", "  ", "abc", "x", "،؛؟", "123", "٠١٢", "سَ", "ضُمَّ", "أإآ", "ىية", "ءؤئ",
+      "سْ", "بٍ", "مً", "👍🏽", "e\u0301", "👩‍💻", "لا", "ﻻ", "mixع", "،", "ّ", "ُ", "ِ", "ً"];
+    const apps = [true, false].map((ref) => setup(t, {}, "?lang=" + lang, false, false, probe(ref)));
+    await wait();
+    for (const app of apps) {
+      custom(app, Array(6).fill(prompt).join(" "));
+      app.fixture = app.w.fixture();
+    }
+    const sequences = new Set();
+    for (let row = 0; row < 1000; row++) {
+      for (const app of apps) app.fixture.clear(row % 9 === 0);
+      const steps = [];
+      for (let i = 0; i < 14; i++) {
+        const old = apps[0].el("capture").value;
+        let from = old.length, to = from, text = "";
+        if (i === 0) text = prompt.slice(0, 3 + pick(14));
+        else if (i === 1 || i === 9) text = "  ";
+        else if (i === 2 || i === 6 || i === 10) from = Math.max(0, to - 1 - pick(12));
+        else if (i === 4 || i === 11) {
+          from = pick(to + 1);
+          to = from + pick(to - from + 1);
+          if (i === 4) text = special[pick(special.length)];
+        } else if (i === 7) text = prompt.slice(old.length, old.length + 4);
+        else text = special[pick(special.length)];
+        const ime = i === 5, inputType = ime ? "insertCompositionText" : text ? "insertText" : "deleteContentBackward";
+        steps.push([from, to, text, ime]);
+        for (const app of apps) {
+          app.time(1000 + i * 175);
+          const w = app.w, field = app.el("capture");
+          field.setSelectionRange(from, to);
+          if (ime) field.dispatchEvent(new w.Event("compositionstart"));
+          const init = { data: text || null, inputType, isComposing: ime, cancelable: true };
+          if (field.dispatchEvent(new w.InputEvent("beforeinput", init))) {
+            field.value = old.slice(0, from) + text + old.slice(to);
+            field.setSelectionRange(from + text.length, from + text.length);
+            field.dispatchEvent(new w.InputEvent("input", init));
+          }
+          if (ime) field.dispatchEvent(new w.Event("compositionend"));
+        }
+        assert.equal(apps[1].fixture.snapshot(), apps[0].fixture.snapshot(),
+          lang + " sequence " + row + " " + JSON.stringify(steps));
+      }
+      sequences.add(JSON.stringify(steps));
+    }
+    assert.equal(sequences.size, 1000);
+  }
+});
+
+test("a simple suffix deletion across words keeps the complex prefix segmented", async (t) => {
+  for (const [lang, prefix] of [["ar", "قَمَرٌ"], ["en", "café"]]) {
+    const app = setup(t, {}, "?lang=" + lang);
+    await wait();
+    custom(app, prefix + " red sky day");
+    app.input(prefix + " red sky ");
+    const proto = app.w.Intl.Segmenter.prototype;
+    const segment = proto.segment;
+    let scans = 0;
+    proto.segment = function (text) {
+      if (text.startsWith(prefix)) scans++;
+      return segment.call(this, text);
+    };
+    app.input(prefix);
+    assert.equal(scans, 0);
+    app.time(12000);
+    app.input(prefix + " red sky day");
+    await wait();
+    assert.equal(app.rows()[0].accuracy, 100);
+    assert.equal(app.rows()[0].wpm, lang === "ar" ? 15 : 16);
+  }
 });

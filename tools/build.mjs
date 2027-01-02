@@ -1,3 +1,4 @@
+import { trainerSource } from "./trainer-source.mjs";
 import { minify } from "terser";
 import Tempo from "../core.js";
 import { headers } from "./headers.mjs";
@@ -129,7 +130,13 @@ const initialWords = starter.text
   .join(" ");
 const details =
   starter.difficulty[0].toUpperCase() + starter.difficulty.slice(1) + " · " + starter.wordCount + " words";
+const isolatedPreview = process.argv.includes("--isolated-preview");
+// Local review has a visible offline state and a second barrier against external connections.
 const index = read("index.html")
+  .replace("<html ", isolatedPreview ? "<html data-local-preview " : "<html ")
+  .replace("<head>", isolatedPreview
+    ? `<head><meta http-equiv="Content-Security-Policy" content="connect-src 'self'">` : "<head>")
+  .replace('<script src="history-store.js" defer></script>', "")
   .replace(/<!--[\s\S]*?-->/g, "")
   .replace(/^[ \t]+/gm, "")
   .replace(
@@ -258,7 +265,7 @@ for (const file of [
     write(file, css);
   } else if (file.endsWith(".js")) {
     // Only compress production assets. Keep the original sources readable for local review.
-    const source = file === "core.js" ? read(file) + "\n;(" + showStarter.toString() + ")();" : read(file);
+    const source = file === "script.js" ? trainerSource() : file === "core.js" ? read(file) + "\n;(" + showStarter.toString() + ")();" : read(file);
     const { code } = await minify(source, {
       ecma: 2020,
       compress: { passes: 2 },

@@ -8,13 +8,14 @@ export function adaptTrainer(source, rows) {
       () => "const rows = " + JSON.stringify(rows) + "[lang];",
     )
     .replace(
-      /  const pendingSpeed = new Map\(\);[\s\S]+?\n  }\n  \/\/ Keep normal actions/,
-      "  const ensureSpeed = ensureLibrary;\n  // Keep normal actions",
+      /  const pendingSpeed = new Map\(\);\n  async function ensureSpeed\(lang\) \{[\s\S]+?\n  }/,
+      "  const ensureSpeed = ensureLibrary;",
     )
     .replace('a.dataset.page + "/"', 'a.dataset.page + "/index.html"')
     .replace('let preferred = "en";', 'let preferred = "ar";');
   if (
     trainer.includes("fetch(") ||
+    !trainer.includes("function loadingMessage(") ||
     !trainer.includes("const ensureSpeed = ensureLibrary;") ||
     !trainer.includes('a.dataset.page + "/index.html"') ||
     !trainer.includes(rows.ar[0].id)

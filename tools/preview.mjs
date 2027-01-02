@@ -1,3 +1,4 @@
+import { trainerSource } from "./trainer-source.mjs";
 import { adaptTrainer } from "./offline.mjs";
 // Optional file:// review copy. Keep this tree separate from the HTTP distribution.
 import { minify } from "terser";
@@ -13,13 +14,14 @@ function write(name, data) {
 const rows = Object.fromEntries(
   ["ar", "en"].map((lang) => [lang, JSON.parse(read("library/" + lang + ".json"))]),
 );
-const trainer = adaptTrainer(readFileSync("script.js", "utf8"), rows);
+const trainer = adaptTrainer(trainerSource(), rows);
 for (const asset of ["style.css", "reader.css", "core.js", "settings.js", "leaders.js"]) write(asset, read(asset));
 write("script.js", trainer);
 const paths = [...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 for (const path of paths) {
   const file = path.slice(paths[0].length) + "index.html";
   const html = read(file)
+    .replace(/<html (?!data-local-preview )/, "<html data-local-preview ")
     .replace(/<link rel="manifest"[^>]+>/, "")
     .replace("<head>", '<head><meta name="robots" content="noindex">')
     .replace(/href="((?:\.\.\/|ar\/|en\/)[a-z./-]*\/)(?=[?"])/g, 'href="$1index.html');
